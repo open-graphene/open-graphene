@@ -925,6 +925,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn signatures_follow_the_node_canonical_rule() {
         // Low-S alone would leave about half of these with a high bit in `r`, which the
@@ -950,6 +951,7 @@ mod tests {
         assert!(!is_graphene_canonical_compact_signature(&signature));
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn signing_helpers_sign_digest_with_non_secret_private_key_fixture() {
         let digest =
@@ -969,6 +971,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn compact_signature_recovers_and_verifies_public_key() {
         let digest =
@@ -996,6 +999,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn compact_signature_recovery_rejects_invalid_length_or_header() {
         let digest = [0u8; 32];
@@ -1022,6 +1026,7 @@ mod tests {
         ));
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn signing_helpers_decode_wif_and_match_bitsharesjs_fixture() {
         let Ok(wif) = std::env::var("GRAPHENE_TEST_ACTIVE_WIF") else {
@@ -1045,6 +1050,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn private_key_helpers_reject_invalid_wif_without_echoing_secret() {
         let err = decode_wif_private_key("not-a-wif").expect_err("invalid WIF fails");

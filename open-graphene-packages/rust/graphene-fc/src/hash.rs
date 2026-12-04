@@ -62,6 +62,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn sha1_matches_known_vector() {
         // echo -n "abc" | sha1sum
@@ -79,6 +80,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn hmac_sha256_matches_known_vector() {
         // RFC 4231 test case 2: key "Jefe", data "what do ya want for nothing?"
@@ -88,6 +90,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn sha512_and_hmac_sha512_have_the_right_width() {
         assert_eq!(sha512(b"abc").len(), 64);

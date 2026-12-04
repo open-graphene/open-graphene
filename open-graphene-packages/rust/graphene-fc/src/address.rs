@@ -85,12 +85,11 @@ fn strip_leading_letters(value: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::PrivateKey;
 
+    /// The compressed secp256k1 generator point: any valid key does, and reading it needs no curve.
     fn sample_key() -> PublicKey {
-        PrivateKey::from_seed(b"open-graphene example seed")
+        PublicKey::from_hex("0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798")
             .unwrap()
-            .to_public_key()
     }
 
     #[test]

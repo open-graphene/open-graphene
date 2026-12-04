@@ -193,10 +193,12 @@ impl PublicKey {
 mod tests {
     use super::*;
 
+    #[cfg(feature = "signing")]
     fn sample_key() -> PrivateKey {
         PrivateKey::from_seed(b"open-graphene example seed").unwrap()
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn wif_round_trips_through_string() {
         let key = sample_key();
@@ -204,6 +206,7 @@ mod tests {
         assert_eq!(key.as_bytes(), restored.as_bytes());
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn public_key_string_round_trips_under_prefix() {
         let public = sample_key().to_public_key();
@@ -212,6 +215,7 @@ mod tests {
         assert_eq!(PublicKey::from_string(&text, Some("BTS")).unwrap(), public);
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn sign_verifies_against_derived_public_key() {
         let key = sample_key();
@@ -221,6 +225,7 @@ mod tests {
         assert!(public.verify(digest, &signature).unwrap());
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn recovered_public_key_matches_the_signer() {
         let key = sample_key();
@@ -232,11 +237,13 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn debug_does_not_leak_the_secret() {
         assert_eq!(format!("{:?}", sample_key()), "PrivateKey(***)");
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn matches_bitsharesjs_known_vector() {
         // bitsharesjs test/ecc/Crypto.js: PrivateKey.fromSeed("1").toPublicKey().toString()
@@ -282,6 +289,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn rejects_a_public_key_with_the_wrong_prefix() {
         let text = sample_key().to_public_key().to_prefixed_string("BTS");

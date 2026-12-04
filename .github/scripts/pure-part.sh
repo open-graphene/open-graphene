@@ -54,7 +54,8 @@ done
 
 echo "::group::graphene-fc without signing"
 cd "${rust_dir}/graphene-fc"
-cargo clippy --no-default-features -- -D warnings
+cargo clippy --no-default-features --all-targets -- -D warnings
+cargo test --no-default-features
 cargo build --no-default-features --target wasm32-unknown-unknown
 echo "::endgroup::"
 
