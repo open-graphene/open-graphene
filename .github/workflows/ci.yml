@@ -82,3 +82,7 @@ jobs:
       - run: pnpm test
       - run: pnpm test:react:matrix
       - run: pnpm test:packages
+      # The browser tests drive Chromium through Playwright; its own installer fetches the build
+      # that matches the locked @playwright/test version (and the system libraries it needs).
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:browser

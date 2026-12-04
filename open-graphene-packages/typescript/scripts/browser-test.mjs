@@ -1,5 +1,6 @@
 import { build } from 'esbuild';
 import { chromium } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const result = await build({
@@ -87,7 +88,26 @@ try {
     throw new Error(`Browser vector mismatch: ${JSON.stringify(value)}`);
   }
   const parityCount = await page.evaluate(() => globalThis.parity());
-  if (parityCount !== 159) throw new Error('Missing browser FC cases');
+  // The browser checks every vector of these fixtures; the Node side counts them from the files,
+  // so a vector the page skipped (or a fixture it stopped reading) shows up as a mismatch.
+  let expectedParityCount = 0;
+  for (const fixtureFile of [
+    'mirrornet-fc-parity-rich.json',
+    'bitshares-fc-parity-rich.json',
+  ]) {
+    const fixture = JSON.parse(
+      await readFile(
+        new URL(`../tests/fixtures/${fixtureFile}`, import.meta.url),
+        'utf8',
+      ),
+    );
+    expectedParityCount += fixture.vectors.length;
+  }
+  if (expectedParityCount === 0 || parityCount !== expectedParityCount) {
+    throw new Error(
+      `Browser FC cases: checked ${parityCount}, the fixtures hold ${expectedParityCount}`,
+    );
+  }
   console.log(
     'Chromium: generated JSON/FC, lossless integers, transaction digest, signing and recovery passed (no Node polyfills).',
   );
