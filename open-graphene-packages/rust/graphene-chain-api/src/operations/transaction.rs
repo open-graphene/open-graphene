@@ -5,26 +5,102 @@
 //! serialize. Fee write-back uses the generated `Operation::set_fee`, so every broadcastable
 //! operation is supported without per-operation wiring.
 
+//!
+//! The pieces from a head block to a signed transaction are pure functions, for a caller who
+//! talks to the node itself: [`transaction_header`], [`transaction_from_header`], [`write_fees`],
+//! [`ensure_fees_within`], then [`PreparedTransaction`] for the id, the digest and the signatures.
+//! [`TransactionBuilder`] (feature `session`) runs them against its own session.
+
 use std::time::Duration;
 
-use bindings::generated::fc::{
-    decode_public_key, sha256_bytes, verify_compact_signature_public_key,
-};
+use bindings::generated::fc::sha256_bytes;
+#[cfg(feature = "signing")]
+use bindings::generated::fc::{decode_public_key, verify_compact_signature_public_key};
+#[cfg(feature = "signing")]
 use bindings::generated::ids::PUBLIC_KEY_PREFIX;
 use bindings::generated::rpc::database::get_required_fees as rpc_get_required_fees;
 use bindings::generated::static_variants::Operation;
-use bindings::generated::types::{Asset, Signature, SignedTransaction, Transaction};
-use open_graphene_core::{HeadBlock, transaction_header_from_head};
+use bindings::generated::types::{
+    Asset, DynamicGlobalPropertyObject, Signature, SignedTransaction, Transaction,
+};
+use open_graphene_core::{HeadBlock, TransactionHeader, transaction_header_from_head};
 use open_graphene_fc::FcSerialize;
+#[cfg(feature = "session")]
 use open_graphene_transport::GrapheneSession;
 use serde_json::{Value, json};
 
-use crate::{ChainApiError, DatabaseApi};
+use crate::ChainApiError;
+#[cfg(feature = "session")]
+use crate::DatabaseApi;
 
+#[cfg(feature = "session")]
 const DEFAULT_EXPIRATION: Duration = Duration::from_secs(60);
+#[cfg(feature = "session")]
 const DEFAULT_FEE_ASSET_ID: &str = "1.3.0";
 
+/// The reference to a recent block and the expiration of a transaction made now, from the head
+/// block the node reported: it expires `expiration` after the head block's time.
+pub fn transaction_header(
+    properties: &DynamicGlobalPropertyObject,
+    expiration: Duration,
+) -> Result<TransactionHeader, ChainApiError> {
+    let head = HeadBlock {
+        number: u64::from(properties.head_block_number),
+        id: hex::encode(&properties.head_block_id),
+        time: properties.time.clone(),
+    };
+
+    Ok(transaction_header_from_head(&head, expiration)?)
+}
+
+/// The unsigned transaction of `operations` under `header`.
+pub fn transaction_from_header(
+    header: TransactionHeader,
+    operations: Vec<Operation>,
+) -> Transaction {
+    Transaction {
+        ref_block_num: header.ref_block_num,
+        ref_block_prefix: header.ref_block_prefix,
+        expiration: header.expiration,
+        operations,
+        extensions: vec![],
+    }
+}
+
+/// Write the fees the node asked (`get_required_fees`, one per operation, in order) into the
+/// operations. Refuses a list of another length and a virtual operation, which nobody can send.
+pub fn write_fees(operations: &mut [Operation], fees: Vec<Asset>) -> Result<(), ChainApiError> {
+    if fees.len() != operations.len() {
+        return Err(ChainApiError::UnexpectedResponse {
+            method: rpc_get_required_fees::METHOD,
+            message: format!("{} fees for {} operations", fees.len(), operations.len()),
+        });
+    }
+
+    for (operation, fee) in operations.iter_mut().zip(fees) {
+        set_operation_fee(operation, fee)?;
+    }
+    Ok(())
+}
+
+/// Refuse fees that together cost more than `max_fee` raw units of their asset.
+pub fn ensure_fees_within(fees: &[Asset], max_fee: i64) -> Result<(), ChainApiError> {
+    let required = fees
+        .iter()
+        .try_fold(0i64, |sum, fee| sum.checked_add(fee.amount))
+        .unwrap_or(i64::MAX);
+
+    if required > max_fee {
+        return Err(ChainApiError::FeeTooHigh {
+            required,
+            max: max_fee,
+        });
+    }
+    Ok(())
+}
+
 /// Builder for a signed transaction carrying one or more operations.
+#[cfg(feature = "session")]
 pub struct TransactionBuilder<'session> {
     session: &'session mut GrapheneSession,
     operations: Vec<Operation>,
@@ -33,6 +109,7 @@ pub struct TransactionBuilder<'session> {
     max_fee: Option<i64>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> TransactionBuilder<'session> {
     pub(super) fn new(session: &'session mut GrapheneSession) -> Self {
         Self {
@@ -86,48 +163,35 @@ impl<'session> TransactionBuilder<'session> {
             session: self.session,
         };
         let properties = database.get_dynamic_global_properties().await?;
-        let header = transaction_header_from_head(
-            &HeadBlock {
-                number: properties.head_block_number as u64,
-                id: hex::encode(&properties.head_block_id),
-                time: properties.time.clone(),
-            },
-            self.expiration,
-        )?;
+        let header = transaction_header(&properties, self.expiration)?;
 
         let mut operations = self.operations;
         let fees = required_fees(database.session, &operations, &fee_asset_id).await?;
-        if fees.len() != operations.len() {
-            return Err(ChainApiError::UnexpectedResponse {
-                method: rpc_get_required_fees::METHOD,
-                message: format!("{} fees for {} operations", fees.len(), operations.len()),
-            });
+        if fees.len() == operations.len()
+            && let Some(max) = self.max_fee
+        {
+            ensure_fees_within(&fees, max)?;
         }
-        if let Some(max) = self.max_fee {
-            let required = fees
-                .iter()
-                .try_fold(0i64, |sum, fee| sum.checked_add(fee.amount))
-                .unwrap_or(i64::MAX);
-            if required > max {
-                return Err(ChainApiError::FeeTooHigh { required, max });
-            }
-        }
-        for (operation, fee) in operations.iter_mut().zip(fees) {
-            set_operation_fee(operation, fee)?;
-        }
+        write_fees(&mut operations, fees)?;
 
         Ok(PreparedTransaction {
-            transaction: Transaction {
-                ref_block_num: header.ref_block_num,
-                ref_block_prefix: header.ref_block_prefix,
-                expiration: header.expiration,
-                operations,
-                extensions: vec![],
-            },
+            transaction: transaction_from_header(header, operations),
             chain_id: database.session.chain_id().to_string(),
-            head_block_number: properties.head_block_number as u64,
+            head_block_number: u64::from(properties.head_block_number),
         })
     }
+}
+
+/// Price `operation` alone and prepare it: the `prepare()` of every builder of one operation.
+#[cfg(feature = "session")]
+pub(super) async fn prepare_operation(
+    session: &mut GrapheneSession,
+    operation: Operation,
+) -> Result<PreparedTransaction, ChainApiError> {
+    TransactionBuilder::new(session)
+        .add_operation(operation)
+        .prepare()
+        .await
 }
 
 /// A transaction's id: the first 20 bytes of sha256 of its serialized form without
@@ -233,6 +297,7 @@ impl PreparedTransaction {
     }
 
     /// Sign with a WIF private key, checking the signature really belongs to `expected_public_key`.
+    #[cfg(feature = "signing")]
     pub fn sign_with_wif(
         self,
         wif: &str,
@@ -254,6 +319,7 @@ impl PreparedTransaction {
     ///
     /// Order does not matter to the chain, but note it rejects a signature it did not need
     /// (`tx_irrelevant_sig`), so pass only the keys the operation actually requires.
+    #[cfg(feature = "signing")]
     pub fn sign_with_wifs<I, S>(self, keys: I) -> Result<SignedTransactionEnvelope, ChainApiError>
     where
         I: IntoIterator<Item = (S, S)>,
@@ -367,6 +433,7 @@ fn operations_json(operations: &[Operation]) -> Result<Vec<Value>, ChainApiError
         .collect()
 }
 
+#[cfg(feature = "session")]
 pub(super) async fn required_fees(
     session: &mut GrapheneSession,
     operations: &[Operation],
@@ -386,6 +453,7 @@ pub(super) async fn required_fees(
     Ok(fees.into_iter().map(required_fee_asset).collect())
 }
 
+#[cfg(feature = "session")]
 fn required_fee_asset(fee: rpc_get_required_fees::RequiredFee) -> Asset {
     match fee {
         rpc_get_required_fees::RequiredFee::Asset(asset) => asset,
@@ -393,6 +461,7 @@ fn required_fee_asset(fee: rpc_get_required_fees::RequiredFee) -> Asset {
     }
 }
 
+#[cfg(feature = "signing")]
 fn sign_checked(
     transaction: &Transaction,
     chain_id: &str,
@@ -513,6 +582,7 @@ mod tests {
         assert_eq!(cancel.fee.amount, 55);
     }
 
+    #[cfg(feature = "session")]
     #[test]
     fn required_fee_asset_extracts_proposal_base_fee() {
         let base_fee = Asset::new(11, AssetId("1.3.0".to_string()));
@@ -527,9 +597,11 @@ mod tests {
         assert_eq!(required_fee_asset(fee), base_fee);
     }
 
+    #[cfg(feature = "signing")]
     const FIXTURE_WIF: &str = "5J4eFhjREJA7hKG6KcvHofHMXyGQZCDpQE463PAaKo9xXY6UDPq";
     const OTHER_NETWORK: &str = "4f56ace51c8447aad49af5b522944836fa476bc9edabd5636a3a9d2afe8849cf";
 
+    #[cfg(feature = "signing")]
     fn fixture_public_key() -> String {
         format!(
             "{}7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
@@ -552,6 +624,111 @@ mod tests {
         }
     }
 
+    /// A compact signature both signature rules accept, made without the curve: the pure part
+    /// only shapes and checks bytes.
+    fn signature_made_elsewhere() -> [u8; 65] {
+        let mut signature = [0x22u8; 65];
+        signature[0] = 31;
+        signature[1..33].fill(0x11);
+        signature
+    }
+
+    #[test]
+    fn the_id_and_the_digest_need_no_curve() {
+        let prepared = PreparedTransaction::new(fixture_transaction(), OTHER_NETWORK, 7);
+        let bundled = PreparedTransaction::new(
+            fixture_transaction(),
+            bindings::generated::ids::CHAIN_ID_HEX,
+            7,
+        );
+
+        assert_eq!(
+            prepared.id().unwrap(),
+            transaction_id(&fixture_transaction()).unwrap()
+        );
+        // The same id as the TypeScript API's transactionId(); R-Squared numbers operations
+        // differently, so its id differs.
+        #[cfg(feature = "bitshares7")]
+        assert_eq!(
+            prepared.id().unwrap(),
+            "45e785188b52656bf68d7b4eae2971103b73df39"
+        );
+        assert_ne!(prepared.digest().unwrap(), bundled.digest().unwrap());
+    }
+
+    #[test]
+    fn attaches_signatures_made_elsewhere_and_keeps_the_id() {
+        let prepared = PreparedTransaction::new(fixture_transaction(), OTHER_NETWORK, 7);
+        let signature = signature_made_elsewhere();
+
+        let signed = prepared.clone().with_signatures(vec![signature]).unwrap();
+
+        assert_eq!(
+            signed.signed_transaction().signatures[0].0,
+            signature.to_vec()
+        );
+        assert_eq!(signed.id().unwrap(), prepared.id().unwrap());
+        assert_eq!(signed.head_block_number(), 7);
+        assert!(prepared.clone().with_signatures(vec![]).is_err());
+
+        // An s above half the curve order: neither rule accepts it.
+        let mut not_canonical = signature;
+        not_canonical[33] = 0xff;
+        assert!(prepared.with_signatures(vec![not_canonical]).is_err());
+    }
+
+    #[test]
+    fn the_header_counts_from_the_head_block() {
+        let properties: DynamicGlobalPropertyObject =
+            serde_json::from_value(super::super::parity::dynamic_global_properties_json()).unwrap();
+
+        let header = transaction_header(&properties, Duration::from_secs(60)).unwrap();
+
+        assert_eq!(header.ref_block_num, 100);
+        assert_eq!(
+            header.ref_block_prefix,
+            u32::from_le_bytes([0x11, 0x22, 0x33, 0x44])
+        );
+        assert_eq!(header.expiration, "2026-05-25T12:01:00");
+
+        let transaction = transaction_from_header(header, fixture_transaction().operations);
+        assert_eq!(transaction.ref_block_num, 100);
+        assert_eq!(transaction.operations, fixture_transaction().operations);
+    }
+
+    #[test]
+    fn writes_one_fee_per_operation_and_refuses_another_count() {
+        let mut operations = fixture_transaction().operations;
+        let fee = Asset::new(9, AssetId("1.3.0".to_string()));
+
+        let refused = write_fees(&mut operations, vec![fee.clone(), fee.clone()]);
+        assert!(
+            refused
+                .unwrap_err()
+                .to_string()
+                .contains("2 fees for 1 operations")
+        );
+
+        write_fees(&mut operations, vec![fee]).unwrap();
+        let Operation::LimitOrderCancelOperation(cancel) = &operations[0] else {
+            panic!("expected cancel");
+        };
+        assert_eq!(cancel.fee.amount, 9);
+    }
+
+    #[test]
+    fn refuses_fees_above_the_limit() {
+        let fees = vec![
+            Asset::new(40, AssetId("1.3.0".to_string())),
+            Asset::new(30, AssetId("1.3.0".to_string())),
+        ];
+
+        assert!(ensure_fees_within(&fees, 70).is_ok());
+        let refused = ensure_fees_within(&fees, 69).unwrap_err();
+        assert_eq!(refused.to_string(), "required fees 70 exceed max fee 69");
+    }
+
+    #[cfg(feature = "signing")]
     #[test]
     fn signs_for_the_network_it_was_prepared_on() {
         let bundled = PreparedTransaction::new(
@@ -576,6 +753,7 @@ mod tests {
         assert!(verify_compact_signature_public_key(digest, signature, key).unwrap());
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn transaction_ids_match_the_typescript_api() {
         // transactionId() of @open-graphene/chain-mirrornet-api for the same transaction. The id
@@ -600,6 +778,7 @@ mod tests {
         assert_eq!(restored, signed);
     }
 
+    #[cfg(feature = "signing")]
     #[test]
     fn takes_signatures_made_elsewhere_over_its_digest() {
         let prepared = PreparedTransaction::new(fixture_transaction(), OTHER_NETWORK, 7);
@@ -630,7 +809,7 @@ mod tests {
             borrow = i16::from(value < 0);
             high[33 + i] = value.rem_euclid(256) as u8;
         }
-        high[0] = if signature[0] % 2 == 0 {
+        high[0] = if signature[0].is_multiple_of(2) {
             signature[0] - 1
         } else {
             signature[0] + 1

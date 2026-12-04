@@ -1,8 +1,9 @@
 //! Ergonomic builders for governance roles: register or update a committee member or witness, file
 //! a worker proposal, or post a custom-payload operation.
 //!
-//! Thin sugar over [`TransactionBuilder`](super::transaction::TransactionBuilder). These are
-//! privileged or stake-heavy ops; on a test chain they price and validate at `prepare()` even where
+//! Each operation has a pure step ([`WitnessCreate`] and the others) and a session builder
+//! (`WitnessCreateRequest` and the others, feature `session`) that fills it and prices it. These
+//! are privileged or stake-heavy ops; on a test chain they price and validate at `prepare()` even where
 //! a full broadcast needs the right account or a large fee.
 
 use bindings::generated::ids::{AccountId, AssetId, CommitteeMemberId, WitnessId};
@@ -12,15 +13,18 @@ use bindings::generated::operations::{
     WitnessUpdateOperation, WorkerCreateOperation,
 };
 use bindings::generated::static_variants::{Operation, WorkerInitializer};
+use bindings::generated::types::{Asset, ChainParameters};
+#[cfg(feature = "session")]
 use bindings::generated::types::{
-    Asset, BurnWorkerInitializer, ChainParameters, RefundWorkerInitializer,
-    VestingBalanceWorkerInitializer,
+    BurnWorkerInitializer, RefundWorkerInitializer, VestingBalanceWorkerInitializer,
 };
+#[cfg(feature = "session")]
 use open_graphene_transport::GrapheneSession;
 
 use crate::ChainApiError;
 
-use super::transaction::{PreparedTransaction, TransactionBuilder};
+#[cfg(feature = "session")]
+use super::transaction::{PreparedTransaction, prepare_operation};
 
 const CORE_ASSET_ID: &str = "1.3.0";
 
@@ -28,13 +32,33 @@ fn core_fee() -> Asset {
     Asset::new(0, AssetId(CORE_ASSET_ID.to_string()))
 }
 
+/// `committee_member_create`: `account` stands for the committee, with a `url` about it.
+pub struct CommitteeMemberCreate {
+    pub account: AccountId,
+    pub url: String,
+}
+
+impl CommitteeMemberCreate {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::committee_member_create(
+            CommitteeMemberCreateOperation {
+                fee: core_fee(),
+                committee_member_account: self.account,
+                url: self.url,
+            },
+        ))
+    }
+}
+
 /// Builder for `committee_member_create`: register `account` as a committee member.
+#[cfg(feature = "session")]
 pub struct CommitteeMemberCreateRequest<'session> {
     session: &'session mut GrapheneSession,
     account: String,
     url: String,
 }
 
+#[cfg(feature = "session")]
 impl<'session> CommitteeMemberCreateRequest<'session> {
     pub(super) fn new(session: &'session mut GrapheneSession, account: impl Into<String>) -> Self {
         Self {
@@ -51,21 +75,40 @@ impl<'session> CommitteeMemberCreateRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::committee_member_create(CommitteeMemberCreateOperation {
-            fee: core_fee(),
-            committee_member_account: AccountId(self.account),
+        let operation = CommitteeMemberCreate {
+            account: AccountId(self.account),
             url: self.url,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `committee_member_update`: `account` changes the url of its `committee_member` object.
+pub struct CommitteeMemberUpdate {
+    pub committee_member: CommitteeMemberId,
+    pub account: AccountId,
+    pub new_url: Option<String>,
+}
+
+impl CommitteeMemberUpdate {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::committee_member_update(
+            CommitteeMemberUpdateOperation {
+                fee: core_fee(),
+                committee_member: self.committee_member,
+                committee_member_account: self.account,
+                new_url: self.new_url,
+            },
+        ))
     }
 }
 
 /// Builder for `committee_member_update`: change a committee member's page.
 ///
 /// Required: the `committee_member` id and its `account`. Set `.url(..)` to change the page.
+#[cfg(feature = "session")]
 pub struct CommitteeMemberUpdateRequest<'session> {
     session: &'session mut GrapheneSession,
     committee_member: String,
@@ -73,6 +116,7 @@ pub struct CommitteeMemberUpdateRequest<'session> {
     new_url: Option<String>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> CommitteeMemberUpdateRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -94,22 +138,39 @@ impl<'session> CommitteeMemberUpdateRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::committee_member_update(CommitteeMemberUpdateOperation {
-            fee: core_fee(),
+        let operation = CommitteeMemberUpdate {
             committee_member: CommitteeMemberId(self.committee_member),
-            committee_member_account: AccountId(self.account),
+            account: AccountId(self.account),
             new_url: self.new_url,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `witness_create`: `account` becomes a witness that signs blocks with `block_signing_key`.
+pub struct WitnessCreate {
+    pub account: AccountId,
+    pub block_signing_key: String,
+    pub url: String,
+}
+
+impl WitnessCreate {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::witness_create(WitnessCreateOperation {
+            fee: core_fee(),
+            witness_account: self.account,
+            url: self.url,
+            block_signing_key: self.block_signing_key,
+        }))
     }
 }
 
 /// Builder for `witness_create`: register `account` as a witness.
 ///
 /// Required: the `account` and its `block_signing_key` (a public key string). `.url(..)` adds a page.
+#[cfg(feature = "session")]
 pub struct WitnessCreateRequest<'session> {
     session: &'session mut GrapheneSession,
     account: String,
@@ -117,6 +178,7 @@ pub struct WitnessCreateRequest<'session> {
     url: String,
 }
 
+#[cfg(feature = "session")]
 impl<'session> WitnessCreateRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -138,22 +200,41 @@ impl<'session> WitnessCreateRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::witness_create(WitnessCreateOperation {
-            fee: core_fee(),
-            witness_account: AccountId(self.account),
-            url: self.url,
+        let operation = WitnessCreate {
+            account: AccountId(self.account),
             block_signing_key: self.block_signing_key,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+            url: self.url,
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `witness_update`: `account` changes the url or the signing key of its `witness` object.
+pub struct WitnessUpdate {
+    pub witness: WitnessId,
+    pub account: AccountId,
+    pub new_url: Option<String>,
+    pub new_signing_key: Option<String>,
+}
+
+impl WitnessUpdate {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::witness_update(WitnessUpdateOperation {
+            fee: core_fee(),
+            witness: self.witness,
+            witness_account: self.account,
+            new_url: self.new_url,
+            new_signing_key: self.new_signing_key,
+        }))
     }
 }
 
 /// Builder for `witness_update`: change a witness's page or signing key.
 ///
 /// Required: the `witness` id and its `account`. Set `.url(..)` and/or `.signing_key(..)`.
+#[cfg(feature = "session")]
 pub struct WitnessUpdateRequest<'session> {
     session: &'session mut GrapheneSession,
     witness: String,
@@ -162,6 +243,7 @@ pub struct WitnessUpdateRequest<'session> {
     new_signing_key: Option<String>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> WitnessUpdateRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -190,17 +272,42 @@ impl<'session> WitnessUpdateRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::witness_update(WitnessUpdateOperation {
-            fee: core_fee(),
+        let operation = WitnessUpdate {
             witness: WitnessId(self.witness),
-            witness_account: AccountId(self.account),
+            account: AccountId(self.account),
             new_url: self.new_url,
             new_signing_key: self.new_signing_key,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `worker_create`: `owner` proposes a worker `name` paid `daily_pay` raw core units between two
+/// chain times; `initializer` says where the pay goes (refund, vesting or burn).
+pub struct WorkerCreate {
+    pub owner: AccountId,
+    pub name: String,
+    pub daily_pay: i64,
+    pub work_begin_date: String,
+    pub work_end_date: String,
+    pub url: String,
+    pub initializer: WorkerInitializer,
+}
+
+impl WorkerCreate {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::worker_create(WorkerCreateOperation {
+            fee: core_fee(),
+            owner: self.owner,
+            work_begin_date: self.work_begin_date,
+            work_end_date: self.work_end_date,
+            daily_pay: self.daily_pay,
+            name: self.name,
+            url: self.url,
+            initializer: self.initializer,
+        }))
     }
 }
 
@@ -209,6 +316,7 @@ impl<'session> WitnessUpdateRequest<'session> {
 /// Required: the `owner`, the `name`, the `.daily_pay(..)` and the work window
 /// `.work_period(begin, end)`. The payout policy defaults to refund (unspent pay burns); choose
 /// `.vesting(days)` or `.burn()` instead. Dates are `YYYY-MM-DDThh:mm:ss`.
+#[cfg(feature = "session")]
 pub struct WorkerCreateRequest<'session> {
     session: &'session mut GrapheneSession,
     owner: String,
@@ -220,6 +328,7 @@ pub struct WorkerCreateRequest<'session> {
     initializer: WorkerInitializer,
 }
 
+#[cfg(feature = "session")]
 impl<'session> WorkerCreateRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -277,20 +386,39 @@ impl<'session> WorkerCreateRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::worker_create(WorkerCreateOperation {
-            fee: core_fee(),
+        let operation = WorkerCreate {
             owner: AccountId(self.owner),
+            name: self.name,
+            daily_pay: self.daily_pay,
             work_begin_date: self.work_begin_date,
             work_end_date: self.work_end_date,
-            daily_pay: self.daily_pay,
-            name: self.name,
             url: self.url,
             initializer: self.initializer,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `custom`: `payer` posts `data` under the application number `id`; `required_auths` must
+/// sign too. The encoding of `data` is the application's.
+pub struct Custom {
+    pub payer: AccountId,
+    pub required_auths: Vec<AccountId>,
+    pub id: u16,
+    pub data: Vec<u8>,
+}
+
+impl Custom {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::custom(CustomOperation {
+            fee: core_fee(),
+            payer: self.payer,
+            required_auths: self.required_auths,
+            id: self.id,
+            data: self.data,
+        }))
     }
 }
 
@@ -298,6 +426,7 @@ impl<'session> WorkerCreateRequest<'session> {
 ///
 /// Required: the `payer` and the payload `.data(..)`. Add `.require_auth(..)` for each account whose
 /// authority must sign, and set `.id(..)` to tag the payload type.
+#[cfg(feature = "session")]
 pub struct CustomRequest<'session> {
     session: &'session mut GrapheneSession,
     payer: String,
@@ -306,6 +435,7 @@ pub struct CustomRequest<'session> {
     data: Vec<u8>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> CustomRequest<'session> {
     pub(super) fn new(session: &'session mut GrapheneSession, payer: impl Into<String>) -> Self {
         Self {
@@ -336,17 +466,33 @@ impl<'session> CustomRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::custom(CustomOperation {
-            fee: core_fee(),
+        let operation = Custom {
             payer: AccountId(self.payer),
             required_auths: self.required_auths.into_iter().map(AccountId).collect(),
             id: self.id,
             data: self.data,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `committee_member_update_global_parameters`: the committee proposes `new_parameters`, the
+/// WHOLE parameter set. A caller changing a few reads the current ones (`get_global_properties`),
+/// changes them and passes the result; send it inside a proposal.
+pub struct CommitteeMemberUpdateGlobalParameters {
+    pub new_parameters: ChainParameters,
+}
+
+impl CommitteeMemberUpdateGlobalParameters {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::committee_member_update_global_parameters(
+            CommitteeMemberUpdateGlobalParametersOperation {
+                fee: core_fee(),
+                new_parameters: self.new_parameters,
+            },
+        ))
     }
 }
 
@@ -355,11 +501,13 @@ impl<'session> CustomRequest<'session> {
 /// Council-only and almost always wrapped in a proposal. There are no per-field setters: fetch the
 /// current parameters (e.g. from `DatabaseApi::global_properties()`), change what you need, and pass
 /// the whole [`ChainParameters`] in.
+#[cfg(feature = "session")]
 pub struct CommitteeMemberUpdateGlobalParametersRequest<'session> {
     session: &'session mut GrapheneSession,
     new_parameters: ChainParameters,
 }
 
+#[cfg(feature = "session")]
 impl<'session> CommitteeMemberUpdateGlobalParametersRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -372,15 +520,11 @@ impl<'session> CommitteeMemberUpdateGlobalParametersRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::committee_member_update_global_parameters(
-            CommitteeMemberUpdateGlobalParametersOperation {
-                fee: core_fee(),
-                new_parameters: self.new_parameters,
-            },
-        );
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        let operation = CommitteeMemberUpdateGlobalParameters {
+            new_parameters: self.new_parameters,
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
     }
 }

@@ -1,19 +1,24 @@
 //! Ergonomic builder for `assert`: bundle predicates that must hold for the transaction to apply.
 //!
-//! Thin sugar over [`TransactionBuilder`](super::transaction::TransactionBuilder). Each `.assert_*`
-//! setter adds a predicate; the chain rejects the transaction if any fails to hold when applied.
+//! The pure step is [`Assert`]; `AssertRequest` (feature `session`) fills it and prices it. Each
+//! `.assert_*` setter adds a predicate; the chain rejects the transaction if any fails to hold
+//! when applied.
 
 use bindings::generated::ids::{AccountId, AssetId};
 use bindings::generated::operations::AssertOperation;
 use bindings::generated::static_variants::{Operation, Predicate};
+use bindings::generated::types::Asset;
+#[cfg(feature = "session")]
 use bindings::generated::types::{
-    AccountNameEqLitPredicate, Asset, AssetSymbolEqLitPredicate, BlockIdPredicate,
+    AccountNameEqLitPredicate, AssetSymbolEqLitPredicate, BlockIdPredicate,
 };
+#[cfg(feature = "session")]
 use open_graphene_transport::GrapheneSession;
 
 use crate::ChainApiError;
 
-use super::transaction::{PreparedTransaction, TransactionBuilder};
+#[cfg(feature = "session")]
+use super::transaction::{PreparedTransaction, prepare_operation};
 
 const CORE_ASSET_ID: &str = "1.3.0";
 
@@ -21,10 +26,35 @@ fn core_fee() -> Asset {
     Asset::new(0, AssetId(CORE_ASSET_ID.to_string()))
 }
 
+/// `assert`: `fee_paying_account` asserts that every predicate holds; at least one is required.
+/// `required_auths` are the accounts whose authority must sign too.
+pub struct Assert {
+    pub fee_paying_account: AccountId,
+    pub predicates: Vec<Predicate>,
+    pub required_auths: Vec<AccountId>,
+}
+
+impl Assert {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        if self.predicates.is_empty() {
+            return Err(ChainApiError::MissingTransferField { field: "predicate" });
+        }
+
+        Ok(Operation::assert(AssertOperation {
+            fee: core_fee(),
+            fee_paying_account: self.fee_paying_account,
+            predicates: self.predicates,
+            required_auths: self.required_auths,
+            extensions: vec![],
+        }))
+    }
+}
+
 /// Builder for `assert`: `fee_paying_account` asserts that every added predicate holds.
 ///
 /// Required: the `fee_paying_account` and at least one predicate. Add `.require_auth(..)` for each
 /// account whose authority must sign.
+#[cfg(feature = "session")]
 pub struct AssertRequest<'session> {
     session: &'session mut GrapheneSession,
     fee_paying_account: String,
@@ -32,6 +62,7 @@ pub struct AssertRequest<'session> {
     required_auths: Vec<String>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> AssertRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -93,19 +124,13 @@ impl<'session> AssertRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        if self.predicates.is_empty() {
-            return Err(ChainApiError::MissingTransferField { field: "predicate" });
-        }
-        let operation = Operation::assert(AssertOperation {
-            fee: core_fee(),
+        let operation = Assert {
             fee_paying_account: AccountId(self.fee_paying_account),
             predicates: self.predicates,
             required_auths: self.required_auths.into_iter().map(AccountId).collect(),
-            extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
     }
 }

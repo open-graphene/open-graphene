@@ -5,7 +5,8 @@
 //! the fee balance the output commitments, which means the caller owns the cryptography: build the
 //! commitments, range proofs and blinding factors with [`CryptoApi`](crate::CryptoApi) (or any
 //! libsecp256k1-compatible tool) and hand the finished bytes here. This module shapes them into the
-//! operation and prices it; it does not generate or balance the commitments for you.
+//! operation (the pure steps [`TransferToBlind`], [`BlindTransfer`], [`TransferFromBlind`]) and,
+//! with the `session` feature, prices it; it does not generate or balance the commitments for you.
 
 use bindings::generated::ids::{AccountId, AssetId};
 use bindings::generated::operations::{
@@ -13,12 +14,15 @@ use bindings::generated::operations::{
 };
 use bindings::generated::static_variants::Operation;
 use bindings::generated::types::{Asset, BlindInput, BlindOutput};
+#[cfg(feature = "session")]
 use open_graphene_transport::GrapheneSession;
 
 use crate::ChainApiError;
 
+#[cfg(feature = "session")]
 use super::account::single_key_authority;
-use super::transaction::{PreparedTransaction, TransactionBuilder};
+#[cfg(feature = "session")]
+use super::transaction::{PreparedTransaction, prepare_operation};
 
 const CORE_ASSET_ID: &str = "1.3.0";
 
@@ -26,6 +30,7 @@ fn core_fee() -> Asset {
     Asset::new(0, AssetId(CORE_ASSET_ID.to_string()))
 }
 
+#[cfg(feature = "session")]
 /// Build a [`BlindOutput`] owned by a single key, with no stealth memo. Bytes are the finished
 /// commitment and range proof (from [`CryptoApi`](crate::CryptoApi)).
 fn blind_output(
@@ -41,6 +46,7 @@ fn blind_output(
     }
 }
 
+#[cfg(feature = "session")]
 /// Build a [`BlindInput`] owned by a single key, spending a finished commitment.
 fn blind_input(commitment: impl Into<Vec<u8>>, owner_key: String) -> BlindInput {
     BlindInput {
@@ -49,10 +55,37 @@ fn blind_input(commitment: impl Into<Vec<u8>>, owner_key: String) -> BlindInput 
     }
 }
 
+/// `transfer_to_blind`: move the public `amount` from `from` into blind `outputs` (at least one).
+/// `blinding_factor` is the sum of the outputs' blinding factors; the outputs must balance
+/// `amount`.
+pub struct TransferToBlind {
+    pub from: AccountId,
+    pub amount: Asset,
+    pub blinding_factor: Vec<u8>,
+    pub outputs: Vec<BlindOutput>,
+}
+
+impl TransferToBlind {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        if self.outputs.is_empty() {
+            return Err(ChainApiError::MissingTransferField { field: "output" });
+        }
+
+        Ok(Operation::transfer_to_blind(TransferToBlindOperation {
+            fee: core_fee(),
+            amount: self.amount,
+            from: self.from,
+            blinding_factor: self.blinding_factor,
+            outputs: self.outputs,
+        }))
+    }
+}
+
 /// Builder for `transfer_to_blind`: move a public `amount` from `from` into blind outputs.
 ///
 /// Required: `from`, the `.amount(..)`, the `.blinding_factor(..)` (the sum of the output blinding
 /// factors) and at least one `.output(..)`. The output commitments must balance the public amount.
+#[cfg(feature = "session")]
 pub struct TransferToBlindRequest<'session> {
     session: &'session mut GrapheneSession,
     from: String,
@@ -62,6 +95,7 @@ pub struct TransferToBlindRequest<'session> {
     outputs: Vec<BlindOutput>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> TransferToBlindRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -103,20 +137,39 @@ impl<'session> TransferToBlindRequest<'session> {
             .ok_or(ChainApiError::MissingTransferField {
                 field: "blinding_factor",
             })?;
+        let operation = TransferToBlind {
+            from: AccountId(self.from),
+            amount: Asset::new(self.amount, AssetId(self.asset)),
+            blinding_factor,
+            outputs: self.outputs,
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `blind_transfer`: spend blind `inputs` into blind `outputs` (at least one of each); they must
+/// balance with the fee.
+pub struct BlindTransfer {
+    pub inputs: Vec<BlindInput>,
+    pub outputs: Vec<BlindOutput>,
+}
+
+impl BlindTransfer {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        if self.inputs.is_empty() {
+            return Err(ChainApiError::MissingTransferField { field: "input" });
+        }
         if self.outputs.is_empty() {
             return Err(ChainApiError::MissingTransferField { field: "output" });
         }
-        let operation = Operation::transfer_to_blind(TransferToBlindOperation {
+
+        Ok(Operation::blind_transfer(BlindTransferOperation {
             fee: core_fee(),
-            amount: Asset::new(self.amount, AssetId(self.asset)),
-            from: AccountId(self.from),
-            blinding_factor,
+            inputs: self.inputs,
             outputs: self.outputs,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }))
     }
 }
 
@@ -124,12 +177,14 @@ impl<'session> TransferToBlindRequest<'session> {
 /// balance the outputs).
 ///
 /// Required: at least one `.input(..)` and one `.output(..)`.
+#[cfg(feature = "session")]
 pub struct BlindTransferRequest<'session> {
     session: &'session mut GrapheneSession,
     inputs: Vec<BlindInput>,
     outputs: Vec<BlindOutput>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> BlindTransferRequest<'session> {
     pub(super) fn new(session: &'session mut GrapheneSession) -> Self {
         Self {
@@ -158,21 +213,38 @@ impl<'session> BlindTransferRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
+        let operation = BlindTransfer {
+            inputs: self.inputs,
+            outputs: self.outputs,
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `transfer_from_blind`: spend blind `inputs` (at least one) into the public `amount` for `to`.
+/// `blinding_factor` is the sum of the inputs' blinding factors.
+pub struct TransferFromBlind {
+    pub to: AccountId,
+    pub amount: Asset,
+    pub blinding_factor: Vec<u8>,
+    pub inputs: Vec<BlindInput>,
+}
+
+impl TransferFromBlind {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
         if self.inputs.is_empty() {
             return Err(ChainApiError::MissingTransferField { field: "input" });
         }
-        if self.outputs.is_empty() {
-            return Err(ChainApiError::MissingTransferField { field: "output" });
-        }
-        let operation = Operation::blind_transfer(BlindTransferOperation {
+
+        Ok(Operation::transfer_from_blind(TransferFromBlindOperation {
             fee: core_fee(),
+            amount: self.amount,
+            to: self.to,
+            blinding_factor: self.blinding_factor,
             inputs: self.inputs,
-            outputs: self.outputs,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }))
     }
 }
 
@@ -180,6 +252,7 @@ impl<'session> BlindTransferRequest<'session> {
 ///
 /// Required: `to`, the `.amount(..)`, the `.blinding_factor(..)` and at least one `.input(..)`. The
 /// input commitments must balance the public amount plus the fee.
+#[cfg(feature = "session")]
 pub struct TransferFromBlindRequest<'session> {
     session: &'session mut GrapheneSession,
     to: String,
@@ -189,6 +262,7 @@ pub struct TransferFromBlindRequest<'session> {
     inputs: Vec<BlindInput>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> TransferFromBlindRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -224,19 +298,14 @@ impl<'session> TransferFromBlindRequest<'session> {
             .ok_or(ChainApiError::MissingTransferField {
                 field: "blinding_factor",
             })?;
-        if self.inputs.is_empty() {
-            return Err(ChainApiError::MissingTransferField { field: "input" });
-        }
-        let operation = Operation::transfer_from_blind(TransferFromBlindOperation {
-            fee: core_fee(),
-            amount: Asset::new(self.amount, AssetId(self.asset)),
+        let operation = TransferFromBlind {
             to: AccountId(self.to),
+            amount: Asset::new(self.amount, AssetId(self.asset)),
             blinding_factor,
             inputs: self.inputs,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
     }
 }

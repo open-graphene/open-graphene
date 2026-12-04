@@ -1,22 +1,159 @@
+//! The transfer: from a person's words (account names, an asset symbol, a decimal amount) to a
+//! transfer operation, and the session's prepare and sign around it.
+//!
+//! [`Transfer::resolve`] is the pure step: it reads the two accounts and the assets through
+//! [`NodeReads`] and gives a [`ResolvedTransfer`]. A memo is sealed by the caller's vault after
+//! that, for the recipient's memo key the resolved transfer carries, and attached with
+//! [`ResolvedTransfer::with_memo`]; the library seals nothing. `TransferRequest` (feature
+//! `session`) runs the same step on its session, then prices the transfer, checks `max_fee` and the
+//! sender's balance.
+
+#[cfg(feature = "session")]
 use std::time::Duration;
 
+#[cfg(feature = "signing")]
 use bindings::generated::fc::{decode_public_key, verify_compact_signature_public_key};
-use bindings::generated::ids::{AccountId, AssetId, PUBLIC_KEY_PREFIX};
+#[cfg(feature = "signing")]
+use bindings::generated::ids::PUBLIC_KEY_PREFIX;
+use bindings::generated::ids::{AccountId, AssetId};
 use bindings::generated::operations::TransferOperation;
 use bindings::generated::static_variants::Operation;
-use bindings::generated::types::{Asset, SignedTransaction, Transaction};
-use open_graphene_core::{
-    AssetAmount, AssetIdRef, BalanceCheck, HeadBlock, TransactionHeader, decimal_to_raw_amount,
-    ensure_sufficient_balance, transaction_header_from_head,
-};
+use bindings::generated::types::{Asset, MemoData};
+#[cfg(feature = "session")]
+use bindings::generated::types::{SignedTransaction, Transaction};
+#[cfg(all(test, feature = "session"))]
+use open_graphene_core::TransactionHeader;
+use open_graphene_core::decimal_to_raw_amount;
+#[cfg(feature = "session")]
+use open_graphene_core::{AssetAmount, AssetIdRef, BalanceCheck, ensure_sufficient_balance};
+#[cfg(feature = "session")]
 use open_graphene_transport::GrapheneSession;
+#[cfg(feature = "session")]
 use serde_json::{Value, json};
 
-use crate::{ChainApiError, DatabaseApi};
+use crate::ChainApiError;
+#[cfg(feature = "session")]
+use crate::DatabaseApi;
 
+use super::reads::{BuildError, NodeReads, read_account, read_asset};
+#[cfg(feature = "session")]
+use super::transaction::{transaction_from_header, transaction_header};
+
+#[cfg(feature = "session")]
 const DEFAULT_EXPIRATION: Duration = Duration::from_secs(60);
 const DEFAULT_FEE_ASSET_ID: &str = "1.3.0";
 
+/// How much a transfer moves, in the asset named by its symbol or id (`1.3.x`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum TransferAmount {
+    /// Raw units of the asset (`12345` of a 5-decimal asset is `0.12345`).
+    Raw { amount: i64, asset: String },
+    /// A decimal amount such as `"1.25"`; more decimals than the asset has are refused.
+    Decimal { amount: String, asset: String },
+}
+
+/// `transfer`, in a person's words: `amount` from `from` to `to`, each account by name or id.
+///
+/// `fee_asset` is the asset the fee will be paid in (the core asset when unset); the fee itself is
+/// priced later, by whoever prices the transaction. `memo` is for a caller that already holds a
+/// sealed memo; usually it is attached after [`resolve`](Self::resolve), when the recipient's
+/// memo key is known ([`ResolvedTransfer::with_memo`]).
+pub struct Transfer {
+    pub from: String,
+    pub to: String,
+    pub amount: TransferAmount,
+    pub fee_asset: Option<String>,
+    pub memo: Option<MemoData>,
+}
+
+impl Transfer {
+    /// Read the accounts and the assets and give the resolved transfer.
+    ///
+    /// Refuses an unknown account or asset, a decimal amount with more decimals than the asset
+    /// has, and a memo not sealed from the sender's memo key to the recipient's.
+    pub async fn resolve<R: NodeReads>(
+        self,
+        reads: &mut R,
+    ) -> Result<ResolvedTransfer, BuildError<R::Error>> {
+        let from_account = read_account(reads, &self.from).await?;
+        let to_account = read_account(reads, &self.to).await?;
+        let asset = read_asset(reads, self.amount.asset()).await?;
+        let fee_asset_ref = self.fee_asset.as_deref().unwrap_or(DEFAULT_FEE_ASSET_ID);
+        let fee_asset = read_asset(reads, fee_asset_ref).await?;
+
+        let amount = self.amount.raw_amount(asset.precision)?;
+
+        let resolved = ResolvedTransfer {
+            from_id: from_account.id.0,
+            to_id: to_account.id.0,
+            asset_id: asset.id.0,
+            amount,
+            asset_precision: asset.precision,
+            fee_asset_id: fee_asset.id.0,
+            from_memo_key: from_account.options.memo_key,
+            to_memo_key: to_account.options.memo_key,
+            memo: None,
+        };
+        match self.memo {
+            Some(memo) => Ok(resolved.with_memo(memo)?),
+            None => Ok(resolved),
+        }
+    }
+}
+
+/// A transfer whose accounts and assets the node confirmed, before its fee is priced.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ResolvedTransfer {
+    pub from_id: String,
+    pub to_id: String,
+    pub asset_id: String,
+    /// In raw units of the asset.
+    pub amount: i64,
+    pub asset_precision: u8,
+    pub fee_asset_id: String,
+    /// The sender's memo key as the chain has it: a memo is sealed FROM this key.
+    pub from_memo_key: String,
+    /// The recipient's memo key as the chain has it: a memo is sealed FOR this key.
+    pub to_memo_key: String,
+    memo: Option<MemoData>,
+}
+
+impl ResolvedTransfer {
+    /// Attach a memo the caller's vault sealed. The library holds no key, so it checks only that
+    /// the memo is sealed from the sender's memo key to the recipient's.
+    pub fn with_memo(mut self, memo: MemoData) -> Result<Self, ChainApiError> {
+        let sealed_between_the_accounts =
+            memo.from == self.from_memo_key && memo.to == self.to_memo_key;
+        if !sealed_between_the_accounts {
+            return Err(ChainApiError::InvalidTransfer {
+                message: "the memo is not sealed from the sender's memo key to the recipient's"
+                    .to_string(),
+            });
+        }
+
+        self.memo = Some(memo);
+        Ok(self)
+    }
+
+    pub fn memo(&self) -> Option<&MemoData> {
+        self.memo.as_ref()
+    }
+
+    /// The transfer operation, its fee left at zero in the fee asset. Price it after the memo is
+    /// attached: the fee depends on the memo's size.
+    pub fn operation(&self) -> Operation {
+        Operation::transfer(TransferOperation {
+            fee: Asset::new(0, AssetId(self.fee_asset_id.clone())),
+            from: AccountId(self.from_id.clone()),
+            to: AccountId(self.to_id.clone()),
+            amount: Asset::new(self.amount, AssetId(self.asset_id.clone())),
+            memo: self.memo.clone(),
+            extensions: vec![],
+        })
+    }
+}
+
+#[cfg(feature = "session")]
 pub struct TransferRequest<'session> {
     session: &'session mut GrapheneSession,
     from: Option<String>,
@@ -25,14 +162,10 @@ pub struct TransferRequest<'session> {
     fee_asset: Option<String>,
     max_fee: Option<i64>,
     expiration: Duration,
+    memo: Option<MemoData>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-enum TransferAmount {
-    Raw { amount: i64, asset: String },
-    Decimal { amount: String, asset: String },
-}
-
+#[cfg(feature = "session")]
 #[derive(Clone, Debug, PartialEq)]
 pub struct PreparedTransfer {
     transaction: Transaction,
@@ -48,6 +181,7 @@ pub struct PreparedTransfer {
     head_block_number: u64,
 }
 
+#[cfg(feature = "session")]
 #[derive(Clone, Debug, PartialEq)]
 pub struct SignedTransfer {
     signed_transaction: SignedTransaction,
@@ -62,6 +196,7 @@ pub struct SignedTransfer {
     head_block_number: u64,
 }
 
+#[cfg(feature = "session")]
 impl<'session> TransferRequest<'session> {
     pub(super) fn new(session: &'session mut GrapheneSession) -> Self {
         Self {
@@ -72,6 +207,7 @@ impl<'session> TransferRequest<'session> {
             fee_asset: None,
             max_fee: None,
             expiration: DEFAULT_EXPIRATION,
+            memo: None,
         }
     }
 
@@ -120,6 +256,13 @@ impl<'session> TransferRequest<'session> {
         self
     }
 
+    /// A memo already sealed from the sender's memo key for the recipient's; `prepare()` refuses
+    /// one sealed between other keys.
+    pub fn memo(mut self, memo: MemoData) -> Self {
+        self.memo = Some(memo);
+        self
+    }
+
     pub async fn prepare(self) -> Result<PreparedTransfer, ChainApiError> {
         let from = self
             .from
@@ -134,42 +277,25 @@ impl<'session> TransferRequest<'session> {
             .max_fee
             .ok_or(ChainApiError::MissingTransferField { field: "max_fee" })?;
 
+        let transfer = Transfer {
+            from,
+            to,
+            amount,
+            fee_asset: self.fee_asset,
+            memo: self.memo,
+        };
         let mut database = DatabaseApi {
             session: self.session,
         };
-        let from_account = resolve_account(&mut database, &from).await?;
-        let to_account = resolve_account(&mut database, &to).await?;
-        let asset_ref = amount.asset().to_string();
-        let asset = resolve_asset(&mut database, &asset_ref).await?;
-        let fee_asset_ref = self
-            .fee_asset
-            .as_deref()
-            .unwrap_or(DEFAULT_FEE_ASSET_ID)
-            .to_string();
-        let fee_asset = resolve_asset(&mut database, &fee_asset_ref).await?;
-        let amount_raw = amount.raw_amount(asset.precision)?;
-        let properties = database.get_dynamic_global_properties().await?;
-        let header = transaction_header_from_head(
-            &HeadBlock {
-                number: properties.head_block_number as u64,
-                id: hex::encode(&properties.head_block_id),
-                time: properties.time.clone(),
-            },
-            self.expiration,
-        )?;
-        let head_block_number = properties.head_block_number as u64;
+        let resolved = transfer.resolve(&mut database).await?;
 
-        let mut transaction = build_transfer_transaction(
-            header,
-            from_account.id.0.clone(),
-            to_account.id.0.clone(),
-            amount_raw,
-            asset.id.0.clone(),
-            0,
-            fee_asset.id.0.clone(),
-        );
+        let properties = database.get_dynamic_global_properties().await?;
+        let header = transaction_header(&properties, self.expiration)?;
+        let head_block_number = u64::from(properties.head_block_number);
+        let mut transaction = transaction_from_header(header, vec![resolved.operation()]);
+
         let required_fee =
-            required_transfer_fee(database.session, &transaction, &fee_asset.id.0).await?;
+            required_transfer_fee(database.session, &transaction, &resolved.fee_asset_id).await?;
         if required_fee.amount > max_fee {
             return Err(ChainApiError::TransferFeeTooHigh {
                 required: required_fee.amount,
@@ -179,17 +305,18 @@ impl<'session> TransferRequest<'session> {
         set_transfer_fee(&mut transaction, required_fee.clone())?;
 
         let balances = database
-            .get_account_balances_by_id(&from_account.id.0, vec![asset.id.0.clone()])
+            .get_account_balances_by_id(&resolved.from_id, vec![resolved.asset_id.clone()])
             .await?;
         let balance_before = balances.first().map(|balance| balance.amount).unwrap_or(0);
-        let balance_after = if asset.id.0 == required_fee.asset_id.0 {
+        let amount_raw = resolved.amount;
+        let balance_after = if resolved.asset_id == required_fee.asset_id.0 {
             balance_before - amount_raw - required_fee.amount
         } else {
             balance_before - amount_raw
         };
         ensure_sufficient_balance(&BalanceCheck {
-            balance: AssetAmount::new(balance_before, AssetIdRef::parse(&asset.id.0)?),
-            transfer_amount: AssetAmount::new(amount_raw, AssetIdRef::parse(&asset.id.0)?),
+            balance: AssetAmount::new(balance_before, AssetIdRef::parse(&resolved.asset_id)?),
+            transfer_amount: AssetAmount::new(amount_raw, AssetIdRef::parse(&resolved.asset_id)?),
             fee: AssetAmount::new(
                 required_fee.amount,
                 AssetIdRef::parse(&required_fee.asset_id.0)?,
@@ -199,14 +326,14 @@ impl<'session> TransferRequest<'session> {
         Ok(PreparedTransfer {
             transaction,
             chain_id: database.session.chain_id().to_string(),
-            from_id: from_account.id.0,
-            to_id: to_account.id.0,
-            asset_id: asset.id.0,
+            from_id: resolved.from_id,
+            to_id: resolved.to_id,
+            asset_id: resolved.asset_id,
             amount: amount_raw,
             fee: required_fee,
             balance_before,
             balance_after,
-            asset_precision: asset.precision,
+            asset_precision: resolved.asset_precision,
             head_block_number,
         })
     }
@@ -227,6 +354,7 @@ impl TransferAmount {
     }
 }
 
+#[cfg(feature = "session")]
 impl PreparedTransfer {
     pub fn transaction(&self) -> &Transaction {
         &self.transaction
@@ -273,6 +401,7 @@ impl PreparedTransfer {
         self.head_block_number
     }
 
+    #[cfg(feature = "signing")]
     pub fn sign_with_wif(
         self,
         wif: &str,
@@ -300,6 +429,7 @@ impl PreparedTransfer {
     }
 }
 
+#[cfg(feature = "session")]
 impl SignedTransfer {
     pub fn signed_transaction(&self) -> &SignedTransaction {
         &self.signed_transaction
@@ -346,28 +476,8 @@ impl SignedTransfer {
     }
 }
 
-async fn resolve_account(
-    database: &mut DatabaseApi<'_>,
-    account_name_or_id: &str,
-) -> Result<bindings::generated::AccountObject, ChainApiError> {
-    if account_name_or_id.starts_with("1.2.") {
-        database.get_account_by_id(account_name_or_id).await
-    } else {
-        database.get_account_by_name(account_name_or_id).await
-    }
-}
-
-async fn resolve_asset(
-    database: &mut DatabaseApi<'_>,
-    asset_symbol_or_id: &str,
-) -> Result<bindings::generated::AssetObject, ChainApiError> {
-    if asset_symbol_or_id.starts_with("1.3.") {
-        database.get_asset_by_id(asset_symbol_or_id).await
-    } else {
-        database.get_asset_by_symbol(asset_symbol_or_id).await
-    }
-}
-
+/// The transaction of one transfer under `header`, as the tests build it.
+#[cfg(all(test, feature = "session"))]
 fn build_transfer_transaction(
     header: TransactionHeader,
     from_id: impl Into<String>,
@@ -395,6 +505,7 @@ fn build_transfer_transaction(
     }
 }
 
+#[cfg(feature = "session")]
 async fn required_transfer_fee(
     session: &mut GrapheneSession,
     transaction: &Transaction,
@@ -430,6 +541,7 @@ async fn required_transfer_fee(
     })
 }
 
+#[cfg(feature = "session")]
 fn set_transfer_fee(transaction: &mut Transaction, fee: Asset) -> Result<(), ChainApiError> {
     let operation = transaction
         .operations
@@ -446,6 +558,7 @@ fn set_transfer_fee(transaction: &mut Transaction, fee: Asset) -> Result<(), Cha
     Ok(())
 }
 
+#[cfg(feature = "signing")]
 fn sign_transfer_transaction_checked(
     transaction: &Transaction,
     chain_id: &str,
@@ -494,6 +607,7 @@ fn sign_transfer_transaction_checked(
     Ok(signed_transaction)
 }
 
+#[cfg(feature = "session")]
 fn signed_transfer_json(signed_transaction: &SignedTransaction) -> Result<Value, ChainApiError> {
     let operations = signed_transaction
         .operations
@@ -515,12 +629,21 @@ fn signed_transfer_json(signed_transaction: &SignedTransaction) -> Result<Value,
     }))
 }
 
+#[cfg(feature = "session")]
 fn transfer_operation_json(operation: &Operation) -> Result<Value, ChainApiError> {
     let operation = operation
         .as_transfer()
         .ok_or(ChainApiError::InvalidTransfer {
             message: "operation is not a transfer".to_string(),
         })?;
+
+    // `null` without a memo, as this path has always sent it; a sealed memo as the bindings write it.
+    let memo = serde_json::to_value(&operation.memo).map_err(|error| {
+        ChainApiError::UnexpectedResponse {
+            method: "transfer",
+            message: error.to_string(),
+        }
+    })?;
 
     Ok(json!([
         0,
@@ -529,12 +652,13 @@ fn transfer_operation_json(operation: &Operation) -> Result<Value, ChainApiError
             "from": operation.from.0,
             "to": operation.to.0,
             "amount": asset_json(&operation.amount),
-            "memo": null,
+            "memo": memo,
             "extensions": []
         }
     ]))
 }
 
+#[cfg(feature = "session")]
 fn asset_json(asset: &Asset) -> Value {
     json!({
         "amount": asset.amount,
@@ -542,7 +666,7 @@ fn asset_json(asset: &Asset) -> Value {
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "session"))]
 mod tests {
     use super::*;
     use bindings::generated::ids::AssetId;
@@ -703,5 +827,157 @@ mod tests {
             0,
             "1.3.0",
         )
+    }
+}
+
+/// The transfer's pure step against a fake node: what it reads, what it refuses, the memo.
+#[cfg(test)]
+mod resolve_tests {
+    use super::super::parity::{ALICE, BOB, CORE, FakeNode, NodeUnreachable, USD, public_key};
+    use super::*;
+
+    fn transfer(from: &str, to: &str, amount: TransferAmount) -> Transfer {
+        Transfer {
+            from: from.to_string(),
+            to: to.to_string(),
+            amount,
+            fee_asset: None,
+            memo: None,
+        }
+    }
+
+    fn decimal(amount: &str, asset: &str) -> TransferAmount {
+        TransferAmount::Decimal {
+            amount: amount.to_string(),
+            asset: asset.to_string(),
+        }
+    }
+
+    /// A memo as a vault seals it between the two fake accounts' memo keys.
+    fn memo_between_the_accounts() -> MemoData {
+        MemoData {
+            from: public_key(),
+            to: public_key(),
+            nonce: 7,
+            message: vec![1, 2, 3],
+        }
+    }
+
+    #[tokio::test]
+    async fn resolves_names_symbols_and_a_decimal_amount() {
+        let mut node = FakeNode::default();
+
+        let resolved = transfer("alice", "bob", decimal("1.25", "USD"))
+            .resolve(&mut node)
+            .await
+            .unwrap();
+
+        assert_eq!(resolved.from_id, ALICE);
+        assert_eq!(resolved.to_id, BOB);
+        assert_eq!(resolved.asset_id, USD);
+        assert_eq!(resolved.amount, 12_500);
+        assert_eq!(resolved.asset_precision, 4);
+        assert_eq!(resolved.fee_asset_id, CORE);
+        assert_eq!(resolved.to_memo_key, public_key());
+        assert!(node.priced.is_empty(), "resolving prices nothing");
+    }
+
+    #[tokio::test]
+    async fn refuses_an_unknown_account() {
+        let mut node = FakeNode::default();
+
+        let refused = transfer("alice", "nobody", decimal("1", "USD"))
+            .resolve(&mut node)
+            .await
+            .unwrap_err();
+
+        let BuildError::Refused(ChainApiError::AccountNotFound { account }) = refused else {
+            panic!("expected an unknown account, got {refused:?}");
+        };
+        assert_eq!(account, "nobody");
+    }
+
+    #[tokio::test]
+    async fn refuses_an_unknown_asset() {
+        let mut node = FakeNode::default();
+
+        let refused = transfer("alice", "bob", decimal("1", "NOPE"))
+            .resolve(&mut node)
+            .await
+            .unwrap_err();
+
+        let BuildError::Refused(ChainApiError::AssetNotFound { asset }) = refused else {
+            panic!("expected an unknown asset, got {refused:?}");
+        };
+        assert_eq!(asset, "NOPE");
+    }
+
+    #[tokio::test]
+    async fn refuses_an_amount_with_more_decimals_than_the_asset() {
+        let mut node = FakeNode::default();
+
+        let refused = transfer("alice", "bob", decimal("1.23456", "USD"))
+            .resolve(&mut node)
+            .await
+            .unwrap_err();
+
+        assert!(
+            matches!(refused, BuildError::Refused(ChainApiError::Amount(_))),
+            "expected an amount refusal, got {refused:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn hands_back_the_callers_read_error_untouched() {
+        let mut node = FakeNode {
+            unreachable: true,
+            ..FakeNode::default()
+        };
+
+        let failed = transfer("alice", "bob", decimal("1", "USD"))
+            .resolve(&mut node)
+            .await
+            .unwrap_err();
+
+        assert!(matches!(failed, BuildError::Read(NodeUnreachable)));
+    }
+
+    #[tokio::test]
+    async fn attaches_a_memo_sealed_between_the_accounts_memo_keys() {
+        let mut node = FakeNode::default();
+        let resolved = transfer("alice", "bob", decimal("1", "USD"))
+            .resolve(&mut node)
+            .await
+            .unwrap();
+
+        let with_memo = resolved.with_memo(memo_between_the_accounts()).unwrap();
+
+        let Operation::TransferOperation(operation) = with_memo.operation() else {
+            panic!("expected a transfer");
+        };
+        assert_eq!(operation.memo, Some(memo_between_the_accounts()));
+    }
+
+    #[tokio::test]
+    async fn refuses_a_memo_sealed_for_another_key() {
+        let mut node = FakeNode::default();
+        let resolved = transfer("alice", "bob", decimal("1", "USD"))
+            .resolve(&mut node)
+            .await
+            .unwrap();
+        let memo_for_someone_else = MemoData {
+            to: super::super::parity::other_public_key(),
+            ..memo_between_the_accounts()
+        };
+
+        let refused = resolved.clone().with_memo(memo_for_someone_else.clone());
+        assert!(refused.is_err());
+
+        // The same check holds for a memo given before resolving.
+        let given_before = Transfer {
+            memo: Some(memo_for_someone_else),
+            ..transfer("alice", "bob", decimal("1", "USD"))
+        };
+        assert!(given_before.resolve(&mut node).await.is_err());
     }
 }

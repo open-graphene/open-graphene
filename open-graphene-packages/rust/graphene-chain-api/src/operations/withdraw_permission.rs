@@ -2,7 +2,10 @@
 //! amount on a recurring schedule, the authorised account claims against it, and either side can
 //! update or delete it.
 //!
-//! Thin sugar over [`TransactionBuilder`](super::transaction::TransactionBuilder).
+//! Each operation has a pure step ([`WithdrawPermissionCreate`] and the others) and a session
+//! builder (feature `session`) that fills it and prices it. A first period with no start time
+//! starts a few minutes past the head block, which the create and update steps read through
+//! [`NodeReads`].
 
 use bindings::generated::ids::{AccountId, AssetId, WithdrawPermissionId};
 use bindings::generated::operations::{
@@ -12,20 +15,28 @@ use bindings::generated::operations::{
 use bindings::generated::static_variants::Operation;
 use std::time::Duration;
 
-use bindings::generated::types::Asset;
+use bindings::generated::types::{Asset, MemoData};
 use open_graphene_core::expiration_from_head_time;
+#[cfg(feature = "session")]
 use open_graphene_transport::GrapheneSession;
 
-use crate::{ChainApiError, DatabaseApi};
+use crate::ChainApiError;
+#[cfg(feature = "session")]
+use crate::DatabaseApi;
 
-use super::transaction::{PreparedTransaction, TransactionBuilder};
+use super::reads::{BuildError, NodeReads, read_head_time};
+
+#[cfg(feature = "session")]
+use super::transaction::{PreparedTransaction, prepare_operation};
 
 const CORE_ASSET_ID: &str = "1.3.0";
 
 /// One day, the default withdrawal period when the caller does not set one.
+#[cfg(feature = "session")]
 const DEFAULT_PERIOD_SEC: u32 = 24 * 60 * 60;
 
 /// Default number of periods a fresh permission runs for.
+#[cfg(feature = "session")]
 const DEFAULT_PERIODS_UNTIL_EXPIRATION: u32 = 12;
 
 /// The chain requires the first period to start in the future, so the default sits a few minutes
@@ -36,15 +47,54 @@ fn core_fee() -> Asset {
     Asset::new(0, AssetId(CORE_ASSET_ID.to_string()))
 }
 
-/// The default first-period start: a few minutes past the head-block time.
-async fn default_start_time(session: &mut GrapheneSession) -> Result<String, ChainApiError> {
-    let properties = DatabaseApi { session }
-        .get_dynamic_global_properties()
-        .await?;
-    Ok(expiration_from_head_time(
-        &properties.time,
-        DEFAULT_START_AHEAD,
-    )?)
+/// `start_time` when given, else the default first-period start: a few minutes past the
+/// head-block time.
+async fn period_start_time<R: NodeReads>(
+    start_time: Option<String>,
+    reads: &mut R,
+) -> Result<String, BuildError<R::Error>> {
+    if let Some(time) = start_time {
+        return Ok(time);
+    }
+
+    let head_time = read_head_time(reads).await?;
+    let start_time =
+        expiration_from_head_time(&head_time, DEFAULT_START_AHEAD).map_err(ChainApiError::from)?;
+    Ok(start_time)
+}
+
+/// `withdraw_permission_create`: `withdraw_from` lets `authorized_account` pull up to
+/// `withdrawal_limit` every `withdrawal_period_sec`, for `periods_until_expiration` periods from
+/// `period_start_time` (unset: a few minutes past the head block, read by
+/// [`resolve`](Self::resolve)).
+pub struct WithdrawPermissionCreate {
+    pub withdraw_from: AccountId,
+    pub authorized_account: AccountId,
+    pub withdrawal_limit: Asset,
+    pub withdrawal_period_sec: u32,
+    pub periods_until_expiration: u32,
+    pub period_start_time: Option<String>,
+}
+
+impl WithdrawPermissionCreate {
+    pub async fn resolve<R: NodeReads>(
+        self,
+        reads: &mut R,
+    ) -> Result<Operation, BuildError<R::Error>> {
+        let period_start_time = period_start_time(self.period_start_time, reads).await?;
+
+        Ok(Operation::withdraw_permission_create(
+            WithdrawPermissionCreateOperation {
+                fee: core_fee(),
+                withdraw_from_account: self.withdraw_from,
+                authorized_account: self.authorized_account,
+                withdrawal_limit: self.withdrawal_limit,
+                withdrawal_period_sec: self.withdrawal_period_sec,
+                periods_until_expiration: self.periods_until_expiration,
+                period_start_time,
+            },
+        ))
+    }
 }
 
 /// Builder for `withdraw_permission_create`: let `authorized_account` pull from `withdraw_from`.
@@ -52,6 +102,7 @@ async fn default_start_time(session: &mut GrapheneSession) -> Result<String, Cha
 /// Required: `withdraw_from`, the `authorized_account` and the per-period `.limit(..)`. The schedule
 /// defaults to twelve daily periods starting a few minutes past the head block (the chain requires a
 /// future start); override with the setters.
+#[cfg(feature = "session")]
 pub struct WithdrawPermissionCreateRequest<'session> {
     session: &'session mut GrapheneSession,
     withdraw_from: String,
@@ -62,6 +113,7 @@ pub struct WithdrawPermissionCreateRequest<'session> {
     period_start_time: Option<String>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> WithdrawPermissionCreateRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -107,23 +159,55 @@ impl<'session> WithdrawPermissionCreateRequest<'session> {
         let (amount, asset) = self
             .limit
             .ok_or(ChainApiError::MissingTransferField { field: "limit" })?;
-        let period_start_time = match self.period_start_time {
-            Some(time) => time,
-            None => default_start_time(self.session).await?,
-        };
-        let operation = Operation::withdraw_permission_create(WithdrawPermissionCreateOperation {
-            fee: core_fee(),
-            withdraw_from_account: AccountId(self.withdraw_from),
+
+        let permission = WithdrawPermissionCreate {
+            withdraw_from: AccountId(self.withdraw_from),
             authorized_account: AccountId(self.authorized_account),
             withdrawal_limit: Asset::new(amount, AssetId(asset)),
             withdrawal_period_sec: self.period_sec,
             periods_until_expiration: self.periods_until_expiration,
-            period_start_time,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+            period_start_time: self.period_start_time,
+        };
+        let mut database = DatabaseApi {
+            session: self.session,
+        };
+        let operation = permission.resolve(&mut database).await?;
+
+        prepare_operation(database.session, operation).await
+    }
+}
+
+/// `withdraw_permission_update`: `withdraw_from` replaces the terms of its permission `permission`
+/// for `authorized_account`; the terms are those of [`WithdrawPermissionCreate`].
+pub struct WithdrawPermissionUpdate {
+    pub withdraw_from: AccountId,
+    pub authorized_account: AccountId,
+    pub permission: WithdrawPermissionId,
+    pub withdrawal_limit: Asset,
+    pub withdrawal_period_sec: u32,
+    pub periods_until_expiration: u32,
+    pub period_start_time: Option<String>,
+}
+
+impl WithdrawPermissionUpdate {
+    pub async fn resolve<R: NodeReads>(
+        self,
+        reads: &mut R,
+    ) -> Result<Operation, BuildError<R::Error>> {
+        let period_start_time = period_start_time(self.period_start_time, reads).await?;
+
+        Ok(Operation::withdraw_permission_update(
+            WithdrawPermissionUpdateOperation {
+                fee: core_fee(),
+                withdraw_from_account: self.withdraw_from,
+                authorized_account: self.authorized_account,
+                permission_to_update: self.permission,
+                withdrawal_limit: self.withdrawal_limit,
+                withdrawal_period_sec: self.withdrawal_period_sec,
+                period_start_time,
+                periods_until_expiration: self.periods_until_expiration,
+            },
+        ))
     }
 }
 
@@ -131,6 +215,7 @@ impl<'session> WithdrawPermissionCreateRequest<'session> {
 ///
 /// Required: `withdraw_from`, the `authorized_account`, the `permission` id, the new per-period
 /// `.limit(..)` and `.period_start_time(..)`. The schedule fields default as for create.
+#[cfg(feature = "session")]
 pub struct WithdrawPermissionUpdateRequest<'session> {
     session: &'session mut GrapheneSession,
     withdraw_from: String,
@@ -142,6 +227,7 @@ pub struct WithdrawPermissionUpdateRequest<'session> {
     period_start_time: Option<String>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> WithdrawPermissionUpdateRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -189,24 +275,50 @@ impl<'session> WithdrawPermissionUpdateRequest<'session> {
         let (amount, asset) = self
             .limit
             .ok_or(ChainApiError::MissingTransferField { field: "limit" })?;
-        let period_start_time = match self.period_start_time {
-            Some(time) => time,
-            None => default_start_time(self.session).await?,
-        };
-        let operation = Operation::withdraw_permission_update(WithdrawPermissionUpdateOperation {
-            fee: core_fee(),
-            withdraw_from_account: AccountId(self.withdraw_from),
+
+        let permission = WithdrawPermissionUpdate {
+            withdraw_from: AccountId(self.withdraw_from),
             authorized_account: AccountId(self.authorized_account),
-            permission_to_update: WithdrawPermissionId(self.permission),
+            permission: WithdrawPermissionId(self.permission),
             withdrawal_limit: Asset::new(amount, AssetId(asset)),
             withdrawal_period_sec: self.period_sec,
-            period_start_time,
             periods_until_expiration: self.periods_until_expiration,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+            period_start_time: self.period_start_time,
+        };
+        let mut database = DatabaseApi {
+            session: self.session,
+        };
+        let operation = permission.resolve(&mut database).await?;
+
+        prepare_operation(database.session, operation).await
+    }
+}
+
+/// `withdraw_permission_claim`: the authorized account pulls `amount_to_withdraw` from
+/// `withdraw_from` to `withdraw_to` under `permission`.
+///
+/// `memo` is a memo the caller's vault has already sealed for `withdraw_from`'s memo key; the
+/// library seals nothing.
+pub struct WithdrawPermissionClaim {
+    pub permission: WithdrawPermissionId,
+    pub withdraw_from: AccountId,
+    pub withdraw_to: AccountId,
+    pub amount_to_withdraw: Asset,
+    pub memo: Option<MemoData>,
+}
+
+impl WithdrawPermissionClaim {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::withdraw_permission_claim(
+            WithdrawPermissionClaimOperation {
+                fee: core_fee(),
+                withdraw_permission: self.permission,
+                withdraw_from_account: self.withdraw_from,
+                withdraw_to_account: self.withdraw_to,
+                amount_to_withdraw: self.amount_to_withdraw,
+                memo: self.memo,
+            },
+        ))
     }
 }
 
@@ -214,6 +326,7 @@ impl<'session> WithdrawPermissionUpdateRequest<'session> {
 ///
 /// Required: the `permission` id, the `withdraw_from` and `withdraw_to` accounts and the
 /// `.amount(..)` to pull (within the per-period limit).
+#[cfg(feature = "session")]
 pub struct WithdrawPermissionClaimRequest<'session> {
     session: &'session mut GrapheneSession,
     permission: String,
@@ -222,6 +335,7 @@ pub struct WithdrawPermissionClaimRequest<'session> {
     amount: Option<(i64, String)>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> WithdrawPermissionClaimRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -248,22 +362,42 @@ impl<'session> WithdrawPermissionClaimRequest<'session> {
         let (amount, asset) = self
             .amount
             .ok_or(ChainApiError::MissingTransferField { field: "amount" })?;
-        let operation = Operation::withdraw_permission_claim(WithdrawPermissionClaimOperation {
-            fee: core_fee(),
-            withdraw_permission: WithdrawPermissionId(self.permission),
-            withdraw_from_account: AccountId(self.withdraw_from),
-            withdraw_to_account: AccountId(self.withdraw_to),
+        let operation = WithdrawPermissionClaim {
+            permission: WithdrawPermissionId(self.permission),
+            withdraw_from: AccountId(self.withdraw_from),
+            withdraw_to: AccountId(self.withdraw_to),
             amount_to_withdraw: Asset::new(amount, AssetId(asset)),
             memo: None,
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `withdraw_permission_delete`: `withdraw_from` revokes its permission `permission` for
+/// `authorized_account`.
+pub struct WithdrawPermissionDelete {
+    pub withdraw_from: AccountId,
+    pub authorized_account: AccountId,
+    pub permission: WithdrawPermissionId,
+}
+
+impl WithdrawPermissionDelete {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::withdraw_permission_delete(
+            WithdrawPermissionDeleteOperation {
+                fee: core_fee(),
+                withdraw_from_account: self.withdraw_from,
+                authorized_account: self.authorized_account,
+                withdrawal_permission: self.permission,
+            },
+        ))
     }
 }
 
 /// Builder for `withdraw_permission_delete`: revoke a permission.
+#[cfg(feature = "session")]
 pub struct WithdrawPermissionDeleteRequest<'session> {
     session: &'session mut GrapheneSession,
     withdraw_from: String,
@@ -271,6 +405,7 @@ pub struct WithdrawPermissionDeleteRequest<'session> {
     permission: String,
 }
 
+#[cfg(feature = "session")]
 impl<'session> WithdrawPermissionDeleteRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -287,15 +422,13 @@ impl<'session> WithdrawPermissionDeleteRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::withdraw_permission_delete(WithdrawPermissionDeleteOperation {
-            fee: core_fee(),
-            withdraw_from_account: AccountId(self.withdraw_from),
+        let operation = WithdrawPermissionDelete {
+            withdraw_from: AccountId(self.withdraw_from),
             authorized_account: AccountId(self.authorized_account),
-            withdrawal_permission: WithdrawPermissionId(self.permission),
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+            permission: WithdrawPermissionId(self.permission),
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
     }
 }

@@ -1,16 +1,19 @@
 //! Ergonomic builder for `balance_claim`: claim a genesis/imported balance into an account.
 //!
-//! Thin sugar over [`TransactionBuilder`](super::transaction::TransactionBuilder).
+//! The pure step is [`BalanceClaim`]; `BalanceClaimRequest` (feature `session`) fills it and
+//! prices it. Finding the balances a key owns is the caller's: `get_balance_objects` by address.
 
 use bindings::generated::ids::{AccountId, AssetId, BalanceId};
 use bindings::generated::operations::BalanceClaimOperation;
 use bindings::generated::static_variants::Operation;
 use bindings::generated::types::Asset;
+#[cfg(feature = "session")]
 use open_graphene_transport::GrapheneSession;
 
 use crate::ChainApiError;
 
-use super::transaction::{PreparedTransaction, TransactionBuilder};
+#[cfg(feature = "session")]
+use super::transaction::{PreparedTransaction, prepare_operation};
 
 const CORE_ASSET_ID: &str = "1.3.0";
 
@@ -18,10 +21,34 @@ fn core_fee() -> Asset {
     Asset::new(0, AssetId(CORE_ASSET_ID.to_string()))
 }
 
+/// `balance_claim`: move the claimable balance object `balance` into `deposit_to`.
+///
+/// `owner_key` is the public key that controls the balance (it signs too) and `total_claimed`
+/// must equal the balance's value.
+pub struct BalanceClaim {
+    pub deposit_to: AccountId,
+    pub balance: BalanceId,
+    pub owner_key: String,
+    pub total_claimed: Asset,
+}
+
+impl BalanceClaim {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::balance_claim(BalanceClaimOperation {
+            fee: core_fee(),
+            deposit_to_account: self.deposit_to,
+            balance_to_claim: self.balance,
+            balance_owner_key: self.owner_key,
+            total_claimed: self.total_claimed,
+        }))
+    }
+}
+
 /// Builder for `balance_claim`: move a claimable balance object into `deposit_to`.
 ///
 /// Required: the `deposit_to` account, the `balance` object id, the `owner_key` that controls the
 /// balance (a public key string) and the `.amount(..)` claimed (must equal the balance's value).
+#[cfg(feature = "session")]
 pub struct BalanceClaimRequest<'session> {
     session: &'session mut GrapheneSession,
     deposit_to: String,
@@ -30,6 +57,7 @@ pub struct BalanceClaimRequest<'session> {
     amount: Option<(i64, String)>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> BalanceClaimRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -56,16 +84,14 @@ impl<'session> BalanceClaimRequest<'session> {
         let (amount, asset) = self
             .amount
             .ok_or(ChainApiError::MissingTransferField { field: "amount" })?;
-        let operation = Operation::balance_claim(BalanceClaimOperation {
-            fee: core_fee(),
-            deposit_to_account: AccountId(self.deposit_to),
-            balance_to_claim: BalanceId(self.balance),
-            balance_owner_key: self.owner_key,
+        let operation = BalanceClaim {
+            deposit_to: AccountId(self.deposit_to),
+            balance: BalanceId(self.balance),
+            owner_key: self.owner_key,
             total_claimed: Asset::new(amount, AssetId(asset)),
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
     }
 }

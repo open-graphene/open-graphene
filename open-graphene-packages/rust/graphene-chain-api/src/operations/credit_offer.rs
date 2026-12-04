@@ -2,8 +2,10 @@
 //! `acceptable_collateral`, a borrower `accept`s it (opening a `deal`), then `repay`s or tweaks the
 //! deal's auto-repay setting.
 //!
-//! Thin sugar over [`TransactionBuilder`](super::transaction::TransactionBuilder). `credit_deal_expired`
-//! is a virtual op (the chain emits it when a deal lapses), so it has no builder by design.
+//! Each operation has a pure step ([`CreditOfferCreate`] and the others) and a session builder
+//! (`CreditOfferCreateRequest` and the others, feature `session`) that fills it and prices it.
+//! `credit_deal_expired` is a virtual op (the chain emits it when a deal lapses), so it has no
+//! builder by design.
 
 use bindings::generated::ids::{AccountId, AssetId, CreditDealId, CreditOfferId};
 use bindings::generated::operations::{
@@ -15,15 +17,22 @@ use std::time::Duration;
 
 use bindings::generated::types::{Asset, CreditOfferAcceptOperationExt, Price};
 use open_graphene_core::expiration_from_head_time;
+
+use super::reads::{BuildError, NodeReads, read_head_time};
+#[cfg(feature = "session")]
 use open_graphene_transport::GrapheneSession;
 
-use crate::{ChainApiError, DatabaseApi};
+use crate::ChainApiError;
+#[cfg(feature = "session")]
+use crate::DatabaseApi;
 
-use super::transaction::{PreparedTransaction, TransactionBuilder};
+#[cfg(feature = "session")]
+use super::transaction::{PreparedTransaction, prepare_operation};
 
 const CORE_ASSET_ID: &str = "1.3.0";
 
 /// Default lifetime a deal may run before it must be repaid (thirty days).
+#[cfg(feature = "session")]
 const DEFAULT_MAX_DURATION_SECONDS: u32 = 30 * 24 * 60 * 60;
 
 /// How far ahead to auto-disable an offer when the caller does not set a time. The chain caps this
@@ -35,8 +44,10 @@ fn core_fee() -> Asset {
 }
 
 /// One accepted-collateral entry: the collateral asset and the price the lender values it at.
+#[cfg(feature = "session")]
 type CollateralRate = (String, ((i64, String), (i64, String)));
 
+#[cfg(feature = "session")]
 fn collateral_to_pairs(rates: Vec<CollateralRate>) -> Vec<(AssetId, Price)> {
     rates
         .into_iter()
@@ -56,11 +67,70 @@ fn collateral_to_pairs(rates: Vec<CollateralRate>) -> Vec<(AssetId, Price)> {
 
 /// The borrowers with their limits in the chain's type of a limit: a bare `i64`, or the
 /// `ShareAmount` of bindings that hold an amount inside a list as its own JSON type.
-fn borrowers_to_pairs<Limit: From<i64>>(borrowers: Vec<(String, i64)>) -> Vec<(AccountId, Limit)> {
+#[cfg(feature = "session")]
+fn borrowers_to_ids(borrowers: Vec<(String, i64)>) -> Vec<(AccountId, i64)> {
     borrowers
         .into_iter()
-        .map(|(account, limit)| (AccountId(account), Limit::from(limit)))
+        .map(|(account, limit)| (AccountId(account), limit))
         .collect()
+}
+
+/// The borrowers' limits in the limit type of this chain's bindings.
+fn borrower_limits<Limit: From<i64>>(borrowers: Vec<(AccountId, i64)>) -> Vec<(AccountId, Limit)> {
+    borrowers
+        .into_iter()
+        .map(|(account, limit)| (account, Limit::from(limit)))
+        .collect()
+}
+
+/// `credit_offer_create`: `owner_account` offers `balance` of `asset_type` to lend.
+///
+/// `fee_rate` is in millionths of the borrowed amount (`1000` is 0.1%). `acceptable_collateral`
+/// prices each collateral asset; `acceptable_borrowers` limits who may borrow and how much (empty
+/// lets anyone). [`resolve`](Self::resolve) reads the head block only when `auto_disable_time` is
+/// unset, and then disables the offer 364 days after it.
+pub struct CreditOfferCreate {
+    pub owner_account: AccountId,
+    pub asset_type: AssetId,
+    pub balance: i64,
+    pub fee_rate: u32,
+    pub max_duration_seconds: u32,
+    pub min_deal_amount: i64,
+    pub enabled: bool,
+    pub auto_disable_time: Option<String>,
+    pub acceptable_collateral: Vec<(AssetId, Price)>,
+    pub acceptable_borrowers: Vec<(AccountId, i64)>,
+}
+
+impl CreditOfferCreate {
+    pub async fn resolve<R: NodeReads>(
+        self,
+        reads: &mut R,
+    ) -> Result<Operation, BuildError<R::Error>> {
+        let auto_disable_time = match self.auto_disable_time {
+            Some(time) => time,
+            None => {
+                let head_time = read_head_time(reads).await?;
+                expiration_from_head_time(&head_time, DEFAULT_AUTO_DISABLE_AHEAD)
+                    .map_err(ChainApiError::from)?
+            }
+        };
+
+        Ok(Operation::credit_offer_create(CreditOfferCreateOperation {
+            fee: core_fee(),
+            owner_account: self.owner_account,
+            asset_type: self.asset_type,
+            balance: self.balance,
+            fee_rate: self.fee_rate,
+            max_duration_seconds: self.max_duration_seconds,
+            min_deal_amount: self.min_deal_amount,
+            enabled: self.enabled,
+            auto_disable_time,
+            acceptable_collateral: self.acceptable_collateral,
+            acceptable_borrowers: borrower_limits(self.acceptable_borrowers),
+            extensions: vec![],
+        }))
+    }
 }
 
 /// Builder for `credit_offer_create`: post funds to lend.
@@ -69,6 +139,7 @@ fn borrowers_to_pairs<Limit: From<i64>>(borrowers: Vec<(String, i64)>) -> Vec<(A
 /// `.accept_collateral(..)` so borrowers have something to pledge; the rest take sensible defaults
 /// (no fee rate, thirty-day max duration, enabled, auto-disables just under the chain's cap, open to
 /// any borrower).
+#[cfg(feature = "session")]
 pub struct CreditOfferCreateRequest<'session> {
     session: &'session mut GrapheneSession,
     owner_account: String,
@@ -83,6 +154,7 @@ pub struct CreditOfferCreateRequest<'session> {
     acceptable_borrowers: Vec<(String, i64)>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> CreditOfferCreateRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -163,19 +235,7 @@ impl<'session> CreditOfferCreateRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let auto_disable_time = match self.auto_disable_time {
-            Some(time) => time,
-            None => {
-                let properties = DatabaseApi {
-                    session: self.session,
-                }
-                .get_dynamic_global_properties()
-                .await?;
-                expiration_from_head_time(&properties.time, DEFAULT_AUTO_DISABLE_AHEAD)?
-            }
-        };
-        let operation = Operation::credit_offer_create(CreditOfferCreateOperation {
-            fee: core_fee(),
+        let offer = CreditOfferCreate {
             owner_account: AccountId(self.owner_account),
             asset_type: AssetId(self.asset_type),
             balance: self.balance,
@@ -183,15 +243,50 @@ impl<'session> CreditOfferCreateRequest<'session> {
             max_duration_seconds: self.max_duration_seconds,
             min_deal_amount: self.min_deal_amount,
             enabled: self.enabled,
-            auto_disable_time,
+            auto_disable_time: self.auto_disable_time,
             acceptable_collateral: collateral_to_pairs(self.acceptable_collateral),
-            acceptable_borrowers: borrowers_to_pairs(self.acceptable_borrowers),
+            acceptable_borrowers: borrowers_to_ids(self.acceptable_borrowers),
+        };
+        let mut database = DatabaseApi {
+            session: self.session,
+        };
+        let operation = offer.resolve(&mut database).await?;
+
+        prepare_operation(database.session, operation).await
+    }
+}
+
+/// `credit_offer_update`: `owner_account` changes the offer `offer_id` in place; a field left
+/// unset keeps its value. `delta_amount` adds to (or, negative, takes from) the offer's balance.
+pub struct CreditOfferUpdate {
+    pub owner_account: AccountId,
+    pub offer_id: CreditOfferId,
+    pub delta_amount: Option<Asset>,
+    pub fee_rate: Option<u32>,
+    pub max_duration_seconds: Option<u32>,
+    pub min_deal_amount: Option<i64>,
+    pub enabled: Option<bool>,
+    pub auto_disable_time: Option<String>,
+    pub acceptable_collateral: Option<Vec<(AssetId, Price)>>,
+    pub acceptable_borrowers: Option<Vec<(AccountId, i64)>>,
+}
+
+impl CreditOfferUpdate {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::credit_offer_update(CreditOfferUpdateOperation {
+            fee: core_fee(),
+            owner_account: self.owner_account,
+            offer_id: self.offer_id,
+            delta_amount: self.delta_amount,
+            fee_rate: self.fee_rate,
+            max_duration_seconds: self.max_duration_seconds,
+            min_deal_amount: self.min_deal_amount,
+            enabled: self.enabled,
+            auto_disable_time: self.auto_disable_time,
+            acceptable_collateral: self.acceptable_collateral,
+            acceptable_borrowers: self.acceptable_borrowers.map(borrower_limits),
             extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }))
     }
 }
 
@@ -200,6 +295,7 @@ impl<'session> CreditOfferCreateRequest<'session> {
 /// Required: `owner_account` and the `offer_id`. Every other field is a partial update; only the
 /// setters you call are sent. `.delta_amount(..)` tops up (positive) or withdraws (negative) the
 /// committed balance.
+#[cfg(feature = "session")]
 pub struct CreditOfferUpdateRequest<'session> {
     session: &'session mut GrapheneSession,
     owner_account: String,
@@ -214,6 +310,7 @@ pub struct CreditOfferUpdateRequest<'session> {
     acceptable_borrowers: Option<Vec<(String, i64)>>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> CreditOfferUpdateRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -301,8 +398,7 @@ impl<'session> CreditOfferUpdateRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::credit_offer_update(CreditOfferUpdateOperation {
-            fee: core_fee(),
+        let operation = CreditOfferUpdate {
             owner_account: AccountId(self.owner_account),
             offer_id: CreditOfferId(self.offer_id),
             delta_amount: self
@@ -314,23 +410,40 @@ impl<'session> CreditOfferUpdateRequest<'session> {
             enabled: self.enabled,
             auto_disable_time: self.auto_disable_time,
             acceptable_collateral: self.acceptable_collateral.map(collateral_to_pairs),
-            acceptable_borrowers: self.acceptable_borrowers.map(borrowers_to_pairs),
+            acceptable_borrowers: self.acceptable_borrowers.map(borrowers_to_ids),
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `credit_offer_delete`: `owner_account` withdraws the offer `offer_id`.
+pub struct CreditOfferDelete {
+    pub owner_account: AccountId,
+    pub offer_id: CreditOfferId,
+}
+
+impl CreditOfferDelete {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::credit_offer_delete(CreditOfferDeleteOperation {
+            fee: core_fee(),
+            owner_account: self.owner_account,
+            offer_id: self.offer_id,
             extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }))
     }
 }
 
 /// Builder for `credit_offer_delete`: withdraw an offer and reclaim its remaining balance.
+#[cfg(feature = "session")]
 pub struct CreditOfferDeleteRequest<'session> {
     session: &'session mut GrapheneSession,
     owner_account: String,
     offer_id: String,
 }
 
+#[cfg(feature = "session")]
 impl<'session> CreditOfferDeleteRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -345,16 +458,43 @@ impl<'session> CreditOfferDeleteRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::credit_offer_delete(CreditOfferDeleteOperation {
-            fee: core_fee(),
+        let operation = CreditOfferDelete {
             owner_account: AccountId(self.owner_account),
             offer_id: CreditOfferId(self.offer_id),
-            extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `credit_offer_accept`: `borrower` takes `borrow_amount` from the offer `offer_id` against
+/// `collateral`, refusing a fee rate above `max_fee_rate` or a term under
+/// `min_duration_seconds`. `auto_repay` is the deal's repayment mode (`0` none).
+pub struct CreditOfferAccept {
+    pub borrower: AccountId,
+    pub offer_id: CreditOfferId,
+    pub borrow_amount: Asset,
+    pub collateral: Asset,
+    pub max_fee_rate: u32,
+    pub min_duration_seconds: u32,
+    pub auto_repay: Option<u8>,
+}
+
+impl CreditOfferAccept {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::credit_offer_accept(CreditOfferAcceptOperation {
+            fee: core_fee(),
+            borrower: self.borrower,
+            offer_id: self.offer_id,
+            borrow_amount: self.borrow_amount,
+            collateral: self.collateral,
+            max_fee_rate: self.max_fee_rate,
+            min_duration_seconds: self.min_duration_seconds,
+            extensions: CreditOfferAcceptOperationExt {
+                auto_repay: self.auto_repay,
+            },
+        }))
     }
 }
 
@@ -363,6 +503,7 @@ impl<'session> CreditOfferDeleteRequest<'session> {
 /// Required: the `borrower`, the `offer_id`, the `.borrow(..)` amount and the `.collateral(..)` to
 /// pledge. `.max_fee_rate(..)` and `.min_duration_seconds(..)` guard against an offer that changed
 /// under you; `.auto_repay(..)` sets how the resulting deal repays.
+#[cfg(feature = "session")]
 pub struct CreditOfferAcceptRequest<'session> {
     session: &'session mut GrapheneSession,
     borrower: String,
@@ -374,6 +515,7 @@ pub struct CreditOfferAcceptRequest<'session> {
     auto_repay: Option<u8>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> CreditOfferAcceptRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -432,28 +574,47 @@ impl<'session> CreditOfferAcceptRequest<'session> {
             self.collateral.ok_or(ChainApiError::MissingTransferField {
                 field: "collateral",
             })?;
-        let operation = Operation::credit_offer_accept(CreditOfferAcceptOperation {
-            fee: core_fee(),
+        let operation = CreditOfferAccept {
             borrower: AccountId(self.borrower),
             offer_id: CreditOfferId(self.offer_id),
             borrow_amount: Asset::new(borrow_amount, AssetId(borrow_asset)),
             collateral: Asset::new(collateral_amount, AssetId(collateral_asset)),
             max_fee_rate: self.max_fee_rate,
             min_duration_seconds: self.min_duration_seconds,
-            extensions: CreditOfferAcceptOperationExt {
-                auto_repay: self.auto_repay,
-            },
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+            auto_repay: self.auto_repay,
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `credit_deal_repay`: `account` repays `repay_amount` of the deal `deal_id` and pays its
+/// `credit_fee`.
+pub struct CreditDealRepay {
+    pub account: AccountId,
+    pub deal_id: CreditDealId,
+    pub repay_amount: Asset,
+    pub credit_fee: Asset,
+}
+
+impl CreditDealRepay {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::credit_deal_repay(CreditDealRepayOperation {
+            fee: core_fee(),
+            account: self.account,
+            deal_id: self.deal_id,
+            repay_amount: self.repay_amount,
+            credit_fee: self.credit_fee,
+            extensions: vec![],
+        }))
     }
 }
 
 /// Builder for `credit_deal_repay`: pay back a deal (in part or full) plus its credit fee.
 ///
 /// Required: the `account`, the `deal_id`, the `.repay(..)` amount and the `.credit_fee(..)` owed.
+#[cfg(feature = "session")]
 pub struct CreditDealRepayRequest<'session> {
     session: &'session mut GrapheneSession,
     account: String,
@@ -462,6 +623,7 @@ pub struct CreditDealRepayRequest<'session> {
     credit_fee: Option<(i64, String)>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> CreditDealRepayRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -499,23 +661,40 @@ impl<'session> CreditDealRepayRequest<'session> {
             self.credit_fee.ok_or(ChainApiError::MissingTransferField {
                 field: "credit_fee",
             })?;
-        let operation = Operation::credit_deal_repay(CreditDealRepayOperation {
-            fee: core_fee(),
+        let operation = CreditDealRepay {
             account: AccountId(self.account),
             deal_id: CreditDealId(self.deal_id),
             repay_amount: Asset::new(repay_amount, AssetId(repay_asset)),
             credit_fee: Asset::new(fee_amount, AssetId(fee_asset)),
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `credit_deal_update`: `account` sets the repayment mode of the deal `deal_id`.
+pub struct CreditDealUpdate {
+    pub account: AccountId,
+    pub deal_id: CreditDealId,
+    pub auto_repay: u8,
+}
+
+impl CreditDealUpdate {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::credit_deal_update(CreditDealUpdateOperation {
+            fee: core_fee(),
+            account: self.account,
+            deal_id: self.deal_id,
+            auto_repay: self.auto_repay,
             extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }))
     }
 }
 
 /// Builder for `credit_deal_update`: change a deal's auto-repay mode
 /// (0 disabled, 1 from balance, 2 from collateral).
+#[cfg(feature = "session")]
 pub struct CreditDealUpdateRequest<'session> {
     session: &'session mut GrapheneSession,
     account: String,
@@ -523,6 +702,7 @@ pub struct CreditDealUpdateRequest<'session> {
     auto_repay: u8,
 }
 
+#[cfg(feature = "session")]
 impl<'session> CreditDealUpdateRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -539,16 +719,13 @@ impl<'session> CreditDealUpdateRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::credit_deal_update(CreditDealUpdateOperation {
-            fee: core_fee(),
+        let operation = CreditDealUpdate {
             account: AccountId(self.account),
             deal_id: CreditDealId(self.deal_id),
             auto_repay: self.auto_repay,
-            extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
     }
 }

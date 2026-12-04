@@ -7,6 +7,8 @@ After reading it, a maintainer should know what interface shape is recommended, 
 
 This is a design spike, not an implementation contract. The current committed implementation remains manual adapters.
 
+Since 2026-12 every operation builder of `graphene-chain-api` has a pure step (`graphene_chain_<chain>_api::build`): the operation from values, or from a person's words through the reads trait `NodeReads`, with no RPC, clock or signing. A generated SDK adapter, if it comes, targets those steps rather than the raw operations. See `open-graphene-packages/rust/graphene-chain-api/README.md`.
+
 ## Context
 
 Manual SDK adapters now exist across two generated chain binding crates:

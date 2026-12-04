@@ -16,6 +16,7 @@ pub mod keys;
 pub mod login;
 #[cfg(feature = "signing")]
 pub mod memo;
+pub mod memo_nonce;
 #[cfg(feature = "signing")]
 pub mod signature;
 pub mod void;
@@ -29,6 +30,7 @@ pub use keys::PublicKey;
 pub use login::{AccountKeys, account_role_key};
 #[cfg(feature = "signing")]
 pub use memo::{decrypt_with_checksum, encrypt_with_checksum, unique_nonce};
+pub use memo_nonce::memo_nonce_from;
 #[cfg(feature = "signing")]
 pub use signature::Signature;
 pub use void::VoidT;
@@ -532,7 +534,6 @@ pub fn sign_digest_compact(digest: [u8; 32], private_key: [u8; 32]) -> Result<[u
 }
 
 /// `(n-1)/2` krzywej secp256k1 — granica low-S z BIP-62/BIP-146.
-#[cfg(feature = "signing")]
 const SECP256K1_HALF_ORDER: [u8; 32] = [
     0x7f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
     0x5d, 0x57, 0x6e, 0x73, 0x57, 0xa4, 0x50, 0x1d, 0xdf, 0xe9, 0x2f, 0x46, 0x68, 0x1b, 0x20, 0xa0,
@@ -543,7 +544,6 @@ const SECP256K1_HALF_ORDER: [u8; 32] = [
 /// DER, czyli żadna nie ma ustawionego wysokiego bitu pierwszego bajtu ani zbędnego zera na
 /// początku. Podpis spoza tej reguły węzeł odrzuca, dlatego [`sign_digest_compact`] losuje do
 /// skutku. Każdy taki podpis spełnia też [`is_low_s_compact_signature`].
-#[cfg(feature = "signing")]
 pub fn is_graphene_canonical_compact_signature(signature: &[u8]) -> bool {
     signature.len() == 65
         && (31..=34).contains(&signature[0])
@@ -558,7 +558,6 @@ pub fn is_graphene_canonical_compact_signature(signature: &[u8]) -> bool {
 /// deterministycznych podpisów (RFC 6979, klucze sprzętowe, XKeys, DFNS), niezdolnych do
 /// ponawiania losowania. Węzły BitShares i R-Squared wymagają
 /// [`is_graphene_canonical_compact_signature`].
-#[cfg(feature = "signing")]
 pub fn is_low_s_compact_signature(signature: &[u8]) -> bool {
     signature.len() == 65
         && (31..=34).contains(&signature[0])

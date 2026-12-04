@@ -100,7 +100,8 @@ fn derive_key_iv(mut shared_secret: [u8; 64], nonce: u64) -> ([u8; 32], [u8; 16]
 
 /// A nonce for [`encrypt_with_checksum`] that is unique with high probability:
 /// one byte of OS entropy over 56 bits of microsecond timestamp, mirroring
-/// bitsharesjs's `unique_nonce_uint64`.
+/// bitsharesjs's `unique_nonce_uint64`. It reads the OS random generator and the system clock;
+/// a caller that owns them (a browser, a vault) uses [`memo_nonce_from`](crate::memo_nonce_from).
 ///
 /// Reusing a nonce with the same key pair reuses the exact AES key and IV,
 /// which leaks message structure to anyone holding both ciphertexts — always
@@ -118,7 +119,7 @@ pub fn unique_nonce() -> Result<u64> {
             reason: "system clock is before the Unix epoch",
         })?
         .as_micros() as u64;
-    Ok((u64::from(entropy[0]) << 56) | (micros & 0x00ff_ffff_ffff_ffff))
+    Ok(crate::memo_nonce_from(entropy[0], micros))
 }
 
 #[cfg(test)]

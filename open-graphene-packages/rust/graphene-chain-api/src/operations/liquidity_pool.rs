@@ -1,6 +1,8 @@
-//! Ergonomic builders for the liquidity pool lifecycle: create and delete.
+//! Ergonomic builders for the liquidity pool operations.
 //!
-//! Thin sugar over [`TransactionBuilder`](super::transaction::TransactionBuilder). `create` opens a
+//! Each operation has a pure step ([`LiquidityPoolCreate`] and the others) and a session builder
+//! (`LiquidityPoolCreateRequest` and the others, feature `session`) that fills it and prices it.
+//! `create` opens a
 //! pool for an asset pair backed by a share asset; `delete` closes an empty pool. Deposit, withdraw
 //! and exchange live alongside once a pool has balances.
 
@@ -11,18 +13,50 @@ use bindings::generated::operations::{
 };
 use bindings::generated::static_variants::Operation;
 use bindings::generated::types::Asset;
+#[cfg(feature = "session")]
 use open_graphene_transport::GrapheneSession;
 
 use crate::ChainApiError;
 
-use super::transaction::{PreparedTransaction, TransactionBuilder};
+#[cfg(feature = "session")]
+use super::transaction::{PreparedTransaction, prepare_operation};
 
 const FEE_ASSET_ID: &str = "1.3.0";
+
+/// `liquidity_pool_create`: `account` opens a pool for `asset_a`/`asset_b` backed by
+/// `share_asset`. `asset_a` must order before `asset_b` (lower instance) and `share_asset` must be
+/// an empty user asset `account` issues; fees are in hundredths of a percent.
+pub struct LiquidityPoolCreate {
+    pub account: AccountId,
+    pub asset_a: AssetId,
+    pub asset_b: AssetId,
+    pub share_asset: AssetId,
+    pub taker_fee_percent: u16,
+    pub withdrawal_fee_percent: u16,
+}
+
+impl LiquidityPoolCreate {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::liquidity_pool_create(
+            LiquidityPoolCreateOperation {
+                fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+                account: self.account,
+                asset_a: self.asset_a,
+                asset_b: self.asset_b,
+                share_asset: self.share_asset,
+                taker_fee_percent: self.taker_fee_percent,
+                withdrawal_fee_percent: self.withdrawal_fee_percent,
+                extensions: vec![],
+            },
+        ))
+    }
+}
 
 /// Builder for `liquidity_pool_create`: open a pool for `asset_a`/`asset_b` backed by `share_asset`.
 ///
 /// `asset_a` must order before `asset_b` (lower instance), and `share_asset` must be an empty user
 /// asset you issue, dedicated to this pool.
+#[cfg(feature = "session")]
 pub struct LiquidityPoolCreateRequest<'session> {
     session: &'session mut GrapheneSession,
     account: String,
@@ -33,6 +67,7 @@ pub struct LiquidityPoolCreateRequest<'session> {
     withdrawal_fee_percent: u16,
 }
 
+#[cfg(feature = "session")]
 impl<'session> LiquidityPoolCreateRequest<'session> {
     pub(super) fn new(session: &'session mut GrapheneSession, account: impl Into<String>) -> Self {
         Self {
@@ -84,30 +119,48 @@ impl<'session> LiquidityPoolCreateRequest<'session> {
                 field: "share_asset",
             })?;
 
-        let operation = Operation::liquidity_pool_create(LiquidityPoolCreateOperation {
-            fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+        let operation = LiquidityPoolCreate {
             account: AccountId(self.account),
             asset_a: AssetId(asset_a),
             asset_b: AssetId(asset_b),
             share_asset: AssetId(share_asset),
             taker_fee_percent: self.taker_fee_percent,
             withdrawal_fee_percent: self.withdrawal_fee_percent,
-            extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `liquidity_pool_delete`: `account` closes its empty `pool`.
+pub struct LiquidityPoolDelete {
+    pub account: AccountId,
+    pub pool: LiquidityPoolId,
+}
+
+impl LiquidityPoolDelete {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::liquidity_pool_delete(
+            LiquidityPoolDeleteOperation {
+                fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+                account: self.account,
+                pool: self.pool,
+                extensions: vec![],
+            },
+        ))
     }
 }
 
 /// Builder for `liquidity_pool_delete`: close an empty pool you own.
+#[cfg(feature = "session")]
 pub struct LiquidityPoolDeleteRequest<'session> {
     session: &'session mut GrapheneSession,
     account: String,
     pool: String,
 }
 
+#[cfg(feature = "session")]
 impl<'session> LiquidityPoolDeleteRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -122,20 +175,41 @@ impl<'session> LiquidityPoolDeleteRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::liquidity_pool_delete(LiquidityPoolDeleteOperation {
-            fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+        let operation = LiquidityPoolDelete {
             account: AccountId(self.account),
             pool: LiquidityPoolId(self.pool),
-            extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `liquidity_pool_deposit`: `account` adds `amount_a` and `amount_b` to `pool` for shares.
+pub struct LiquidityPoolDeposit {
+    pub account: AccountId,
+    pub pool: LiquidityPoolId,
+    pub amount_a: Asset,
+    pub amount_b: Asset,
+}
+
+impl LiquidityPoolDeposit {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::liquidity_pool_deposit(
+            LiquidityPoolDepositOperation {
+                fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+                account: self.account,
+                pool: self.pool,
+                amount_a: self.amount_a,
+                amount_b: self.amount_b,
+                extensions: vec![],
+            },
+        ))
     }
 }
 
 /// Builder for `liquidity_pool_deposit`: add both assets and receive pool shares.
+#[cfg(feature = "session")]
 pub struct LiquidityPoolDepositRequest<'session> {
     session: &'session mut GrapheneSession,
     account: String,
@@ -144,6 +218,7 @@ pub struct LiquidityPoolDepositRequest<'session> {
     amount_b: Option<(i64, String)>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> LiquidityPoolDepositRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -179,22 +254,41 @@ impl<'session> LiquidityPoolDepositRequest<'session> {
             .amount_b
             .ok_or(ChainApiError::MissingTransferField { field: "amount_b" })?;
 
-        let operation = Operation::liquidity_pool_deposit(LiquidityPoolDepositOperation {
-            fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+        let operation = LiquidityPoolDeposit {
             account: AccountId(self.account),
             pool: LiquidityPoolId(self.pool),
             amount_a: Asset::new(amount_a, AssetId(asset_a)),
             amount_b: Asset::new(amount_b, AssetId(asset_b)),
-            extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `liquidity_pool_withdraw`: `account` returns `share_amount` of `pool`'s shares for its assets.
+pub struct LiquidityPoolWithdraw {
+    pub account: AccountId,
+    pub pool: LiquidityPoolId,
+    pub share_amount: Asset,
+}
+
+impl LiquidityPoolWithdraw {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::liquidity_pool_withdraw(
+            LiquidityPoolWithdrawOperation {
+                fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+                account: self.account,
+                pool: self.pool,
+                share_amount: self.share_amount,
+                extensions: vec![],
+            },
+        ))
     }
 }
 
 /// Builder for `liquidity_pool_withdraw`: burn pool shares and receive both assets back.
+#[cfg(feature = "session")]
 pub struct LiquidityPoolWithdrawRequest<'session> {
     session: &'session mut GrapheneSession,
     account: String,
@@ -202,6 +296,7 @@ pub struct LiquidityPoolWithdrawRequest<'session> {
     share_amount: Option<(i64, String)>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> LiquidityPoolWithdrawRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -229,21 +324,43 @@ impl<'session> LiquidityPoolWithdrawRequest<'session> {
                     field: "share_amount",
                 })?;
 
-        let operation = Operation::liquidity_pool_withdraw(LiquidityPoolWithdrawOperation {
-            fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+        let operation = LiquidityPoolWithdraw {
             account: AccountId(self.account),
             pool: LiquidityPoolId(self.pool),
             share_amount: Asset::new(amount, AssetId(share_asset)),
-            extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `liquidity_pool_exchange`: `account` sells `amount_to_sell` to `pool` for at least
+/// `min_to_receive`.
+pub struct LiquidityPoolExchange {
+    pub account: AccountId,
+    pub pool: LiquidityPoolId,
+    pub amount_to_sell: Asset,
+    pub min_to_receive: Asset,
+}
+
+impl LiquidityPoolExchange {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::liquidity_pool_exchange(
+            LiquidityPoolExchangeOperation {
+                fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+                account: self.account,
+                pool: self.pool,
+                amount_to_sell: self.amount_to_sell,
+                min_to_receive: self.min_to_receive,
+                extensions: vec![],
+            },
+        ))
     }
 }
 
 /// Builder for `liquidity_pool_exchange`: trade against the pool.
+#[cfg(feature = "session")]
 pub struct LiquidityPoolExchangeRequest<'session> {
     session: &'session mut GrapheneSession,
     account: String,
@@ -252,6 +369,7 @@ pub struct LiquidityPoolExchangeRequest<'session> {
     min_to_receive: Option<(i64, String)>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> LiquidityPoolExchangeRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -289,22 +407,43 @@ impl<'session> LiquidityPoolExchangeRequest<'session> {
                     field: "min_to_receive",
                 })?;
 
-        let operation = Operation::liquidity_pool_exchange(LiquidityPoolExchangeOperation {
-            fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+        let operation = LiquidityPoolExchange {
             account: AccountId(self.account),
             pool: LiquidityPoolId(self.pool),
             amount_to_sell: Asset::new(sell_amount, AssetId(sell_asset)),
             min_to_receive: Asset::new(receive_amount, AssetId(receive_asset)),
-            extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `liquidity_pool_update`: `account` changes its `pool`'s fees; an unset one keeps its value.
+pub struct LiquidityPoolUpdate {
+    pub account: AccountId,
+    pub pool: LiquidityPoolId,
+    pub taker_fee_percent: Option<u16>,
+    pub withdrawal_fee_percent: Option<u16>,
+}
+
+impl LiquidityPoolUpdate {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::liquidity_pool_update(
+            LiquidityPoolUpdateOperation {
+                fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+                account: self.account,
+                pool: self.pool,
+                taker_fee_percent: self.taker_fee_percent,
+                withdrawal_fee_percent: self.withdrawal_fee_percent,
+                extensions: vec![],
+            },
+        ))
     }
 }
 
 /// Builder for `liquidity_pool_update`: change a pool's fee settings in place.
+#[cfg(feature = "session")]
 pub struct LiquidityPoolUpdateRequest<'session> {
     session: &'session mut GrapheneSession,
     account: String,
@@ -313,6 +452,7 @@ pub struct LiquidityPoolUpdateRequest<'session> {
     withdrawal_fee_percent: Option<u16>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> LiquidityPoolUpdateRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -341,17 +481,14 @@ impl<'session> LiquidityPoolUpdateRequest<'session> {
     }
 
     pub async fn prepare(self) -> Result<PreparedTransaction, ChainApiError> {
-        let operation = Operation::liquidity_pool_update(LiquidityPoolUpdateOperation {
-            fee: Asset::new(0, AssetId(FEE_ASSET_ID.to_string())),
+        let operation = LiquidityPoolUpdate {
             account: AccountId(self.account),
             pool: LiquidityPoolId(self.pool),
             taker_fee_percent: self.taker_fee_percent,
             withdrawal_fee_percent: self.withdrawal_fee_percent,
-            extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
     }
 }

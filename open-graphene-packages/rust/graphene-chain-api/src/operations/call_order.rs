@@ -1,8 +1,8 @@
 //! Ergonomic builder for `call_order_update`: adjust a margin position's collateral and debt.
 //!
-//! Thin sugar over [`TransactionBuilder`](super::transaction::TransactionBuilder). The debt asset is
-//! a market-pegged asset; positive deltas add collateral / borrow more, negative deltas remove
-//! collateral / repay.
+//! The pure steps are [`CallOrderUpdate`] and [`BidCollateral`]; the `*Request` builders (feature
+//! `session`) fill them and price them. The debt asset is a market-pegged asset; positive deltas
+//! add collateral / borrow more, negative deltas remove collateral / repay.
 
 use bindings::generated::ids::{AccountId, AssetId};
 #[cfg(feature = "bitshares7")]
@@ -10,11 +10,13 @@ use bindings::generated::operations::BidCollateralOperation;
 use bindings::generated::operations::CallOrderUpdateOperation;
 use bindings::generated::static_variants::Operation;
 use bindings::generated::types::Asset;
+#[cfg(feature = "session")]
 use open_graphene_transport::GrapheneSession;
 
 use crate::ChainApiError;
 
-use super::transaction::{PreparedTransaction, TransactionBuilder};
+#[cfg(feature = "session")]
+use super::transaction::{PreparedTransaction, prepare_operation};
 
 const CORE_ASSET_ID: &str = "1.3.0";
 
@@ -34,7 +36,28 @@ fn no_call_order_options() -> Vec<bindings::generated::static_variants::FutureEx
     Vec::new()
 }
 
+/// `call_order_update`: `funding_account` changes its margin position by `delta_collateral` and
+/// `delta_debt` (negative to remove collateral or repay). No target collateral ratio is set.
+pub struct CallOrderUpdate {
+    pub funding_account: AccountId,
+    pub delta_collateral: Asset,
+    pub delta_debt: Asset,
+}
+
+impl CallOrderUpdate {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::call_order_update(CallOrderUpdateOperation {
+            fee: core_fee(),
+            funding_account: self.funding_account,
+            delta_collateral: self.delta_collateral,
+            delta_debt: self.delta_debt,
+            extensions: no_call_order_options(),
+        }))
+    }
+}
+
 /// Builder for `call_order_update`: `funding_account` changes its margin position by the deltas.
+#[cfg(feature = "session")]
 pub struct CallOrderUpdateRequest<'session> {
     session: &'session mut GrapheneSession,
     funding_account: String,
@@ -42,6 +65,7 @@ pub struct CallOrderUpdateRequest<'session> {
     delta_debt: Option<(i64, String)>,
 }
 
+#[cfg(feature = "session")]
 impl<'session> CallOrderUpdateRequest<'session> {
     pub(super) fn new(
         session: &'session mut GrapheneSession,
@@ -78,17 +102,36 @@ impl<'session> CallOrderUpdateRequest<'session> {
                 field: "delta_debt",
             })?;
 
-        let operation = Operation::call_order_update(CallOrderUpdateOperation {
-            fee: core_fee(),
+        let operation = CallOrderUpdate {
             funding_account: AccountId(self.funding_account),
             delta_collateral: Asset::new(collateral_amount, AssetId(collateral_asset)),
             delta_debt: Asset::new(debt_amount, AssetId(debt_asset)),
-            extensions: no_call_order_options(),
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
+    }
+}
+
+/// `bid_collateral`: `bidder` offers `additional_collateral` to take over `debt_covered` of a
+/// globally settled asset.
+#[cfg(feature = "bitshares7")]
+pub struct BidCollateral {
+    pub bidder: AccountId,
+    pub additional_collateral: Asset,
+    pub debt_covered: Asset,
+}
+
+#[cfg(feature = "bitshares7")]
+impl BidCollateral {
+    pub fn operation(self) -> Result<Operation, ChainApiError> {
+        Ok(Operation::bid_collateral(BidCollateralOperation {
+            fee: core_fee(),
+            bidder: self.bidder,
+            additional_collateral: self.additional_collateral,
+            debt_covered: self.debt_covered,
+            extensions: vec![],
+        }))
     }
 }
 
@@ -97,6 +140,7 @@ impl<'session> CallOrderUpdateRequest<'session> {
 /// Required: the `bidder`, the `.collateral(..)` to lock and the `.debt_covered(..)` to take on. The
 /// bid competes for the settlement fund; it executes when the asset is revived.
 #[cfg(feature = "bitshares7")]
+#[cfg(feature = "session")]
 pub struct BidCollateralRequest<'session> {
     session: &'session mut GrapheneSession,
     bidder: String,
@@ -105,6 +149,7 @@ pub struct BidCollateralRequest<'session> {
 }
 
 #[cfg(feature = "bitshares7")]
+#[cfg(feature = "session")]
 impl<'session> BidCollateralRequest<'session> {
     pub(super) fn new(session: &'session mut GrapheneSession, bidder: impl Into<String>) -> Self {
         Self {
@@ -137,16 +182,13 @@ impl<'session> BidCollateralRequest<'session> {
                 .ok_or(ChainApiError::MissingTransferField {
                     field: "debt_covered",
                 })?;
-        let operation = Operation::bid_collateral(BidCollateralOperation {
-            fee: core_fee(),
+        let operation = BidCollateral {
             bidder: AccountId(self.bidder),
             additional_collateral: Asset::new(collateral_amount, AssetId(collateral_asset)),
             debt_covered: Asset::new(debt_amount, AssetId(debt_asset)),
-            extensions: vec![],
-        });
-        TransactionBuilder::new(self.session)
-            .add_operation(operation)
-            .prepare()
-            .await
+        }
+        .operation()?;
+
+        prepare_operation(self.session, operation).await
     }
 }

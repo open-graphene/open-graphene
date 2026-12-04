@@ -1,25 +1,53 @@
 //! Proof that every builder's pure step gives exactly the operations its session path built
-//! before the split.
+//! before the split, and that the session path still builds them.
 //!
-//! A node played here over a local websocket answers the reads the builders make and keeps the
-//! operations each `prepare()` sends to `get_required_fees`: the operations a builder built,
-//! before the fees are written into them. The goldens in `graphene-chain-api/goldens/` were
-//! recorded by this test from the code BEFORE the builders were split (commit message of the
-//! split names it); a case's golden is the list of operation lists sent to `get_required_fees`,
-//! then the operations of the prepared transaction.
+//! The goldens in `graphene-chain-api/goldens/` were recorded by the session test below from the
+//! code BEFORE the builders were split (commit 6ae2cb0); a case's golden is the list of operation
+//! lists sent to `get_required_fees` ("priced": the operations as a builder built them, before
+//! fees), then the operations of the prepared transaction ("prepared").
+//!
+//! The session test (feature `session`) plays a node over a local websocket and runs every
+//! `*Request::prepare()`. The pure test runs every pure step against [`FakeNode`], a
+//! [`NodeReads`](crate::NodeReads) answering from the same objects, and compares its operations
+//! and its pricing reads with the goldens.
 //!
 //! Record again only on purpose, when a builder's output is meant to change:
 //! `RECORD_BUILDER_GOLDENS=1 cargo test parity`.
 
+#[cfg(feature = "session")]
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+#[cfg(feature = "session")]
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Map, Value, json};
+#[cfg(feature = "session")]
 use tokio::net::{TcpListener, TcpStream};
+#[cfg(feature = "session")]
 use tokio_tungstenite::tungstenite::Message;
 
-use crate::{ChainApi, ChainApiError, PUBLIC_KEY_PREFIX};
+use bindings::generated::ids::{
+    AccountId, AssetId, BalanceId, CommitteeMemberId, CustomAuthorityId, HtlcId, LimitOrderId,
+    ProposalId, TicketId, VestingBalanceId, WithdrawPermissionId, WitnessId,
+};
+#[cfg(feature = "bitshares7")]
+use bindings::generated::ids::{CreditDealId, CreditOfferId, LiquidityPoolId, SametFundId};
+use bindings::generated::operations::{LimitOrderCancelOperation, TransferOperation};
+use bindings::generated::static_variants::{HtlcHash, Operation, Predicate, WorkerInitializer};
+use bindings::generated::types::{
+    AccountNameEqLitPredicate, AccountObject, Asset, AssetObject, AssetSymbolEqLitPredicate,
+    Authority, BlockIdPredicate, BurnWorkerInitializer, DynamicGlobalPropertyObject,
+    GlobalPropertyObject, Price, PriceFeed, VestingBalanceWorkerInitializer,
+};
+#[cfg(feature = "bitshares7")]
+use bindings::generated::types::{BlindInput, BlindOutput};
+use sha2::{Digest, Sha256};
+
+use super::build::*;
+use super::reads::NodeReads;
+#[cfg(feature = "session")]
+use crate::ChainApi;
+use crate::{ChainApiError, PUBLIC_KEY_PREFIX};
 
 pub(crate) const ALICE: &str = "1.2.100";
 pub(crate) const BOB: &str = "1.2.101";
@@ -211,8 +239,10 @@ fn asset_by_symbol_or_id(symbol_or_id: &str) -> Value {
 }
 
 /// The operations each `get_required_fees` received, in order.
+#[cfg(feature = "session")]
 type FeeRequests = Arc<Mutex<Vec<Value>>>;
 
+#[cfg(feature = "session")]
 async fn start_node(fee_requests: FeeRequests) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();
@@ -226,6 +256,7 @@ async fn start_node(fee_requests: FeeRequests) -> String {
     format!("ws://{address}")
 }
 
+#[cfg(feature = "session")]
 async fn serve(stream: TcpStream, fee_requests: FeeRequests) {
     let mut socket = tokio_tungstenite::accept_async(stream).await.unwrap();
 
@@ -247,6 +278,7 @@ async fn serve(stream: TcpStream, fee_requests: FeeRequests) {
     }
 }
 
+#[cfg(feature = "session")]
 fn answer(method: &str, params: &Value, fee_requests: &FeeRequests) -> Option<Value> {
     let first_of = |list: &Value| list[0][0].as_str().unwrap_or_default().to_owned();
 
@@ -283,7 +315,7 @@ fn answer(method: &str, params: &Value, fee_requests: &FeeRequests) -> Option<Va
 
 /// The names of the cases, one or more per builder.
 pub(crate) fn case_names() -> Vec<&'static str> {
-    let mut names = vec![
+    let every_chain = vec![
         "transfer_raw",
         "transfer_decimal_by_names",
         "transaction_two_operations",
@@ -344,8 +376,16 @@ pub(crate) fn case_names() -> Vec<&'static str> {
         "balance_claim",
         "committee_member_update_global_parameters",
     ];
-    #[cfg(feature = "bitshares7")]
-    names.extend([
+
+    every_chain
+        .into_iter()
+        .chain(bitshares7_case_names())
+        .collect()
+}
+
+#[cfg(feature = "bitshares7")]
+fn bitshares7_case_names() -> Vec<&'static str> {
+    vec![
         "limit_order_update",
         "limit_order_update_extend",
         "credit_offer_create_default_disable_time",
@@ -370,14 +410,20 @@ pub(crate) fn case_names() -> Vec<&'static str> {
         "transfer_to_blind",
         "blind_transfer",
         "transfer_from_blind",
-    ]);
-    names
+    ]
 }
 
+#[cfg(not(feature = "bitshares7"))]
+fn bitshares7_case_names() -> Vec<&'static str> {
+    Vec::new()
+}
+
+#[cfg(feature = "session")]
 fn operations_json<T: serde::Serialize>(operations: &[T]) -> Value {
     serde_json::to_value(operations).unwrap()
 }
 
+#[cfg(feature = "session")]
 fn price(
     base_amount: i64,
     base_asset: &str,
@@ -392,11 +438,9 @@ fn price(
     )
 }
 
+#[cfg(feature = "session")]
 /// Runs one case through the session path and gives the operations of the prepared transaction.
 async fn run_session_case(api: &mut ChainApi, name: &str) -> Result<Value, ChainApiError> {
-    let commitment = vec![2u8; 33];
-    let range_proof = vec![9u8; 40];
-    let blinding_factor = vec![5u8; 32];
     let (base, base_asset, quote, quote_asset) = price(10, USD, 25, CORE);
 
     let prepared = match name {
@@ -1124,8 +1168,8 @@ async fn run_session_case(api: &mut ChainApi, name: &str) -> Result<Value, Chain
         "transfer_to_blind" => {
             api.operations()
                 .transfer_to_blind(ALICE, 1_000, CORE)
-                .blinding_factor(blinding_factor)
-                .output(commitment, range_proof, public_key())
+                .blinding_factor(vec![5u8; 32])
+                .output(vec![2u8; 33], vec![9u8; 40], public_key())
                 .prepare()
                 .await?
         }
@@ -1133,8 +1177,8 @@ async fn run_session_case(api: &mut ChainApi, name: &str) -> Result<Value, Chain
         "blind_transfer" => {
             api.operations()
                 .blind_transfer()
-                .input(commitment.clone(), public_key())
-                .output(commitment, range_proof, other_public_key())
+                .input(vec![2u8; 33], public_key())
+                .output(vec![2u8; 33], vec![9u8; 40], other_public_key())
                 .prepare()
                 .await?
         }
@@ -1142,8 +1186,8 @@ async fn run_session_case(api: &mut ChainApi, name: &str) -> Result<Value, Chain
         "transfer_from_blind" => {
             api.operations()
                 .transfer_from_blind(BOB, 900, CORE)
-                .blinding_factor(blinding_factor)
-                .input(commitment, public_key())
+                .blinding_factor(vec![5u8; 32])
+                .input(vec![2u8; 33], public_key())
                 .prepare()
                 .await?
         }
@@ -1153,6 +1197,7 @@ async fn run_session_case(api: &mut ChainApi, name: &str) -> Result<Value, Chain
     Ok(operations_json(&prepared.transaction().operations))
 }
 
+#[cfg(feature = "session")]
 /// What one case gives: the operations sent for pricing, then the prepared ones.
 async fn record_session_case(url: &str, fee_requests: &FeeRequests, name: &str) -> Value {
     fee_requests.lock().unwrap().clear();
@@ -1175,6 +1220,7 @@ pub(crate) fn read_goldens() -> Map<String, Value> {
     serde_json::from_str(&text).unwrap()
 }
 
+#[cfg(feature = "session")]
 #[tokio::test]
 async fn session_builders_give_the_recorded_operations() {
     let fee_requests = FeeRequests::default();
@@ -1201,5 +1247,895 @@ async fn session_builders_give_the_recorded_operations() {
     );
     for (name, case) in recorded {
         assert_eq!(goldens.get(&name), Some(&case), "case {name}");
+    }
+}
+
+/// A node read failure of the fake node: it refuses every read when told to.
+#[derive(Debug, PartialEq)]
+pub(crate) struct NodeUnreachable;
+
+/// The node the pure steps ask: the same objects the websocket node serves, and the operations
+/// each `required_fees` received.
+#[derive(Default)]
+pub(crate) struct FakeNode {
+    pub(crate) priced: Vec<Vec<Operation>>,
+    pub(crate) unreachable: bool,
+}
+
+impl FakeNode {
+    fn answer<T: serde::de::DeserializeOwned>(&self, value: Value) -> Result<T, NodeUnreachable> {
+        if self.unreachable {
+            return Err(NodeUnreachable);
+        }
+        Ok(serde_json::from_value(value).unwrap())
+    }
+}
+
+impl NodeReads for FakeNode {
+    type Error = NodeUnreachable;
+
+    async fn account(
+        &mut self,
+        account_name_or_id: &str,
+    ) -> Result<Option<AccountObject>, NodeUnreachable> {
+        self.answer(account_by_name_or_id(account_name_or_id))
+    }
+
+    async fn asset(
+        &mut self,
+        asset_symbol_or_id: &str,
+    ) -> Result<Option<AssetObject>, NodeUnreachable> {
+        self.answer(asset_by_symbol_or_id(asset_symbol_or_id))
+    }
+
+    async fn dynamic_global_properties(
+        &mut self,
+    ) -> Result<DynamicGlobalPropertyObject, NodeUnreachable> {
+        self.answer(dynamic_global_properties_json())
+    }
+
+    async fn global_properties(&mut self) -> Result<GlobalPropertyObject, NodeUnreachable> {
+        self.answer(global_properties_json())
+    }
+
+    async fn required_fees(
+        &mut self,
+        operations: &[Operation],
+        fee_asset_id: &str,
+    ) -> Result<Vec<Asset>, NodeUnreachable> {
+        if self.unreachable {
+            return Err(NodeUnreachable);
+        }
+
+        self.priced.push(operations.to_vec());
+        let fee = Asset::new(NODE_FEE, AssetId(fee_asset_id.to_string()));
+        Ok(vec![fee; operations.len()])
+    }
+}
+
+fn asset(amount: i64, asset_id: &str) -> Asset {
+    Asset::new(amount, AssetId(asset_id.to_string()))
+}
+
+fn account(id: &str) -> AccountId {
+    AccountId(id.to_string())
+}
+
+fn authority_of_bob() -> Authority {
+    Authority {
+        weight_threshold: 1,
+        account_auths: vec![(account(BOB), 1)],
+        key_auths: vec![],
+        address_auths: vec![],
+    }
+}
+
+fn single_key(key: String) -> Authority {
+    Authority {
+        weight_threshold: 1,
+        account_auths: vec![],
+        key_auths: vec![(key, 1)],
+        address_auths: vec![],
+    }
+}
+
+fn cancel_of_order_42() -> Operation {
+    Operation::limit_order_cancel(LimitOrderCancelOperation {
+        fee: asset(0, CORE),
+        fee_paying_account: account(ALICE),
+        order: LimitOrderId("1.7.42".to_string()),
+        extensions: vec![],
+    })
+}
+
+fn transfer_of_100() -> Operation {
+    Operation::transfer(TransferOperation {
+        fee: asset(0, CORE),
+        from: account(ALICE),
+        to: account(BOB),
+        amount: asset(100, CORE),
+        memo: None,
+        extensions: vec![],
+    })
+}
+
+#[cfg(feature = "bitshares7")]
+fn price_of(base_amount: i64, base_asset: &str, quote_amount: i64, quote_asset: &str) -> Price {
+    Price::new(
+        asset(base_amount, base_asset),
+        asset(quote_amount, quote_asset),
+    )
+}
+
+/// Runs one case through its pure step and gives the operations it built, as the session path
+/// would send them for pricing. The values are the session case's, resolved.
+async fn run_pure_case(node: &mut FakeNode, name: &str) -> Vec<Operation> {
+    let one = |operation: Result<Operation, ChainApiError>| vec![operation.unwrap()];
+
+    match name {
+        "transfer_raw" => {
+            let transfer = Transfer {
+                from: ALICE.to_string(),
+                to: BOB.to_string(),
+                amount: TransferAmount::Raw {
+                    amount: 12_345,
+                    asset: CORE.to_string(),
+                },
+                fee_asset: None,
+                memo: None,
+            };
+            vec![transfer.resolve(node).await.unwrap().operation()]
+        }
+        "transfer_decimal_by_names" => {
+            let transfer = Transfer {
+                from: "alice".to_string(),
+                to: "bob".to_string(),
+                amount: TransferAmount::Decimal {
+                    amount: "1.25".to_string(),
+                    asset: "USD".to_string(),
+                },
+                fee_asset: Some("USD".to_string()),
+                memo: None,
+            };
+            vec![transfer.resolve(node).await.unwrap().operation()]
+        }
+        "transaction_two_operations" => vec![cancel_of_order_42(), cancel_of_order_42()],
+        "limit_order_create" => {
+            let order = LimitOrderCreate {
+                seller: account(ALICE),
+                amount_to_sell: asset(1_000, CORE),
+                min_to_receive: asset(30, USD),
+                fill_or_kill: true,
+                order_duration: Duration::from_secs(600),
+            };
+            vec![order.resolve(node).await.unwrap()]
+        }
+        "limit_order_cancel" => one(LimitOrderCancel {
+            fee_paying_account: account(ALICE),
+            order: LimitOrderId("1.7.42".to_string()),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "limit_order_update" => {
+            let update = LimitOrderUpdate {
+                seller: account(ALICE),
+                order: LimitOrderId("1.7.42".to_string()),
+                new_price: Some(price_of(10, USD, 25, CORE)),
+                delta_amount_to_sell: Some(asset(50, CORE)),
+                new_duration: None,
+            };
+            vec![update.resolve(node).await.unwrap()]
+        }
+        #[cfg(feature = "bitshares7")]
+        "limit_order_update_extend" => {
+            let update = LimitOrderUpdate {
+                seller: account(ALICE),
+                order: LimitOrderId("1.7.42".to_string()),
+                new_price: None,
+                delta_amount_to_sell: Some(asset(-20, CORE)),
+                new_duration: Some(Duration::from_secs(900)),
+            };
+            vec![update.resolve(node).await.unwrap()]
+        }
+        "account_update_options" => {
+            let update = AccountUpdate {
+                account: account(ALICE),
+                owner: None,
+                active: None,
+                memo_key: Some(other_public_key()),
+                voting_account: Some(account(BOB)),
+                num_witness: Some(5),
+                num_committee: None,
+                votes: Some(vec!["1:30".to_string()]),
+            };
+            vec![update.resolve(node).await.unwrap()]
+        }
+        "account_update_authorities" => {
+            let authority = Authority {
+                weight_threshold: 2,
+                account_auths: vec![(account(BOB), 1)],
+                key_auths: vec![(other_public_key(), 1)],
+                address_auths: vec![],
+            };
+            let update = AccountUpdate {
+                account: account(ALICE),
+                owner: Some(authority.clone()),
+                active: Some(authority),
+                memo_key: None,
+                voting_account: None,
+                num_witness: None,
+                num_committee: None,
+                votes: None,
+            };
+            vec![update.resolve(node).await.unwrap()]
+        }
+        "account_create_keys" => one(AccountCreate {
+            registrar: account(ALICE),
+            name: "carol-new".to_string(),
+            referrer: account(BOB),
+            referrer_percent: 50,
+            owner: single_key(public_key()),
+            active: single_key(public_key()),
+            memo_key: other_public_key(),
+        }
+        .operation()),
+        "account_create_authorities" => one(AccountCreate {
+            registrar: account(ALICE),
+            name: "dave-new".to_string(),
+            referrer: account(ALICE),
+            referrer_percent: 0,
+            owner: authority_of_bob(),
+            active: authority_of_bob(),
+            memo_key: public_key(),
+        }
+        .operation()),
+        "account_upgrade" => one(AccountUpgrade {
+            account: account(ALICE),
+            upgrade_to_lifetime_member: true,
+        }
+        .operation()),
+        "account_whitelist" => one(AccountWhitelist {
+            authorizing_account: account(ALICE),
+            account_to_list: account(BOB),
+            new_listing: 2,
+        }
+        .operation()),
+        "account_transfer" => one(AccountTransfer {
+            account: account(ALICE),
+            new_owner: account(BOB),
+        }
+        .operation()),
+        "asset_issue" => one(AssetIssue {
+            issuer: account(ALICE),
+            asset_to_issue: asset(500, USD),
+            issue_to_account: account(BOB),
+            memo: None,
+        }
+        .operation()),
+        "asset_reserve" => one(AssetReserve {
+            payer: account(ALICE),
+            amount_to_reserve: asset(40, USD),
+        }
+        .operation()),
+        "asset_update" => {
+            let update = AssetUpdate {
+                issuer: account(ALICE),
+                asset: AssetId(USD.to_string()),
+                new_issuer: Some(account(BOB)),
+                description: Some("the asset after the update".to_string()),
+                max_supply: Some(2_000_000),
+                market_fee_percent: Some(25),
+                max_market_fee: Some(9),
+                flags: Some(4),
+            };
+            vec![update.resolve(node).await.unwrap()]
+        }
+        "asset_create" => one(AssetCreate {
+            issuer: account(ALICE),
+            symbol: "GOLD".to_string(),
+            precision: 3,
+            max_supply: 1_000_000,
+            market_fee_percent: 5,
+            description: "gold".to_string(),
+        }
+        .operation()),
+        "asset_update_issuer" => one(AssetUpdateIssuer {
+            issuer: account(ALICE),
+            asset: AssetId(USD.to_string()),
+            new_issuer: account(BOB),
+        }
+        .operation()),
+        "asset_fund_fee_pool" => one(AssetFundFeePool {
+            from_account: account(ALICE),
+            asset: AssetId(USD.to_string()),
+            amount: 1_000,
+        }
+        .operation()),
+        "asset_claim_pool" => one(AssetClaimPool {
+            issuer: account(ALICE),
+            asset: AssetId(USD.to_string()),
+            amount: 300,
+        }
+        .operation()),
+        "asset_claim_fees" => one(AssetClaimFees {
+            issuer: account(ALICE),
+            amount: asset(60, USD),
+        }
+        .operation()),
+        "asset_settle" => one(AssetSettle {
+            account: account(ALICE),
+            amount: asset(70, USD),
+        }
+        .operation()),
+        "asset_global_settle" => one(AssetGlobalSettle {
+            issuer: account(ALICE),
+            asset: AssetId(USD.to_string()),
+            settle_price: Price::new(asset(10, USD), asset(25, CORE)),
+        }
+        .operation()),
+        "asset_update_feed_producers" => one(AssetUpdateFeedProducers {
+            issuer: account(ALICE),
+            asset: AssetId(USD.to_string()),
+            producers: vec![account(ALICE), account(BOB)],
+        }
+        .operation()),
+        "asset_publish_feed" => one(AssetPublishFeed {
+            publisher: account(ALICE),
+            asset: AssetId(USD.to_string()),
+            feed: PriceFeed {
+                settlement_price: Price::new(asset(10, USD), asset(25, CORE)),
+                maintenance_collateral_ratio: 1750,
+                maximum_short_squeeze_ratio: 1100,
+                core_exchange_rate: Price::new(asset(11, USD), asset(26, CORE)),
+            },
+        }
+        .operation()),
+        "override_transfer" => one(OverrideTransfer {
+            issuer: account(ALICE),
+            from: account(BOB),
+            to: account(ALICE),
+            amount: asset(80, USD),
+            memo: None,
+        }
+        .operation()),
+        "asset_update_bitasset" => one(AssetUpdateBitasset {
+            issuer: account(ALICE),
+            asset: AssetId(USD.to_string()),
+            short_backing_asset: AssetId(CORE.to_string()),
+            feed_lifetime_sec: 3600,
+            minimum_feeds: 3,
+            force_settlement_delay_sec: 600,
+            force_settlement_offset_percent: 100,
+            maximum_force_settlement_volume: 2000,
+        }
+        .operation()),
+        "htlc_create" => {
+            let preimage = b"the preimage";
+            let hash = Sha256::digest(preimage).to_vec();
+            one(HtlcCreate {
+                from: account(ALICE),
+                to: account(BOB),
+                amount: asset(90, CORE),
+                preimage_hash: HtlcHash::HtlcAlgoSha256(Box::new(hash)),
+                preimage_size: preimage.len() as u16,
+                claim_period_seconds: 7200,
+                memo: None,
+            }
+            .operation())
+        }
+        "htlc_redeem" => one(HtlcRedeem {
+            htlc: HtlcId("1.16.4".to_string()),
+            redeemer: account(BOB),
+            preimage: b"the preimage".to_vec(),
+        }
+        .operation()),
+        "htlc_extend" => one(HtlcExtend {
+            htlc: HtlcId("1.16.4".to_string()),
+            update_issuer: account(ALICE),
+            seconds_to_add: 1800,
+        }
+        .operation()),
+        "call_order_update" => one(CallOrderUpdate {
+            funding_account: account(ALICE),
+            delta_collateral: asset(1_000, CORE),
+            delta_debt: asset(10, USD),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "credit_offer_create_default_disable_time" => {
+            let offer = CreditOfferCreate {
+                owner_account: account(ALICE),
+                asset_type: AssetId(CORE.to_string()),
+                balance: 50_000,
+                fee_rate: 500,
+                max_duration_seconds: 86400,
+                min_deal_amount: 100,
+                enabled: true,
+                auto_disable_time: None,
+                acceptable_collateral: vec![(AssetId(USD.to_string()), price_of(1, USD, 30, CORE))],
+                acceptable_borrowers: vec![(account(BOB), 10_000)],
+            };
+            vec![offer.resolve(node).await.unwrap()]
+        }
+        #[cfg(feature = "bitshares7")]
+        "credit_offer_create_given_disable_time" => {
+            let offer = CreditOfferCreate {
+                owner_account: account(ALICE),
+                asset_type: AssetId(CORE.to_string()),
+                balance: 50_000,
+                fee_rate: 0,
+                max_duration_seconds: 30 * 24 * 60 * 60,
+                min_deal_amount: 0,
+                enabled: true,
+                auto_disable_time: Some("2026-06-01T00:00:00".to_string()),
+                acceptable_collateral: vec![],
+                acceptable_borrowers: vec![],
+            };
+            vec![offer.resolve(node).await.unwrap()]
+        }
+        #[cfg(feature = "bitshares7")]
+        "credit_offer_update" => one(CreditOfferUpdate {
+            owner_account: account(ALICE),
+            offer_id: CreditOfferId("1.21.3".to_string()),
+            delta_amount: Some(asset(-100, CORE)),
+            fee_rate: Some(400),
+            max_duration_seconds: Some(3600),
+            min_deal_amount: Some(5),
+            enabled: Some(false),
+            auto_disable_time: Some("2026-07-01T00:00:00".to_string()),
+            acceptable_collateral: Some(vec![(
+                AssetId(USD.to_string()),
+                price_of(1, USD, 31, CORE),
+            )]),
+            acceptable_borrowers: Some(vec![(account(BOB), 900)]),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "credit_offer_delete" => one(CreditOfferDelete {
+            owner_account: account(ALICE),
+            offer_id: CreditOfferId("1.21.3".to_string()),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "credit_offer_accept" => one(CreditOfferAccept {
+            borrower: account(BOB),
+            offer_id: CreditOfferId("1.21.3".to_string()),
+            borrow_amount: asset(1_000, CORE),
+            collateral: asset(50, USD),
+            max_fee_rate: 600,
+            min_duration_seconds: 3600,
+            auto_repay: Some(1),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "credit_deal_repay" => one(CreditDealRepay {
+            account: account(BOB),
+            deal_id: CreditDealId("1.22.7".to_string()),
+            repay_amount: asset(1_000, CORE),
+            credit_fee: asset(12, CORE),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "credit_deal_update" => one(CreditDealUpdate {
+            account: account(BOB),
+            deal_id: CreditDealId("1.22.7".to_string()),
+            auto_repay: 2,
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "samet_fund_create" => one(SametFundCreate {
+            owner_account: account(ALICE),
+            asset_type: AssetId(CORE.to_string()),
+            balance: 10_000,
+            fee_rate: 300,
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "samet_fund_update" => one(SametFundUpdate {
+            owner_account: account(ALICE),
+            fund_id: SametFundId("1.20.2".to_string()),
+            delta_amount: Some(asset(500, CORE)),
+            new_fee_rate: Some(350),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "samet_fund_delete" => one(SametFundDelete {
+            owner_account: account(ALICE),
+            fund_id: SametFundId("1.20.2".to_string()),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "samet_fund_borrow" => one(SametFundBorrow {
+            borrower: account(BOB),
+            fund_id: SametFundId("1.20.2".to_string()),
+            borrow_amount: asset(700, CORE),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "samet_fund_repay" => one(SametFundRepay {
+            account: account(BOB),
+            fund_id: SametFundId("1.20.2".to_string()),
+            repay_amount: asset(700, CORE),
+            fund_fee: asset(3, CORE),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "liquidity_pool_create" => one(LiquidityPoolCreate {
+            account: account(ALICE),
+            asset_a: AssetId(CORE.to_string()),
+            asset_b: AssetId(USD.to_string()),
+            share_asset: AssetId("1.3.2".to_string()),
+            taker_fee_percent: 30,
+            withdrawal_fee_percent: 10,
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "liquidity_pool_delete" => one(LiquidityPoolDelete {
+            account: account(ALICE),
+            pool: LiquidityPoolId("1.19.1".to_string()),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "liquidity_pool_deposit" => one(LiquidityPoolDeposit {
+            account: account(ALICE),
+            pool: LiquidityPoolId("1.19.1".to_string()),
+            amount_a: asset(100, CORE),
+            amount_b: asset(4, USD),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "liquidity_pool_withdraw" => one(LiquidityPoolWithdraw {
+            account: account(ALICE),
+            pool: LiquidityPoolId("1.19.1".to_string()),
+            share_amount: asset(55, "1.3.2"),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "liquidity_pool_exchange" => one(LiquidityPoolExchange {
+            account: account(ALICE),
+            pool: LiquidityPoolId("1.19.1".to_string()),
+            amount_to_sell: asset(100, CORE),
+            min_to_receive: asset(3, USD),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "liquidity_pool_update" => one(LiquidityPoolUpdate {
+            account: account(ALICE),
+            pool: LiquidityPoolId("1.19.1".to_string()),
+            taker_fee_percent: Some(40),
+            withdrawal_fee_percent: Some(20),
+        }
+        .operation()),
+        "withdraw_permission_create_default_start" => {
+            let permission = WithdrawPermissionCreate {
+                withdraw_from: account(ALICE),
+                authorized_account: account(BOB),
+                withdrawal_limit: asset(100, CORE),
+                withdrawal_period_sec: 3600,
+                periods_until_expiration: 12,
+                period_start_time: None,
+            };
+            vec![permission.resolve(node).await.unwrap()]
+        }
+        "withdraw_permission_create_given_start" => {
+            let permission = WithdrawPermissionCreate {
+                withdraw_from: account(ALICE),
+                authorized_account: account(BOB),
+                withdrawal_limit: asset(100, CORE),
+                withdrawal_period_sec: 24 * 60 * 60,
+                periods_until_expiration: 12,
+                period_start_time: Some("2026-06-01T00:00:00".to_string()),
+            };
+            vec![permission.resolve(node).await.unwrap()]
+        }
+        "withdraw_permission_update_default_start" => {
+            let permission = WithdrawPermissionUpdate {
+                withdraw_from: account(ALICE),
+                authorized_account: account(BOB),
+                permission: WithdrawPermissionId("1.12.3".to_string()),
+                withdrawal_limit: asset(150, CORE),
+                withdrawal_period_sec: 7200,
+                periods_until_expiration: 6,
+                period_start_time: None,
+            };
+            vec![permission.resolve(node).await.unwrap()]
+        }
+        "withdraw_permission_claim" => one(WithdrawPermissionClaim {
+            permission: WithdrawPermissionId("1.12.3".to_string()),
+            withdraw_from: account(ALICE),
+            withdraw_to: account(BOB),
+            amount_to_withdraw: asset(100, CORE),
+            memo: None,
+        }
+        .operation()),
+        "withdraw_permission_delete" => one(WithdrawPermissionDelete {
+            withdraw_from: account(ALICE),
+            authorized_account: account(BOB),
+            permission: WithdrawPermissionId("1.12.3".to_string()),
+        }
+        .operation()),
+        "vesting_balance_create_linear_default_start" => {
+            let vesting = VestingBalanceCreate {
+                creator: account(ALICE),
+                owner: account(BOB),
+                amount: asset(1_000, CORE),
+                policy: VestingPolicy::Linear {
+                    begin_timestamp: None,
+                    cliff_seconds: 3600,
+                    duration_seconds: 86400,
+                },
+            };
+            vec![vesting.resolve(node).await.unwrap()]
+        }
+        "vesting_balance_create_cdd_given_start" => {
+            let vesting = VestingBalanceCreate {
+                creator: account(ALICE),
+                owner: account(BOB),
+                amount: asset(1_000, CORE),
+                policy: VestingPolicy::Cdd {
+                    start_claim: Some("2026-06-01T00:00:00".to_string()),
+                    vesting_seconds: 86400,
+                },
+            };
+            vec![vesting.resolve(node).await.unwrap()]
+        }
+        "vesting_balance_create_instant" => {
+            let vesting = VestingBalanceCreate {
+                creator: account(ALICE),
+                owner: account(BOB),
+                amount: asset(1_000, CORE),
+                policy: VestingPolicy::Instant,
+            };
+            vec![vesting.resolve(node).await.unwrap()]
+        }
+        "vesting_balance_withdraw" => one(VestingBalanceWithdraw {
+            vesting_balance: VestingBalanceId("1.13.9".to_string()),
+            owner: account(BOB),
+            amount: asset(250, CORE),
+        }
+        .operation()),
+        "ticket_create" => one(TicketCreate {
+            account: account(ALICE),
+            target_type: 2,
+            amount: asset(5_000, CORE),
+        }
+        .operation()),
+        "ticket_update" => one(TicketUpdate {
+            ticket: TicketId("1.18.4".to_string()),
+            account: account(ALICE),
+            target_type: 3,
+            amount_for_new_target: Some(asset(1_000, CORE)),
+        }
+        .operation()),
+        "ticket_update_whole" => one(TicketUpdate {
+            ticket: TicketId("1.18.4".to_string()),
+            account: account(ALICE),
+            target_type: 0,
+            amount_for_new_target: None,
+        }
+        .operation()),
+        "proposal_create" => {
+            let proposal = ProposalCreate {
+                fee_paying_account: account(ALICE),
+                proposed: vec![transfer_of_100(), cancel_of_order_42()],
+                companions: vec![transfer_of_100()],
+                expiration: Duration::from_secs(7200),
+                review_period: Some(Duration::from_secs(600)),
+            };
+            proposal.resolve(node).await.unwrap()
+        }
+        "proposal_update" => {
+            let update = ProposalUpdate {
+                fee_paying_account: account(ALICE),
+                proposal: ProposalId("1.10.5".to_string()),
+                active_approvals_to_add: vec!["bob".to_string()],
+                active_approvals_to_remove: vec![ALICE.to_string()],
+                owner_approvals_to_add: vec![BOB.to_string()],
+                owner_approvals_to_remove: vec!["alice".to_string()],
+                key_approvals_to_add: vec![public_key()],
+                key_approvals_to_remove: vec![other_public_key()],
+            };
+            vec![update.resolve(node).await.unwrap()]
+        }
+        "proposal_delete" => one(ProposalDelete {
+            fee_paying_account: account(ALICE),
+            proposal: ProposalId("1.10.5".to_string()),
+            using_owner_authority: true,
+        }
+        .operation()),
+        "committee_member_create" => one(CommitteeMemberCreate {
+            account: account(ALICE),
+            url: "https://alice.example".to_string(),
+        }
+        .operation()),
+        "committee_member_update" => one(CommitteeMemberUpdate {
+            committee_member: CommitteeMemberId("1.5.3".to_string()),
+            account: account(ALICE),
+            new_url: Some("https://alice.example/new".to_string()),
+        }
+        .operation()),
+        "witness_create" => one(WitnessCreate {
+            account: account(ALICE),
+            block_signing_key: public_key(),
+            url: "https://witness.example".to_string(),
+        }
+        .operation()),
+        "witness_update" => one(WitnessUpdate {
+            witness: WitnessId("1.6.8".to_string()),
+            account: account(ALICE),
+            new_url: Some("https://witness.example/new".to_string()),
+            new_signing_key: Some(other_public_key()),
+        }
+        .operation()),
+        "worker_create_vesting" => one(WorkerCreate {
+            owner: account(ALICE),
+            name: "a worker".to_string(),
+            daily_pay: 1_000,
+            work_begin_date: "2026-06-01T00:00:00".to_string(),
+            work_end_date: "2026-12-01T00:00:00".to_string(),
+            url: "https://worker.example".to_string(),
+            initializer: WorkerInitializer::VestingBalanceWorkerInitializer(Box::new(
+                VestingBalanceWorkerInitializer {
+                    pay_vesting_period_days: 30,
+                },
+            )),
+        }
+        .operation()),
+        "worker_create_burn" => one(WorkerCreate {
+            owner: account(ALICE),
+            name: "a burner".to_string(),
+            daily_pay: 10,
+            work_begin_date: "2026-06-01T00:00:00".to_string(),
+            work_end_date: "2026-07-01T00:00:00".to_string(),
+            url: String::new(),
+            initializer: WorkerInitializer::BurnWorkerInitializer(Box::new(
+                BurnWorkerInitializer {},
+            )),
+        }
+        .operation()),
+        "custom" => one(Custom {
+            payer: account(ALICE),
+            required_auths: vec![account(BOB)],
+            id: 7,
+            data: b"payload".to_vec(),
+        }
+        .operation()),
+        "custom_authority_create_default_period" => {
+            let authority = CustomAuthorityCreate {
+                account: account(ALICE),
+                operation_type: 0,
+                enabled: true,
+                valid_period: None,
+                auth: single_key(public_key()),
+                restrictions: vec![],
+            };
+            vec![authority.resolve(node).await.unwrap()]
+        }
+        "custom_authority_create_given_period" => {
+            let authority = CustomAuthorityCreate {
+                account: account(ALICE),
+                operation_type: 0,
+                enabled: true,
+                valid_period: Some((
+                    "2026-06-01T00:00:00".to_string(),
+                    "2026-06-02T00:00:00".to_string(),
+                )),
+                auth: authority_of_bob(),
+                restrictions: vec![],
+            };
+            vec![authority.resolve(node).await.unwrap()]
+        }
+        "custom_authority_update" => one(CustomAuthorityUpdate {
+            account: account(ALICE),
+            authority: CustomAuthorityId("1.17.2".to_string()),
+            new_enabled: Some(false),
+            new_valid_from: Some("2026-06-01T00:00:00".to_string()),
+            new_valid_to: Some("2026-06-03T00:00:00".to_string()),
+            new_auth: Some(single_key(other_public_key())),
+            restrictions_to_remove: vec![1],
+            restrictions_to_add: vec![],
+        }
+        .operation()),
+        "custom_authority_delete" => one(CustomAuthorityDelete {
+            account: account(ALICE),
+            authority: CustomAuthorityId("1.17.2".to_string()),
+        }
+        .operation()),
+        "assert" => one(Assert {
+            fee_paying_account: account(ALICE),
+            predicates: vec![
+                Predicate::AccountNameEqLitPredicate(Box::new(AccountNameEqLitPredicate {
+                    account_id: account(BOB),
+                    name: "bob".to_string(),
+                })),
+                Predicate::AssetSymbolEqLitPredicate(Box::new(AssetSymbolEqLitPredicate {
+                    asset_id: AssetId(USD.to_string()),
+                    symbol: "USD".to_string(),
+                })),
+                Predicate::BlockIdPredicate(Box::new(BlockIdPredicate { id: vec![1u8; 20] })),
+            ],
+            required_auths: vec![account(BOB)],
+        }
+        .operation()),
+        "balance_claim" => one(BalanceClaim {
+            deposit_to: account(ALICE),
+            balance: BalanceId("1.15.0".to_string()),
+            owner_key: public_key(),
+            total_claimed: asset(4_000, CORE),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "bid_collateral" => one(BidCollateral {
+            bidder: account(ALICE),
+            additional_collateral: asset(1_000, CORE),
+            debt_covered: asset(10, USD),
+        }
+        .operation()),
+        "committee_member_update_global_parameters" => one(CommitteeMemberUpdateGlobalParameters {
+            new_parameters: serde_json::from_value(chain_parameters_json()).unwrap(),
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "transfer_to_blind" => one(TransferToBlind {
+            from: account(ALICE),
+            amount: asset(1_000, CORE),
+            blinding_factor: vec![5u8; 32],
+            outputs: vec![BlindOutput {
+                commitment: vec![2u8; 33],
+                range_proof: vec![9u8; 40],
+                owner: single_key(public_key()),
+                stealth_memo: None,
+            }],
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "blind_transfer" => one(BlindTransfer {
+            inputs: vec![BlindInput {
+                commitment: vec![2u8; 33],
+                owner: single_key(public_key()),
+            }],
+            outputs: vec![BlindOutput {
+                commitment: vec![2u8; 33],
+                range_proof: vec![9u8; 40],
+                owner: single_key(other_public_key()),
+                stealth_memo: None,
+            }],
+        }
+        .operation()),
+        #[cfg(feature = "bitshares7")]
+        "transfer_from_blind" => one(TransferFromBlind {
+            to: account(BOB),
+            amount: asset(900, CORE),
+            blinding_factor: vec![5u8; 32],
+            inputs: vec![BlindInput {
+                commitment: vec![2u8; 33],
+                owner: single_key(public_key()),
+            }],
+        }
+        .operation()),
+        other => panic!("no pure case {other}"),
+    }
+}
+
+fn operations_from_json(value: &Value) -> Vec<Operation> {
+    serde_json::from_value(value.clone()).unwrap()
+}
+
+#[tokio::test]
+async fn pure_steps_give_the_operations_the_session_path_built() {
+    let goldens = read_goldens();
+
+    for name in case_names() {
+        let golden = &goldens[name];
+        let golden_priced = golden["priced"].as_array().unwrap();
+        let (golden_built, golden_reads) = golden_priced.split_last().unwrap();
+
+        let mut node = FakeNode::default();
+        let built = run_pure_case(&mut node, name).await;
+
+        assert_eq!(built, operations_from_json(golden_built), "case {name}");
+        let golden_reads: Vec<Vec<Operation>> =
+            golden_reads.iter().map(operations_from_json).collect();
+        assert_eq!(node.priced, golden_reads, "pricing reads of case {name}");
     }
 }

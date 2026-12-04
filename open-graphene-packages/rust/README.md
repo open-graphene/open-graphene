@@ -9,7 +9,7 @@ This directory contains the active Rust runtime crates, pure SDK helper crates, 
 - `graphene-chain-mirrornet-bindings`: generated Mirrornet protocol and wire bindings; `graphene-chain-mirrornet-wasm` builds the shared `graphene-chain-wasm` source (browser-side transaction digest) against them.
 - `graphene-chain-rsquared-bindings`: generated R-Squared protocol, JSON/RPC and FC wire bindings. See [R-Squared](../../docs/RSQUARED.md) for generation and coverage.
 - `graphene-chain-bitshares-bindings`: generated BitShares protocol and wire bindings used to keep cross-chain generation honest.
-- `graphene-fc` (`open-graphene-fc`): FC serialization, signing, digest, and WIF helpers.
+- `graphene-fc` (`open-graphene-fc`): FC serialization, signing, digest, and WIF helpers. Without its default `signing` feature it is serialization alone (no C curve), and the memo nonce comes from the caller (`memo_nonce_from`).
 - `graphene-primitives` (`open-graphene-primitives`): stable chain-agnostic SDK value references and validators such as object IDs, account IDs, asset IDs, asset amounts, limit-order IDs, and operation-history IDs.
 - `graphene-core` (`open-graphene-core`): pure SDK helpers such as amount conversion, transaction headers, and balance checks; re-exports SDK primitives for compatibility.
 - `graphene-transport` (`open-graphene-transport`): chain-agnostic Graphene JSON-RPC request, response, error, notice, blocking WebSocket, session bootstrap, and reusable live RPC envelope helpers. See [`graphene-transport`](graphene-transport/README.md) for the live crate API.
@@ -19,7 +19,7 @@ This directory contains the active Rust runtime crates, pure SDK helper crates, 
 - Generated chain binding crates own raw protocol and wire types.
 - `graphene-transport` is Graphene-generic JSON-RPC transport and does not import generated chain bindings.
 - `graphene-core` stays pure: no RPC, signing, broadcast, generated bindings, or chain-specific transaction construction.
-- `graphene-chain-api` is the high-level surface of every chain, compiled once per chain against its bindings. It exposes both the blocking request-builder API and the typed live wrapper over `open-graphene-transport::LiveTransport`.
+- `graphene-chain-api` is the high-level surface of every chain, compiled once per chain against its bindings. Its pure part (the operation builders' pure steps in `build`, the reads trait `NodeReads`, the transaction pieces) builds without its `session` feature: no network, clock, runtime, threads or C curve, natively and for wasm32, kept so by CI. The `session` feature (default) adds the request-builder API and the typed live wrapper over `open-graphene-transport::LiveTransport`; it serves today's callers, and new callers start from the pure part. See [`graphene-chain-api`](graphene-chain-api/README.md#the-pure-part-and-the-session).
 - Signing, broadcast, fee policy, and confirmation policy stay explicit at call sites unless a later high-level API deliberately chooses those policies.
 
 ## 64-bit integers in JSON

@@ -1,33 +1,53 @@
+//! The high-level API of one Graphene chain, built from the source every chain shares.
+//!
+//! Two parts. The pure part is always compiled: the builders' pure steps ([`build`]), the reads a
+//! builder asks of a node ([`NodeReads`]) and the transaction pieces (header, fees, id, digest,
+//! signatures). It holds no network client, no clock, no runtime, no threads and no global state,
+//! and builds for wasm32. The `session` feature (on by default) adds the node client on
+//! `GrapheneSession` that sends what the pure part builds. See this source's README.
+
+#[cfg(feature = "session")]
 mod codec;
+#[cfg(feature = "session")]
 mod crypto;
+#[cfg(feature = "session")]
 mod database;
+#[cfg(feature = "session")]
 mod history;
+#[cfg(feature = "session")]
 mod live;
+#[cfg(feature = "session")]
 mod network_broadcast;
 mod operations;
+#[cfg(feature = "session")]
 mod orders;
 
 pub use bindings::generated::OperationHistoryObject;
 use open_graphene_core::{AmountError, BalanceError, HeaderError, ObjectIdError};
+#[cfg(feature = "session")]
 use open_graphene_transport::{GrapheneSession, TransportError};
 use thiserror::Error;
 
 // Chain-agnostic account-name validation and the key-authority check live in core; re-exported
 // here so they sit on the SDK surface next to the calls that take account names and authorities.
 pub use open_graphene_core::{
-    can_key_satisfy_authority, is_account_name, is_account_name_allow_short, is_cheap_name,
+    TransactionHeader, can_key_satisfy_authority, is_account_name, is_account_name_allow_short,
+    is_cheap_name,
 };
 
+#[cfg(feature = "session")]
 pub use open_graphene_transport::{
     ChainIdMismatch, ConnectionStrategy, ReconnectPolicy, ServerConnectFailure, ServerLatency,
 };
 
+#[cfg(feature = "session")]
 pub use crypto::{
     BlindRequest, BlindSumRequest, BlindingFactor, Commitment, CryptoApi, RangeGetInfoRequest,
     RangeProof, RangeProofInfo, RangeProofSignRequest, VerifyRangeProofRewindRequest,
     VerifyRangeProofRewindResult, VerifyRangeRequest, VerifyRangeResult, VerifySumRequest,
 };
 
+#[cfg(feature = "session")]
 pub use live::{
     ChainLiveAccountBalancesByIdRequest, ChainLiveAccountBalancesSubscription,
     ChainLiveAccountByIdRequest, ChainLiveAccountHistoryByIdRequest,
@@ -38,9 +58,11 @@ pub use live::{
     ChainLiveHistoryApi, ChainLiveMarketSubscription, ChainLiveNetworkBroadcastApi,
     ChainLivePendingBroadcastConfirmation, ChainStore,
 };
+#[cfg(feature = "session")]
 pub use network_broadcast::{
     BroadcastConfirmation, BroadcastReceipt, NetworkBroadcastApi, PendingBroadcastConfirmation,
 };
+#[cfg(feature = "session")]
 pub use operations::{
     AccountCreateRequest, AccountTransferRequest, AccountUpdateRequest, AccountUpgradeRequest,
     AccountWhitelistRequest, AssertRequest, AssetClaimFeesRequest, AssetClaimPoolRequest,
@@ -52,14 +74,14 @@ pub use operations::{
     CustomAuthorityCreateRequest, CustomAuthorityDeleteRequest, CustomAuthorityUpdateRequest,
     CustomRequest, HtlcCreateRequest, HtlcExtendRequest, HtlcRedeemRequest,
     LimitOrderCancelRequest, LimitOrderCreateRequest, OperationsApi, OverrideTransferRequest,
-    PreparedTransaction, PreparedTransfer, ProposalCreateRequest, ProposalDeleteRequest,
-    ProposalUpdateRequest, SignedTransactionEnvelope, SignedTransfer, TicketCreateRequest,
-    TicketUpdateRequest, TransactionBuilder, TransferRequest, VestingBalanceCreateRequest,
-    VestingBalanceWithdrawRequest, WithdrawPermissionClaimRequest, WithdrawPermissionCreateRequest,
-    WithdrawPermissionDeleteRequest, WithdrawPermissionUpdateRequest, WitnessCreateRequest,
-    WitnessUpdateRequest, WorkerCreateRequest, transaction_id,
+    PreparedTransfer, ProposalCreateRequest, ProposalDeleteRequest, ProposalUpdateRequest,
+    SignedTransfer, TicketCreateRequest, TicketUpdateRequest, TransactionBuilder, TransferRequest,
+    VestingBalanceCreateRequest, VestingBalanceWithdrawRequest, WithdrawPermissionClaimRequest,
+    WithdrawPermissionCreateRequest, WithdrawPermissionDeleteRequest,
+    WithdrawPermissionUpdateRequest, WitnessCreateRequest, WitnessUpdateRequest,
+    WorkerCreateRequest,
 };
-#[cfg(feature = "bitshares7")]
+#[cfg(all(feature = "session", feature = "bitshares7"))]
 pub use operations::{
     BidCollateralRequest, BlindTransferRequest, CreditDealRepayRequest, CreditDealUpdateRequest,
     CreditOfferAcceptRequest, CreditOfferCreateRequest, CreditOfferDeleteRequest,
@@ -68,6 +90,10 @@ pub use operations::{
     LiquidityPoolUpdateRequest, LiquidityPoolWithdrawRequest, SametFundBorrowRequest,
     SametFundCreateRequest, SametFundDeleteRequest, SametFundRepayRequest, SametFundUpdateRequest,
     TransferFromBlindRequest, TransferToBlindRequest,
+};
+pub use operations::{
+    BuildError, NodeReads, PreparedTransaction, SignedTransactionEnvelope, build,
+    ensure_fees_within, transaction_from_header, transaction_header, transaction_id, write_fees,
 };
 
 // Binding types callers need to construct operations for `OperationsApi::transaction()`.
@@ -78,8 +104,8 @@ pub use bindings::generated::operations::{
 };
 pub use bindings::generated::static_variants::{ArgumentType, Operation};
 pub use bindings::generated::types::{
-    Asset, AssetObject, Authority, ChainParameters, ChainPropertyObject,
-    DynamicGlobalPropertyObject, GlobalPropertyObject, LimitOrderObject, Price,
+    AccountObject, Asset, AssetObject, Authority, ChainParameters, ChainPropertyObject,
+    DynamicGlobalPropertyObject, GlobalPropertyObject, LimitOrderObject, MemoData, Price,
     ProcessedTransaction, Restriction, SignedBlock,
 };
 
@@ -92,11 +118,13 @@ pub use bindings::generated::types::BlockHeader as MaybeSignedBlockHeader;
 #[cfg(feature = "bitshares7")]
 pub use bindings::generated::types::MaybeSignedBlockHeader;
 
+#[cfg(feature = "session")]
 pub use orders::{
     DEFAULT_GROUPED_LIMIT_ORDERS_LIMIT, GroupedLimitOrdersRequest, LimitOrderGroup, OrdersApi,
     TrackedGroupsRequest,
 };
 
+#[cfg(feature = "session")]
 pub use history::{
     AccountHistoryByIdRequest, AccountHistoryPage, AccountHistoryRequest,
     AccountHistorySubscription, DEFAULT_ACCOUNT_HISTORY_LIMIT, DEFAULT_ACCOUNT_HISTORY_OFFSET,
@@ -105,6 +133,7 @@ pub use history::{
     MAX_FILL_ORDER_HISTORY_LIMIT, MarketHistoryRequest, OrderHistoryObject,
 };
 
+#[cfg(feature = "session")]
 pub use database::{
     AccountBalancesByIdRequest, AccountBalancesRequest, AccountBalancesSubscription,
     AccountByIdRequest, AccountByNameRequest, AccountOrdersByIdRequest, AccountOrdersRequest,
@@ -135,7 +164,7 @@ pub fn is_accepted_signature(signature: &[u8]) -> bool {
     }
     #[cfg(not(feature = "low-s"))]
     {
-        bindings::generated::fc::is_graphene_canonical_compact_signature(signature)
+        open_graphene_fc::is_graphene_canonical_compact_signature(signature)
     }
 }
 
@@ -190,6 +219,7 @@ pub enum ChainApiError {
     #[error(transparent)]
     ObjectId(#[from] ObjectIdError),
 
+    #[cfg(feature = "session")]
     #[error(transparent)]
     Transport(#[from] TransportError),
 }
@@ -197,6 +227,7 @@ pub enum ChainApiError {
 impl ChainApiError {
     /// Standard mapping for serde failures around the generated RPC layer
     /// (`Params::to_params_value` / `parse_returns`).
+    #[cfg(feature = "session")]
     pub(crate) fn unexpected(method: &'static str) -> impl FnOnce(serde_json::Error) -> Self {
         move |error| Self::UnexpectedResponse {
             method,
@@ -205,10 +236,12 @@ impl ChainApiError {
     }
 }
 
+#[cfg(feature = "session")]
 pub struct ChainApi {
     session: GrapheneSession,
 }
 
+#[cfg(feature = "session")]
 impl ChainApi {
     /// Open a session, trying `servers` in order and keeping the first that answers.
     ///
