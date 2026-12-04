@@ -1,6 +1,6 @@
 import { readdir, readFile, writeFile, mkdir, mkdtemp } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join, basename } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
@@ -109,14 +109,17 @@ for (const chain of chains) {
     rsquared: 'RSquared',
     mirrornet: 'Mirrornet',
   }[chain];
-  const operationCount = {
-    bitshares: 71,
-    rsquared: 59,
-    mirrornet: 88,
-  }[chain];
   const consumer = join(destination, 'consumer-' + chain);
   await mkdir(consumer);
   const packageName = '@open-graphene/chain-' + chain + '-react';
+  // The packed package must offer exactly the operations the workspace build offers.
+  const workspaceBuild = await import(
+    pathToFileURL(join(packages.get(packageName).folder, 'dist/index.js'))
+  );
+  const operationCount = workspaceBuild.generatedPrepareOperations.length;
+  if (operationCount === 0) {
+    throw Error('The workspace build of ' + packageName + ' has no operations');
+  }
   const peers = JSON.parse(
     await readFile(join(root, 'package.json'), 'utf8'),
   ).devDependencies;
@@ -144,7 +147,10 @@ for (const chain of chains) {
   const storeArgs = process.env.GRAPHENE_PNPM_STORE
     ? ['--store-dir', process.env.GRAPHENE_PNPM_STORE]
     : [];
-  run('pnpm', ['install', '--offline', ...storeArgs], consumer);
+  // The consumer has no lockfile of its own: it resolves its registry dependencies (react,
+  // @types/react, ...) like any project that installs the packed packages for the first time, so
+  // this needs network access (or a store holding them, via GRAPHENE_PNPM_STORE).
+  run('pnpm', ['install', ...storeArgs], consumer);
   await writeFile(
     join(consumer, 'check.ts'),
     `
