@@ -33,6 +33,8 @@ pub enum SpecGenError {
     },
     #[error("source chain repository does not exist or is not a directory: {path}")]
     SourceRootMissing { path: PathBuf },
+    #[error("the chain's header {path} defines no GRAPHENE_MAX_SHARE_SUPPLY")]
+    MaxShareSupplyMissing { path: PathBuf },
     #[error("failed to read genesis file {path}: {source}")]
     ReadGenesis {
         path: PathBuf,

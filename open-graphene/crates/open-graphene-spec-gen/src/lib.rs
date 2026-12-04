@@ -11,6 +11,7 @@ pub mod extract;
 pub mod generate;
 pub mod genesis;
 pub mod resolve;
+pub mod share_supply;
 pub mod source;
 
 pub use config::{
@@ -24,4 +25,5 @@ pub use extract::{
 pub use generate::{GenerateResult, build_protocol, generate_from_config, validate_protocol};
 pub use genesis::{chain_id_from_genesis, resolve_chain_id};
 pub use resolve::{ResolveDiagnostic, RpcResolution, resolve_rpc_methods};
+pub use share_supply::read_max_share_supply;
 pub use source::{SourceFile, SourceFileKind, SourceSet, discover_sources, resolve_chain_repo};

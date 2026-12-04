@@ -21,11 +21,14 @@ pub use header::{
     transaction_header_from_head,
 };
 pub use serde_helpers::{
-    bytes_to_hex, deserialize_bytes_from_hex_string_or_byte_array,
+    LARGEST_SAFE_INTEGER, bytes_to_hex, deserialize_bytes_from_hex_string_or_byte_array,
     deserialize_fixed_bytes_from_hex_string_or_byte_array,
     deserialize_i64_from_number_or_decimal_string,
     deserialize_optional_i64_from_number_or_decimal_string,
     deserialize_optional_u64_from_number_or_decimal_string,
     deserialize_u64_from_number_or_decimal_string, serialize_bytes_as_hex,
+    serialize_i64_as_decimal_string, serialize_i64_as_safe_integer,
+    serialize_optional_i64_as_decimal_string, serialize_optional_i64_as_safe_integer,
+    serialize_optional_u64_as_decimal_string, serialize_u64_as_decimal_string,
 };
 pub use validation::{is_account_name, is_account_name_allow_short, is_cheap_name};

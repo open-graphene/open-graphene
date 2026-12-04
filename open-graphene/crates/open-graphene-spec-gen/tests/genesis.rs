@@ -17,6 +17,7 @@ fn chain(chain_id: Option<&str>, genesis: Option<&str>) -> ChainConfig {
         public_key_prefix: "TEST".to_string(),
         chain_id: chain_id.map(str::to_string),
         genesis: genesis.map(str::to_string),
+        max_share_supply: None,
     }
 }
 

@@ -47,6 +47,7 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
             first: Box::new(TypeRef::Int64 {
                 json: None,
                 fc: None,
+                share_type: false,
             }),
             second: Box::new(TypeRef::Vector {
                 inner: Box::new(TypeRef::Ref {
@@ -130,6 +131,7 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
         "int64_t" => TypeRef::Int64 {
             json: None,
             fc: None,
+            share_type: false,
         },
         "uint64_t" => TypeRef::Uint64 {
             json: None,
@@ -142,6 +144,7 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
         "share_type" => TypeRef::Int64 {
             json: None,
             fc: None,
+            share_type: true,
         },
         "public_key_type" => TypeRef::PublicKey {
             chain_prefix: None,
@@ -401,7 +404,8 @@ mod tests {
                 }),
                 second: Box::new(TypeRef::Int64 {
                     json: None,
-                    fc: None
+                    fc: None,
+                    share_type: true,
                 }),
             }
         );
@@ -619,7 +623,8 @@ mod tests {
             TypeRef::Pair {
                 first: Box::new(TypeRef::Int64 {
                     json: None,
-                    fc: None
+                    fc: None,
+                    share_type: false,
                 }),
                 second: Box::new(TypeRef::Vector {
                     inner: Box::new(TypeRef::Ref {

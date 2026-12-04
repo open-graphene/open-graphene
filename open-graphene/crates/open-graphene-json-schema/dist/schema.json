@@ -80,8 +80,22 @@
     "ChainDef": {
       "type": "object",
       "properties": {
+        "chainId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "id": {
           "type": "string"
+        },
+        "maxShareSupply": {
+          "description": "The chain's `GRAPHENE_MAX_SHARE_SUPPLY`: no `share_type` amount is larger in magnitude.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
         },
         "publicKeyPrefix": {
           "type": "string"
@@ -967,6 +981,10 @@
             "kind": {
               "type": "string",
               "const": "int64"
+            },
+            "shareType": {
+              "description": "The chain's `share_type`: an amount, which the chain keeps within\n±`chain.maxShareSupply`. A plain `int64_t` has no such cap.",
+              "type": "boolean"
             }
           },
           "required": [
@@ -999,6 +1017,28 @@
             "kind": {
               "type": "string",
               "const": "uint64"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "json": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/JsonShape"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "uint128"
             }
           },
           "required": [

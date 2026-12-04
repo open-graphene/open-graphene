@@ -54,10 +54,12 @@ fn collateral_to_pairs(rates: Vec<CollateralRate>) -> Vec<(AssetId, Price)> {
         .collect()
 }
 
-fn borrowers_to_pairs(borrowers: Vec<(String, i64)>) -> Vec<(AccountId, i64)> {
+/// The borrowers with their limits in the chain's type of a limit: a bare `i64`, or the
+/// `ShareAmount` of bindings that hold an amount inside a list as its own JSON type.
+fn borrowers_to_pairs<Limit: From<i64>>(borrowers: Vec<(String, i64)>) -> Vec<(AccountId, Limit)> {
     borrowers
         .into_iter()
-        .map(|(account, limit)| (AccountId(account), limit))
+        .map(|(account, limit)| (AccountId(account), Limit::from(limit)))
         .collect()
 }
 

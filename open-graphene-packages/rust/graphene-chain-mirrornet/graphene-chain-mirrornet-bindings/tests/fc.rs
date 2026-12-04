@@ -7,11 +7,11 @@ use graphene_chain_mirrornet_bindings::generated::{
     CommitteeMemberUpdateGlobalParametersOperationFeeParamsT, CreateTakeProfitOrderAction,
     CreditOfferCreateOperation, CreditOfferId, CreditOfferUpdateOperation,
     CustomAuthorityCreateOperation, CustomAuthorityId, CustomAuthorityUpdateOperation,
-    CustomOperation, FcSerialize, FcSerializeError, FeeParameters, FeeSchedule, HtlcHash, HtlcId,
-    HtlcRefundOperation, InstantVestingPolicyInitializer, LimitOrderAutoAction,
+    CustomOperation, DecimalInt64, FcSerialize, FcSerializeError, FeeParameters, FeeSchedule,
+    HtlcHash, HtlcId, HtlcRefundOperation, InstantVestingPolicyInitializer, LimitOrderAutoAction,
     LimitOrderCancelOperation, LimitOrderCreateOperation, LimitOrderId, LimitOrderUpdateOperation,
     LinearVestingPolicyInitializer, MemoData, NoSpecialAuthority, OpWrapper, Operation, Predicate,
-    Price, ProposalCreateOperation, RefundWorkerInitializer, Restriction, Signature,
+    Price, ProposalCreateOperation, RefundWorkerInitializer, Restriction, ShareAmount, Signature,
     SignedTransaction, SpecialAuthority, TicketCreateOperation, TopHoldersSpecialAuthority,
     Transaction, TransferOperation, TransferOperationFeeParamsT, VestingBalanceCreateOperation,
     VestingBalanceWorkerInitializer, VestingPolicyInitializer, WithdrawPermissionCreateOperation,
@@ -258,7 +258,7 @@ fn sample_credit_offer_create_operation() -> CreditOfferCreateOperation {
         enabled: true,
         auto_disable_time: "2020-01-01T00:00:00".to_string(),
         acceptable_collateral: vec![(AssetId("1.3.0".to_string()), sample_price())],
-        acceptable_borrowers: vec![(AccountId("1.2.1".to_string()), 99)],
+        acceptable_borrowers: vec![(AccountId("1.2.1".to_string()), ShareAmount(99))],
         extensions: vec![],
     }
 }
@@ -278,7 +278,7 @@ fn sample_credit_offer_update_operation() -> CreditOfferUpdateOperation {
         enabled: None,
         auto_disable_time: None,
         acceptable_collateral: Some(vec![(AssetId("1.3.0".to_string()), sample_price())]),
-        acceptable_borrowers: Some(vec![(AccountId("1.2.1".to_string()), 99)]),
+        acceptable_borrowers: Some(vec![(AccountId("1.2.1".to_string()), ShareAmount(99))]),
         extensions: vec![],
     }
 }
@@ -1353,7 +1353,7 @@ fn argument_type_fc_serializes_scalar_set_and_recursive_pair_variants() {
     );
 
     assert_eq!(
-        ArgumentType::FlatSetInt64T(Box::new(vec![-1, 2]))
+        ArgumentType::FlatSetInt64T(Box::new(vec![DecimalInt64(-1), DecimalInt64(2)]))
             .to_fc_bytes()
             .expect("serialize sorted int64 set argument"),
         vec![
@@ -1361,9 +1361,12 @@ fn argument_type_fc_serializes_scalar_set_and_recursive_pair_variants() {
         ]
     );
 
-    let bytes = ArgumentType::VariantAssertArgumentType(Box::new((9, vec![sample_restriction()])))
-        .to_fc_bytes()
-        .expect("serialize recursive variant assert argument");
+    let bytes = ArgumentType::VariantAssertArgumentType(Box::new((
+        DecimalInt64(9),
+        vec![sample_restriction()],
+    )))
+    .to_fc_bytes()
+    .expect("serialize recursive variant assert argument");
     let mut expected = vec![41, 9, 0, 0, 0, 0, 0, 0, 0, 1];
     expected.extend(expected_restriction_payload());
     assert_eq!(bytes, expected);
@@ -1371,7 +1374,7 @@ fn argument_type_fc_serializes_scalar_set_and_recursive_pair_variants() {
 
 #[test]
 fn argument_type_fc_rejects_unsorted_or_duplicate_sets() {
-    let err = ArgumentType::FlatSetInt64T(Box::new(vec![2, -1]))
+    let err = ArgumentType::FlatSetInt64T(Box::new(vec![DecimalInt64(2), DecimalInt64(-1)]))
         .to_fc_bytes()
         .expect_err("unsorted argument set fails explicitly");
     assert!(matches!(

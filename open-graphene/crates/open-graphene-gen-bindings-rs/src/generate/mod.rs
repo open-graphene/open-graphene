@@ -18,6 +18,7 @@ mod static_variants;
 #[cfg(test)]
 mod test_support;
 mod types;
+mod wide_integers;
 
 use cycles::*;
 use fc::*;
@@ -59,6 +60,8 @@ pub fn generate_bindings(
         path: out_dir.to_path_buf(),
         source,
     })?;
+
+    wide_integers::check_amount_cap(&protocol)?;
 
     let no_recursion_cuts = detect_schema_no_recursion_cuts(&protocol);
     let files = [

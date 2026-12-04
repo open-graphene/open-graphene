@@ -67,6 +67,7 @@ mod tests {
                 id: "fixture-minimal".to_string(),
                 public_key_prefix: "TEST".to_string(),
                 chain_id: None,
+                max_share_supply: None,
             },
             structs: vec![],
             enums: vec![],
@@ -95,6 +96,7 @@ mod tests {
         let int64 = serde_json::to_value(TypeRef::Int64 {
             json: Some(JsonShape::DecimalString),
             fc: Some(FcEncoding::FixedLeI64),
+            share_type: true,
         })
         .expect("serialize int64");
         assert_eq!(int64["kind"], "int64");
@@ -214,6 +216,7 @@ mod tests {
                 id: "fixture-minimal".to_string(),
                 public_key_prefix: "TEST".to_string(),
                 chain_id: None,
+                max_share_supply: None,
             },
             structs: vec![],
             enums: vec![],

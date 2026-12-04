@@ -68,6 +68,7 @@ pub(crate) fn minimal_protocol() -> Protocol {
             id: "fixture".to_string(),
             public_key_prefix: "BTS".to_string(),
             chain_id: None,
+            max_share_supply: None,
         },
         structs: vec![],
         enums: vec![],

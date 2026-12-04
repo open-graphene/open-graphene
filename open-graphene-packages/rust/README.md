@@ -22,6 +22,33 @@ This directory contains the active Rust runtime crates, pure SDK helper crates, 
 - `graphene-chain-api` is the high-level surface of every chain, compiled once per chain against its bindings. It exposes both the blocking request-builder API and the typed live wrapper over `open-graphene-transport::LiveTransport`.
 - Signing, broadcast, fee policy, and confirmation policy stay explicit at call sites unless a later high-level API deliberately chooses those policies.
 
+## 64-bit integers in JSON
+
+JavaScript, and Dart on the web, read a JSON number exactly only up to 2^53 − 1. The bindings
+generator therefore writes a 64-bit integer by its type in the spec
+(`open-graphene-gen-bindings-rs/src/generate/wide_integers.rs`):
+
+- A `share_type` amount (`int64` with `shareType` in the spec) stays a JSON number. The chain caps
+  amounts at `chain.maxShareSupply`, which must be within 2^53 − 1, and the schema says so.
+  Writing an amount beyond that range fails.
+- Every other `int64` and `uint64`, and fc's `unsigned_int`, is written as a decimal string, and
+  its schema is a string of the format `decimal_integer`.
+- Reading takes a number or a decimal string for every one of them. A node reads a decimal string
+  into an integer as it reads a number, and the binary form a signature covers does not change.
+- Inside a list, map, pair or static variant the integer is one of the newtypes `ShareAmount`,
+  `DecimalInt64` and `DecimalUint64`; in a field it keeps its Rust integer.
+
+The Mirrornet spec carries `shareType` and `maxShareSupply` since 2026-12-04. The BitShares and
+R-Squared specs do not yet: regenerate them with `open-graphene-spec-gen` before their bindings,
+or every amount of theirs becomes a decimal string.
+
+A consumer that embeds the bindings' schemas in its own contract regenerates its contract
+snapshot and its clients when it next moves its pin of open-graphene. Its unsigned 64-bit fields
+then change from numbers to decimal strings in its responses, so its readers need checking in
+the same release. `mirrornet-query-korea-api` is one: its `rpc` contract holds
+`GrapheneMirrornetAsset`, `GrapheneMirrornetDynamicGlobalPropertyObject` (`current_aslot`,
+`maintenance_seed`) and `GrapheneMirrornetLimitOrderObject`.
+
 ## Typed live flow
 
 The typed live wrapper keeps `open-graphene-transport` generic while giving callers typed subscription and broadcast-confirmation surfaces:

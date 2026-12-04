@@ -95,6 +95,91 @@ where
     Ok(present.map(|Present(value)| value))
 }
 
+/// The largest integer every JSON client reads exactly, JavaScript's and Dart's on the web
+/// among them: 2^53 − 1.
+pub const LARGEST_SAFE_INTEGER: i64 = (1 << 53) - 1;
+
+/// Serialize a `share_type` amount as a JSON number, refusing one beyond ±(2^53 − 1).
+///
+/// The chain keeps every amount within `GRAPHENE_MAX_SHARE_SUPPLY`, below 2^53, so the refusal
+/// guards a value the chain never holds. It keeps the bindings' schema of an amount, a number
+/// within ±(2^53 − 1), true: a larger number would reach a JavaScript client rounded.
+pub fn serialize_i64_as_safe_integer<S>(value: &i64, serializer: S) -> Result<S::Ok, S::Error>
+where
+    S: serde::Serializer,
+{
+    if value.unsigned_abs() > LARGEST_SAFE_INTEGER as u64 {
+        return Err(serde::ser::Error::custom(format!(
+            "the amount {value} is beyond 2^53 - 1, which every JSON client reads exactly"
+        )));
+    }
+
+    serializer.serialize_i64(*value)
+}
+
+/// [`serialize_i64_as_safe_integer`] of an optional amount; `None` writes `null`, though a field
+/// that skips `None` never calls it then.
+pub fn serialize_optional_i64_as_safe_integer<S>(
+    value: &Option<i64>,
+    serializer: S,
+) -> Result<S::Ok, S::Error>
+where
+    S: serde::Serializer,
+{
+    match value {
+        Some(value) => serialize_i64_as_safe_integer(value, serializer),
+        None => serializer.serialize_none(),
+    }
+}
+
+/// Serialize a signed 64-bit integer as a decimal string, e.g. `"-12"`, which every JSON client
+/// reads exactly whatever its size. fc reads a decimal string into an integer as it reads a
+/// number (`fc::variant::as_int64`), and writes any value beyond 2^31 so itself.
+pub fn serialize_i64_as_decimal_string<S>(value: &i64, serializer: S) -> Result<S::Ok, S::Error>
+where
+    S: serde::Serializer,
+{
+    serializer.serialize_str(&value.to_string())
+}
+
+/// [`serialize_i64_as_decimal_string`] of an optional integer; `None` writes `null`.
+pub fn serialize_optional_i64_as_decimal_string<S>(
+    value: &Option<i64>,
+    serializer: S,
+) -> Result<S::Ok, S::Error>
+where
+    S: serde::Serializer,
+{
+    match value {
+        Some(value) => serialize_i64_as_decimal_string(value, serializer),
+        None => serializer.serialize_none(),
+    }
+}
+
+/// Serialize an unsigned 64-bit integer as a decimal string, e.g. `"18446744073709551615"`.
+/// fc reads it as it reads a number (`fc::variant::as_uint64`), and writes any value beyond
+/// 2^32 so itself.
+pub fn serialize_u64_as_decimal_string<S>(value: &u64, serializer: S) -> Result<S::Ok, S::Error>
+where
+    S: serde::Serializer,
+{
+    serializer.serialize_str(&value.to_string())
+}
+
+/// [`serialize_u64_as_decimal_string`] of an optional integer; `None` writes `null`.
+pub fn serialize_optional_u64_as_decimal_string<S>(
+    value: &Option<u64>,
+    serializer: S,
+) -> Result<S::Ok, S::Error>
+where
+    S: serde::Serializer,
+{
+    match value {
+        Some(value) => serialize_u64_as_decimal_string(value, serializer),
+        None => serializer.serialize_none(),
+    }
+}
+
 /// Deserialize fixed-length bytes that arrive either as a hex string or a JSON byte array.
 ///
 /// Graphene serializes fixed-byte fields (object ids, keys, hashes) as lowercase hex on the
@@ -281,6 +366,68 @@ mod tests {
         assert_eq!((absent.signed, absent.unsigned), (None, None));
         assert_eq!((null.signed, null.unsigned), (None, None));
         assert!(not_a_number.is_err());
+    }
+
+    #[derive(serde::Serialize)]
+    struct Written {
+        #[serde(serialize_with = "serialize_i64_as_safe_integer")]
+        amount: i64,
+        #[serde(serialize_with = "serialize_i64_as_decimal_string")]
+        signed: i64,
+        #[serde(serialize_with = "serialize_u64_as_decimal_string")]
+        unsigned: u64,
+    }
+
+    #[test]
+    fn an_amount_is_a_number_and_other_64_bit_integers_are_decimal_strings() {
+        let written = Written {
+            amount: LARGEST_SAFE_INTEGER,
+            signed: i64::MIN,
+            unsigned: u64::MAX,
+        };
+
+        let json = serde_json::to_value(&written).unwrap();
+
+        assert_eq!(
+            json,
+            serde_json::json!({
+                "amount": 9_007_199_254_740_991_i64,
+                "signed": "-9223372036854775808",
+                "unsigned": "18446744073709551615",
+            })
+        );
+    }
+
+    #[test]
+    fn an_amount_beyond_the_safe_range_is_refused() {
+        let beyond = Written {
+            amount: -(LARGEST_SAFE_INTEGER + 1),
+            signed: 0,
+            unsigned: 0,
+        };
+
+        let refused = serde_json::to_value(&beyond).unwrap_err();
+
+        assert!(refused.to_string().contains("2^53"), "{refused}");
+    }
+
+    #[test]
+    fn what_is_written_is_read_back() {
+        let written = Written {
+            amount: 1_000_000_000_000_000,
+            signed: -4_294_967_297,
+            unsigned: u64::MAX,
+        };
+
+        let json = serde_json::to_value(&written).unwrap();
+        let amount = deserialize_i64_from_number_or_decimal_string(&json["amount"]).unwrap();
+        let signed = deserialize_i64_from_number_or_decimal_string(&json["signed"]).unwrap();
+        let unsigned = deserialize_u64_from_number_or_decimal_string(&json["unsigned"]).unwrap();
+
+        assert_eq!(
+            (amount, signed, unsigned),
+            (1_000_000_000_000_000, -4_294_967_297, u64::MAX)
+        );
     }
 
     #[test]

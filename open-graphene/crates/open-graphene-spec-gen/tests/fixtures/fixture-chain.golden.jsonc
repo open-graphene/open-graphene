@@ -211,7 +211,8 @@
           "index": 0,
           "name": "amount",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "amount",

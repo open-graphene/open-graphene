@@ -28,6 +28,10 @@ pub struct ChainConfig {
     /// agree with it.
     #[serde(default)]
     pub genesis: Option<String>,
+    /// The chain's `GRAPHENE_MAX_SHARE_SUPPLY`, read from its sources when the spec is
+    /// generated ([`crate::share_supply`]), never configured.
+    #[serde(skip)]
+    pub max_share_supply: Option<i64>,
 }
 
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]

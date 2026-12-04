@@ -67,7 +67,7 @@ fn static_variant_any_payload() -> utoipa::openapi::schema::Schema {
 pub enum ArgumentType {
     VoidT(Box<open_graphene_fc::VoidT>),
     Bool(Box<bool>),
-    Int64T(Box<i64>),
+    Int64T(Box<crate::generated::types::DecimalInt64>),
     String(Box<String>),
     TimePointSec(Box<String>),
     PublicKeyType(Box<String>),
@@ -86,7 +86,7 @@ pub enum ArgumentType {
     WorkerIdType(Box<crate::generated::ids::WorkerId>),
     BalanceIdType(Box<crate::generated::ids::BalanceId>),
     FlatSetBool(Box<Vec<bool>>),
-    FlatSetInt64T(Box<Vec<i64>>),
+    FlatSetInt64T(Box<Vec<crate::generated::types::DecimalInt64>>),
     FlatSetString(Box<Vec<String>>),
     FlatSetTimePointSec(Box<Vec<String>>),
     FlatSetPublicKeyType(Box<Vec<String>>),
@@ -106,7 +106,12 @@ pub enum ArgumentType {
     FlatSetBalanceIdType(Box<Vec<crate::generated::ids::BalanceId>>),
     VectorRestriction(Box<Vec<crate::generated::types::Restriction>>),
     VectorVectorRestriction(Box<Vec<Vec<crate::generated::types::Restriction>>>),
-    VariantAssertArgumentType(Box<(i64, Vec<crate::generated::types::Restriction>)>),
+    VariantAssertArgumentType(
+        Box<(
+            crate::generated::types::DecimalInt64,
+            Vec<crate::generated::types::Restriction>,
+        )>,
+    ),
 }
 
 impl utoipa::PartialSchema for ArgumentType {
@@ -129,7 +134,7 @@ impl utoipa::PartialSchema for ArgumentType {
                 .item(static_variant_arm_schema(
                     2,
                     "int64_t",
-                    static_variant_inline_payload::<i64>(),
+                    static_variant_ref_payload::<crate::generated::types::DecimalInt64>(),
                 ))
                 .item(static_variant_arm_schema(
                     3,
@@ -224,7 +229,7 @@ impl utoipa::PartialSchema for ArgumentType {
                 .item(static_variant_arm_schema(
                     21,
                     "flat_set<int64_t>",
-                    static_variant_inline_payload::<Vec<i64>>(),
+                    static_variant_inline_payload::<Vec<crate::generated::types::DecimalInt64>>(),
                 ))
                 .item(static_variant_arm_schema(
                     22,
@@ -417,6 +422,11 @@ impl utoipa::ToSchema for ArgumentType {
             <crate::generated::ids::WorkerId as utoipa::PartialSchema>::schema(),
         ));
         <crate::generated::ids::WorkerId as utoipa::ToSchema>::schemas(schemas);
+        schemas.push((
+            <crate::generated::types::DecimalInt64 as utoipa::ToSchema>::name().to_string(),
+            <crate::generated::types::DecimalInt64 as utoipa::PartialSchema>::schema(),
+        ));
+        <crate::generated::types::DecimalInt64 as utoipa::ToSchema>::schemas(schemas);
         schemas.push((
             <crate::generated::types::Restriction as utoipa::ToSchema>::name().to_string(),
             <crate::generated::types::Restriction as utoipa::PartialSchema>::schema(),
@@ -631,7 +641,7 @@ impl<'de> serde::Deserialize<'de> for ArgumentType {
             1 => serde_json::from_value::<bool>(payload)
                 .map(|value| Self::Bool(Box::new(value)))
                 .map_err(serde::de::Error::custom),
-            2 => serde_json::from_value::<i64>(payload)
+            2 => serde_json::from_value::<crate::generated::types::DecimalInt64>(payload)
                 .map(|value| Self::Int64T(Box::new(value)))
                 .map_err(serde::de::Error::custom),
             3 => serde_json::from_value::<String>(payload)
@@ -688,7 +698,7 @@ impl<'de> serde::Deserialize<'de> for ArgumentType {
             20 => serde_json::from_value::<Vec<bool>>(payload)
                 .map(|value| Self::FlatSetBool(Box::new(value)))
                 .map_err(serde::de::Error::custom),
-            21 => serde_json::from_value::<Vec<i64>>(payload)
+            21 => serde_json::from_value::<Vec<crate::generated::types::DecimalInt64>>(payload)
                 .map(|value| Self::FlatSetInt64T(Box::new(value)))
                 .map_err(serde::de::Error::custom),
             22 => serde_json::from_value::<Vec<String>>(payload)
@@ -750,11 +760,12 @@ impl<'de> serde::Deserialize<'de> for ArgumentType {
             40 => serde_json::from_value::<Vec<Vec<crate::generated::types::Restriction>>>(payload)
                 .map(|value| Self::VectorVectorRestriction(Box::new(value)))
                 .map_err(serde::de::Error::custom),
-            41 => {
-                serde_json::from_value::<(i64, Vec<crate::generated::types::Restriction>)>(payload)
-                    .map(|value| Self::VariantAssertArgumentType(Box::new(value)))
-                    .map_err(serde::de::Error::custom)
-            }
+            41 => serde_json::from_value::<(
+                crate::generated::types::DecimalInt64,
+                Vec<crate::generated::types::Restriction>,
+            )>(payload)
+            .map(|value| Self::VariantAssertArgumentType(Box::new(value)))
+            .map_err(serde::de::Error::custom),
             other => Err(serde::de::Error::custom(format!(
                 "unknown static variant ArgumentType tag {other}"
             ))),

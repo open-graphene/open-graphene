@@ -386,6 +386,7 @@ mod tests {
                 public_key_prefix: "BTS".to_string(),
                 chain_id: None,
                 genesis: None,
+                max_share_supply: None,
             },
             source: SourceConfig {
                 chain_repo: "../../blockchains/bitshares/bitshares-core".to_string(),

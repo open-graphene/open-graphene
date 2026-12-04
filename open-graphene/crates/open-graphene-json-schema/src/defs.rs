@@ -11,6 +11,9 @@ pub struct ChainDef {
     pub public_key_prefix: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chain_id: Option<String>,
+    /// The chain's `GRAPHENE_MAX_SHARE_SUPPLY`: no `share_type` amount is larger in magnitude.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_share_supply: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, PartialEq, Eq)]

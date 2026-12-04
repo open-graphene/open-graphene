@@ -1,3 +1,4 @@
+use super::wide_integers::{WideInteger, render_wide_integer_fc_impls};
 use super::*;
 
 pub(crate) fn render_fc(protocol: &Protocol) -> Result<String> {
@@ -5,6 +6,7 @@ pub(crate) fn render_fc(protocol: &Protocol) -> Result<String> {
     out.push_str("pub use open_graphene_fc::{decode_chain_id_hex, decode_public_key, parse_protocol_object_id, sha256_bytes, write_bytes, write_fixed_bytes, write_object_id, write_protocol_object_id, write_public_key, write_time_point_sec, write_varint, write_vote_id, FcSerialize, FcSerializeError, Result};\n// Krypto na krzywej jest za cechą: bez niej zostaje sama serializacja,\n// a z nią wiazanie do kodu C, ktorego wasm32 nie zbuduje bez lancucha C.\n#[cfg(feature = \"signing\")]\npub use open_graphene_fc::{is_graphene_canonical_compact_signature, recover_public_key_from_compact_signature, sign_digest_compact_with_wif, verify_compact_signature_public_key};\n\n");
 
     render_fc_id_impls(&mut out, protocol)?;
+    out.push_str(&render_wide_integer_fc_impls());
     render_fc_signature_impl(&mut out, protocol);
     render_fc_transfer_path_impls(&mut out, protocol)?;
     Ok(out)
@@ -842,11 +844,14 @@ pub(crate) fn render_fc_set_serialize_lines(
         TypeRef::Int32 { .. } => {
             render_fc_ordered_copy_set_serialize_lines(value_expr, "i32", indent)
         }
-        TypeRef::Int64 { json: None, .. } => {
-            render_fc_ordered_copy_set_serialize_lines(value_expr, "i64", indent)
-        }
-        TypeRef::Uint64 { json: None, .. } => {
-            render_fc_ordered_copy_set_serialize_lines(value_expr, "u64", indent)
+        // A 64-bit integer in a set is the newtype of its JSON rule (wide_integers.rs).
+        TypeRef::Int64 { json: None, .. } | TypeRef::Uint64 { json: None, .. } => {
+            let newtype = WideInteger::of(inner).map_or("i64", WideInteger::newtype);
+            render_fc_ordered_copy_set_serialize_lines(
+                value_expr,
+                &format!("crate::generated::types::{newtype}"),
+                indent,
+            )
         }
         TypeRef::String => Ok(format!(
             "{indent}write_varint({value_expr}.len() as u64, out);\n\
@@ -1319,6 +1324,7 @@ mod tests {
                     ty: TypeRef::Int64 {
                         json: None,
                         fc: None,
+                        share_type: true,
                     },
                     source: None,
                     support: None,
@@ -2059,6 +2065,7 @@ mod tests {
                         first: Box::new(TypeRef::Int64 {
                             json: None,
                             fc: None,
+                            share_type: false,
                         }),
                         second: Box::new(TypeRef::Vector {
                             inner: Box::new(TypeRef::Ref {

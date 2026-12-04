@@ -3,6 +3,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::support::{SourceMeta, SupportDef};
 
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, JsonSchema, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum JsonShape {
@@ -78,6 +82,10 @@ pub enum TypeRef {
         json: Option<JsonShape>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         fc: Option<FcEncoding>,
+        /// The chain's `share_type`: an amount, which the chain keeps within
+        /// ±`chain.maxShareSupply`. A plain `int64_t` has no such cap.
+        #[serde(rename = "shareType", default, skip_serializing_if = "is_false")]
+        share_type: bool,
     },
     Uint64 {
         #[serde(default, skip_serializing_if = "Option::is_none")]

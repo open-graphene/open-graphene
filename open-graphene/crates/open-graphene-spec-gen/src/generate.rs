@@ -18,6 +18,7 @@ use crate::extract::{
 };
 use crate::genesis::resolve_chain_id;
 use crate::resolve::{resolve_cpp_type, resolve_rpc_methods};
+use crate::share_supply::read_max_share_supply;
 use crate::source::discover_sources;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -169,6 +170,7 @@ pub fn build_protocol(
             id: config.chain.id.clone(),
             public_key_prefix: config.chain.public_key_prefix.clone(),
             chain_id: config.chain.chain_id.clone(),
+            max_share_supply: config.chain.max_share_supply,
         },
         structs,
         enums,
@@ -1159,6 +1161,7 @@ pub fn generate_from_config(path: impl AsRef<Path>) -> Result<GenerateResult> {
     let mut config = load_config(config_path)?;
     let source_set = discover_sources(config_path, &config.source)?;
     config.chain.chain_id = resolve_chain_id(&config.chain, &source_set.chain_repo)?;
+    config.chain.max_share_supply = Some(read_max_share_supply(&source_set.chain_repo)?);
     let facts = extract_source_facts(&source_set)?;
     let rpc_resolution = resolve_rpc_methods(&config, &facts);
     let resolved_rpc_method_count = rpc_resolution.methods.len();

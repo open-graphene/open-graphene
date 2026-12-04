@@ -1,3 +1,4 @@
+use super::wide_integers::WideInteger;
 use super::*;
 
 pub(crate) fn render_types(
@@ -27,15 +28,10 @@ pub(crate) fn render_types(
     out.push_str(
         "#[allow(dead_code)]\npub(crate) fn u32_schema() -> utoipa::openapi::schema::Object {\n    utoipa::openapi::schema::ObjectBuilder::new()\n        .schema_type(utoipa::openapi::schema::SchemaType::Type(\n            utoipa::openapi::schema::Type::Integer,\n        ))\n        .minimum(Some(0u32))\n        .maximum(Some(4294967295u64))\n        .build()\n}\n\n",
     );
-    // Same trap one size up: utoipa stamps u64 as `int64`, and a code generator
-    // trusts the format over the `minimum: 0` beside it — so a client gets i64
-    // and dies on the first value past 2^63 (found the hard way: the chain's
-    // `maintenance_seed` is a random u64, which crosses that line every other
-    // maintenance). `uint64` is not in the OpenAPI core list, but formats are
-    // open-ended and typify-based generators map it to a real u64.
-    out.push_str(
-        "#[allow(dead_code)]\npub(crate) fn u64_schema() -> utoipa::openapi::schema::Object {\n    utoipa::openapi::schema::ObjectBuilder::new()\n        .schema_type(utoipa::openapi::schema::SchemaType::Type(\n            utoipa::openapi::schema::Type::Integer,\n        ))\n        .format(Some(utoipa::openapi::schema::SchemaFormat::Custom(\n            \"uint64\".to_owned(),\n        )))\n        .minimum(Some(0u32))\n        .build()\n}\n\n",
-    );
+    // 64-bit integers: an amount is a JSON number within ±(2^53 − 1), every other one a decimal
+    // string (see wide_integers.rs).
+    out.push_str(&super::wide_integers::render_wide_integer_types(protocol));
+    out.push('\n');
     if protocol_uses_fixed_bytes(protocol) {
         // The generic hex-or-byte-array decoder is shared typing; it lives in graphene-core.
         // Only the per-length wrappers below (which lengths a chain uses) stay generated.
@@ -192,8 +188,8 @@ pub(crate) fn render_asset_constructor(
     let asset_id = fields.iter().find(|field| field.name == "asset_id");
 
     if let (Some(amount), Some(asset_id)) = (amount, asset_id) {
-        let amount_ty = render_type_ref(protocol, &amount.ty)?;
-        let asset_id_ty = render_type_ref(protocol, &asset_id.ty)?;
+        let amount_ty = render_field_type(protocol, &amount.ty)?;
+        let asset_id_ty = render_field_type(protocol, &asset_id.ty)?;
         out.push_str("impl Asset {\n");
         out.push_str(&format!(
             "    pub fn new(amount: {amount_ty}, asset_id: {asset_id_ty}) -> Self {{\n"
@@ -221,8 +217,8 @@ pub(crate) fn render_price_constructor(
     let quote = fields.iter().find(|field| field.name == "quote");
 
     if let (Some(base), Some(quote)) = (base, quote) {
-        let base_ty = render_type_ref(protocol, &base.ty)?;
-        let quote_ty = render_type_ref(protocol, &quote.ty)?;
+        let base_ty = render_field_type(protocol, &base.ty)?;
+        let quote_ty = render_field_type(protocol, &quote.ty)?;
         out.push_str("impl Price {\n");
         out.push_str(&format!(
             "    pub fn new(base: {base_ty}, quote: {quote_ty}) -> Self {{\n"
@@ -277,45 +273,25 @@ pub(crate) fn render_fields(
     for field in fields {
         let field_name = rust_field_name(&field.name);
         ensure_unique(&mut emitted, &field_name, "field")?;
-        let ty = render_type_ref(protocol, &field.ty)?;
+        let ty = render_field_type(protocol, &field.ty)?;
         out.push_str(&serde_rename_attr("    ", &field.name, &field_name));
-        // fc renders integers past 2^53 as strings, so a 64-bit field can arrive either way
-        // depending on its value. Accept both rather than guessing per field.
-        if matches!(field.ty, TypeRef::Int64 { .. }) {
-            out.push_str(
-                "    #[serde(deserialize_with = \"crate::generated::types::deserialize_i64_from_number_or_decimal_string\")]\n",
-            );
+        // A 64-bit integer, alone or optional, keeps its Rust integer and is written by its rule
+        // (wide_integers.rs); deeper in the field it is a newtype that carries the rule itself.
+        if let Some(wide) = WideInteger::of(&field.ty) {
+            out.push_str(&wide.field_attributes(false));
         }
-        if matches!(field.ty, TypeRef::Uint64 { .. }) {
-            out.push_str(
-                "    #[serde(deserialize_with = \"crate::generated::types::deserialize_u64_from_number_or_decimal_string\")]\n",
-            );
-        }
-        // The same for an optional 64-bit field, e.g. a fee grant's `per_period`. With its own
-        // decoder serde no longer reads a missing field as None by itself, hence `default`.
-        let optional_int64 = matches!(&field.ty, TypeRef::Optional { inner } if matches!(**inner, TypeRef::Int64 { .. }));
-        if optional_int64 {
-            out.push_str(
-                "    #[serde(default, deserialize_with = \"crate::generated::types::deserialize_optional_i64_from_number_or_decimal_string\")]\n",
-            );
-        }
-        let optional_uint64 = matches!(&field.ty, TypeRef::Optional { inner } if matches!(**inner, TypeRef::Uint64 { .. }));
-        if optional_uint64 {
-            out.push_str(
-                "    #[serde(default, deserialize_with = \"crate::generated::types::deserialize_optional_u64_from_number_or_decimal_string\")]\n",
-            );
+        let optional_wide = match &field.ty {
+            TypeRef::Optional { inner } => WideInteger::of(inner),
+            _ => None,
+        };
+        if let Some(wide) = optional_wide {
+            out.push_str(&wide.field_attributes(true));
         }
         // u32 must not inherit utoipa's `int32` format; see u32_schema.
         let is_u32 = matches!(field.ty, TypeRef::Uint32)
             || matches!(&field.ty, TypeRef::Optional { inner } if matches!(**inner, TypeRef::Uint32));
         if is_u32 {
             out.push_str("    #[schema(schema_with = crate::generated::types::u32_schema)]\n");
-        }
-        // u64 must not inherit `int64` either; see u64_schema.
-        let is_u64 = matches!(field.ty, TypeRef::Uint64 { .. })
-            || matches!(&field.ty, TypeRef::Optional { inner } if matches!(**inner, TypeRef::Uint64 { .. }));
-        if is_u64 {
-            out.push_str("    #[schema(schema_with = crate::generated::types::u64_schema)]\n");
         }
         // Graphene JSON omits absent optionals (fc treats missing and null the
         // same); emitting `null` breaks OpenAPI clients, which describe these
@@ -348,6 +324,24 @@ pub(crate) fn render_fields(
     Ok(())
 }
 
+/// The Rust type of a field: a 64-bit integer, alone or optional, keeps its Rust integer, whose
+/// field attributes carry its JSON rule; any other type is [`render_type_ref`]'s.
+pub(crate) fn render_field_type(protocol: &Protocol, ty: &TypeRef) -> Result<String> {
+    if let Some(wide) = WideInteger::of(ty) {
+        return Ok(wide.rust_integer().to_string());
+    }
+
+    if let TypeRef::Optional { inner } = ty
+        && let Some(wide) = WideInteger::of(inner)
+    {
+        return Ok(format!("Option<{}>", wide.rust_integer()));
+    }
+
+    render_type_ref(protocol, ty)
+}
+
+/// The Rust type of `ty` where a field's attributes do not reach it: a 64-bit integer is the
+/// newtype of its JSON rule (wide_integers.rs).
 pub(crate) fn render_type_ref(protocol: &Protocol, ty: &TypeRef) -> Result<String> {
     Ok(match ty {
         // Not `()`: that serialises to JSON `null`, which nodes reject with "Bad Cast".
@@ -363,13 +357,23 @@ pub(crate) fn render_type_ref(protocol: &Protocol, ty: &TypeRef) -> Result<Strin
         {
             "String".to_string()
         }
-        TypeRef::Int64 { .. } => "i64".to_string(),
+        TypeRef::Int64 { .. } => {
+            format!(
+                "crate::generated::types::{}",
+                WideInteger::of(ty).map_or("i64", WideInteger::newtype)
+            )
+        }
         TypeRef::Uint64 { json, .. }
             if json == &Some(JsonShape::DecimalString) || json == &Some(JsonShape::String) =>
         {
             "String".to_string()
         }
-        TypeRef::Uint64 { .. } => "u64".to_string(),
+        TypeRef::Uint64 { .. } => {
+            format!(
+                "crate::generated::types::{}",
+                WideInteger::of(ty).map_or("u64", WideInteger::newtype)
+            )
+        }
         TypeRef::Uint128 { .. } => "String".to_string(),
         TypeRef::UnsignedVarint | TypeRef::CallbackHandle => "u64".to_string(),
         TypeRef::String
@@ -507,30 +511,45 @@ mod tests {
     }
 
     #[test]
-    fn optional_64_bit_fields_decode_numbers_and_decimal_strings() {
+    fn a_64_bit_field_keeps_its_integer_and_is_written_by_its_rule() {
         let protocol = minimal_protocol();
-        let optional = |name: &str, inner: TypeRef| FieldDef {
-            index: 0,
+        let field = |index: u32, name: &str, ty: TypeRef| FieldDef {
+            index,
             name: name.to_string(),
-            ty: TypeRef::Optional {
-                inner: Box::new(inner),
-            },
+            ty,
             source: None,
             support: None,
         };
+        let amount = TypeRef::Int64 {
+            json: None,
+            fc: None,
+            share_type: true,
+        };
+        let limit = TypeRef::Uint64 {
+            json: None,
+            fc: None,
+        };
         let fields = vec![
-            optional(
+            field(0, "balance", amount.clone()),
+            field(
+                1,
                 "per_period",
-                TypeRef::Int64 {
-                    json: None,
-                    fc: None,
+                TypeRef::Optional {
+                    inner: Box::new(amount),
                 },
             ),
-            optional(
+            field(
+                2,
                 "limit",
-                TypeRef::Uint64 {
-                    json: None,
-                    fc: None,
+                TypeRef::Optional {
+                    inner: Box::new(limit.clone()),
+                },
+            ),
+            field(
+                3,
+                "nonces",
+                TypeRef::Vector {
+                    inner: Box::new(limit),
                 },
             ),
         ];
@@ -546,11 +565,18 @@ mod tests {
         .expect("render fields");
 
         assert!(out.contains(
-            "#[serde(default, deserialize_with = \"crate::generated::types::deserialize_optional_i64_from_number_or_decimal_string\")]\n    #[serde(skip_serializing_if = \"Option::is_none\")]\n    pub per_period: Option<i64>,"
-        ));
+            "    #[serde(deserialize_with = \"crate::generated::types::deserialize_i64_from_number_or_decimal_string\", serialize_with = \"open_graphene_core::serialize_i64_as_safe_integer\")]\n    #[schema(schema_with = crate::generated::types::safe_integer_schema)]\n    pub balance: i64,"
+        ), "{out}");
         assert!(out.contains(
-            "#[serde(default, deserialize_with = \"crate::generated::types::deserialize_optional_u64_from_number_or_decimal_string\")]"
-        ));
+            "    #[serde(default, deserialize_with = \"crate::generated::types::deserialize_optional_i64_from_number_or_decimal_string\", serialize_with = \"open_graphene_core::serialize_optional_i64_as_safe_integer\")]\n    #[schema(schema_with = crate::generated::types::optional_safe_integer_schema)]\n    #[serde(skip_serializing_if = \"Option::is_none\")]\n    pub per_period: Option<i64>,"
+        ), "{out}");
+        assert!(out.contains(
+            "serialize_with = \"open_graphene_core::serialize_optional_u64_as_decimal_string\")]\n    #[schema(schema_with = crate::generated::types::optional_unsigned_decimal_integer_schema)]\n    #[serde(skip_serializing_if = \"Option::is_none\")]\n    pub limit: Option<u64>,"
+        ), "{out}");
+        assert!(
+            out.contains("    pub nonces: Vec<crate::generated::types::DecimalUint64>,"),
+            "{out}"
+        );
     }
 
     #[test]

@@ -1,3 +1,4 @@
+use super::wide_integers::WideInteger;
 use super::*;
 
 pub(crate) fn render_rpc(protocol: &Protocol) -> Result<String> {
@@ -349,6 +350,13 @@ pub(crate) fn render_rpc_type_ref(protocol: &Protocol, ty: &TypeRef) -> Result<S
         }
         TypeRef::ProtocolObjectUnion { .. } => "crate::generated::rpc::ProtocolObject".to_string(),
         TypeRef::AnyJson { .. } | TypeRef::Unsupported { .. } => "serde_json::Value".to_string(),
+        // An RPC parameter or answer is no contract type: its 64-bit integers stay Rust integers,
+        // written to the node as numbers.
+        TypeRef::Int64 { .. } | TypeRef::Uint64 { .. } if WideInteger::of(ty).is_some() => {
+            WideInteger::of(ty)
+                .map_or("i64", WideInteger::rust_integer)
+                .to_string()
+        }
         TypeRef::Optional { inner } => {
             format!("Option<{}>", render_rpc_type_ref(protocol, inner)?)
         }

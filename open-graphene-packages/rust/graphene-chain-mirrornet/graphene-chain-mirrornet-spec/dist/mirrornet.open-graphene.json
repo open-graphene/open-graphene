@@ -3,7 +3,8 @@
   "chain": {
     "id": "mirrornet",
     "publicKeyPrefix": "MBT",
-    "chainId": "a1a2acefdfd4a5e47ee409a74d5746c89db114c7c43cdda708b5d253c65d1bab"
+    "chainId": "a1a2acefdfd4a5e47ee409a74d5746c89db114c7c43cdda708b5d253c65d1bab",
+    "maxShareSupply": 1000000000000000
   },
   "structs": [
     {
@@ -65,7 +66,8 @@
           "index": 3,
           "name": "balance",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "balance",
@@ -1128,7 +1130,8 @@
           "index": 6,
           "name": "total_core_in_orders",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "total_core_in_orders",
@@ -1144,7 +1147,8 @@
           "index": 7,
           "name": "total_core_inactive",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "total_core_inactive",
@@ -1160,7 +1164,8 @@
           "index": 8,
           "name": "total_core_pob",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "total_core_pob",
@@ -1176,7 +1181,8 @@
           "index": 9,
           "name": "total_core_pol",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "total_core_pol",
@@ -1192,7 +1198,8 @@
           "index": 10,
           "name": "total_pob_value",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "total_pob_value",
@@ -1208,7 +1215,8 @@
           "index": 11,
           "name": "total_pol_value",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "total_pol_value",
@@ -1224,7 +1232,8 @@
           "index": 12,
           "name": "core_in_balance",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "core_in_balance",
@@ -1384,7 +1393,8 @@
           "index": 22,
           "name": "lifetime_fees_paid",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "lifetime_fees_paid",
@@ -1400,7 +1410,8 @@
           "index": 23,
           "name": "pending_fees",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "pending_fees",
@@ -1416,7 +1427,8 @@
           "index": 24,
           "name": "pending_vested_fees",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "pending_vested_fees",
@@ -1743,7 +1755,8 @@
           "index": 0,
           "name": "fee",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "fee",
@@ -2008,7 +2021,8 @@
           "index": 0,
           "name": "fee",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "fee",
@@ -2239,7 +2253,8 @@
           "index": 0,
           "name": "amount",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "amount",
@@ -2820,7 +2835,8 @@
           "index": 3,
           "name": "amount",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "amount",
@@ -3384,7 +3400,8 @@
           "index": 0,
           "name": "max_supply",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "max_supply",
@@ -3416,7 +3433,8 @@
           "index": 2,
           "name": "max_market_fee",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "max_market_fee",
@@ -5569,7 +5587,8 @@
           "index": 2,
           "name": "high_base",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "high_base",
@@ -5585,7 +5604,8 @@
           "index": 3,
           "name": "high_quote",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "high_quote",
@@ -5601,7 +5621,8 @@
           "index": 4,
           "name": "low_base",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "low_base",
@@ -5617,7 +5638,8 @@
           "index": 5,
           "name": "low_quote",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "low_quote",
@@ -5633,7 +5655,8 @@
           "index": 6,
           "name": "open_base",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "open_base",
@@ -5649,7 +5672,8 @@
           "index": 7,
           "name": "open_quote",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "open_quote",
@@ -5665,7 +5689,8 @@
           "index": 8,
           "name": "close_base",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "close_base",
@@ -5681,7 +5706,8 @@
           "index": 9,
           "name": "close_quote",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "close_quote",
@@ -5697,7 +5723,8 @@
           "index": 10,
           "name": "base_volume",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "base_volume",
@@ -5713,7 +5740,8 @@
           "index": 11,
           "name": "quote_volume",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "quote_volume",
@@ -5847,7 +5875,8 @@
           "index": 2,
           "name": "collateral",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "collateral",
@@ -5863,7 +5892,8 @@
           "index": 3,
           "name": "debt",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "debt",
@@ -6408,7 +6438,8 @@
           "index": 18,
           "name": "cashback_vesting_threshold",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "cashback_vesting_threshold",
@@ -6456,7 +6487,8 @@
           "index": 21,
           "name": "witness_pay_per_block",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "witness_pay_per_block",
@@ -6472,7 +6504,8 @@
           "index": 22,
           "name": "worker_budget_per_day",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "worker_budget_per_day",
@@ -6504,7 +6537,8 @@
           "index": 24,
           "name": "fee_liquidation_threshold",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "fee_liquidation_threshold",
@@ -9389,7 +9423,8 @@
           "index": 3,
           "name": "balance",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "balance",
@@ -9437,7 +9472,8 @@
           "index": 6,
           "name": "min_deal_amount",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "min_deal_amount",
@@ -9516,7 +9552,8 @@
               "objectType": "account"
             },
             "value": {
-              "kind": "int64"
+              "kind": "int64",
+              "shareType": true
             },
             "ordering": "unresolved"
           },
@@ -9828,7 +9865,8 @@
           "type": {
             "kind": "optional",
             "inner": {
-              "kind": "int64"
+              "kind": "int64",
+              "shareType": true
             }
           },
           "source": {
@@ -9919,7 +9957,8 @@
                 "objectType": "account"
               },
               "value": {
-                "kind": "int64"
+                "kind": "int64",
+                "shareType": true
               },
               "ordering": "unresolved"
             }
@@ -12537,7 +12576,8 @@
           "index": 8,
           "name": "witness_budget",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "witness_budget",
@@ -12553,7 +12593,8 @@
           "index": 9,
           "name": "total_pob",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "total_pob",
@@ -12569,7 +12610,8 @@
           "index": 10,
           "name": "total_inactive",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "total_inactive",
@@ -13162,7 +13204,8 @@
           "type": {
             "kind": "optional",
             "inner": {
-              "kind": "int64"
+              "kind": "int64",
+              "shareType": true
             }
           },
           "source": {
@@ -13181,7 +13224,8 @@
           "type": {
             "kind": "optional",
             "inner": {
-              "kind": "int64"
+              "kind": "int64",
+              "shareType": true
             }
           },
           "source": {
@@ -13258,7 +13302,8 @@
           "index": 3,
           "name": "amount",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "amount",
@@ -13294,7 +13339,8 @@
           "index": 0,
           "name": "remaining",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "remaining",
@@ -13310,7 +13356,8 @@
           "index": 1,
           "name": "spent",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "spent",
@@ -13328,7 +13375,8 @@
           "type": {
             "kind": "optional",
             "inner": {
-              "kind": "int64"
+              "kind": "int64",
+              "shareType": true
             }
           },
           "source": {
@@ -13345,7 +13393,8 @@
           "index": 3,
           "name": "period_spent",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "period_spent",
@@ -13371,7 +13420,8 @@
           "index": 0,
           "name": "total",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "total",
@@ -13389,7 +13439,8 @@
           "type": {
             "kind": "optional",
             "inner": {
-              "kind": "int64"
+              "kind": "int64",
+              "shareType": true
             }
           },
           "source": {
@@ -15852,7 +15903,8 @@
           "index": 2,
           "name": "amount",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "amount",
@@ -16802,7 +16854,8 @@
           "index": 2,
           "name": "total_for_sale",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "total_for_sale",
@@ -16878,7 +16931,8 @@
           "index": 3,
           "name": "for_sale",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "for_sale",
@@ -16928,7 +16982,8 @@
           "index": 6,
           "name": "deferred_fee",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "deferred_fee",
@@ -20435,7 +20490,8 @@
           "index": 3,
           "name": "balance",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "balance",
@@ -21240,7 +21296,8 @@
           "index": 0,
           "name": "total",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "total",
@@ -22038,7 +22095,8 @@
           "index": 8,
           "name": "redeemed",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "redeemed",
@@ -22113,7 +22171,8 @@
           "index": 1,
           "name": "redeemed",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "redeemed",
@@ -22367,7 +22426,8 @@
           "index": 5,
           "name": "redeemed",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "redeemed",
@@ -24387,7 +24447,8 @@
           "index": 7,
           "name": "claimed_this_period",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "claimed_this_period",
@@ -24788,7 +24849,8 @@
           "index": 0,
           "name": "fee",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "fee",
@@ -24880,7 +24942,8 @@
           "index": 4,
           "name": "daily_pay",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "daily_pay",
@@ -30824,7 +30887,8 @@
           "index": 3,
           "name": "amount",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "amount",
@@ -32653,7 +32717,8 @@
           "index": 4,
           "name": "daily_pay",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "daily_pay",
@@ -33641,7 +33706,8 @@
           "index": 3,
           "name": "amount",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "amount",
@@ -35966,7 +36032,8 @@
           "index": 3,
           "name": "balance",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "balance",
@@ -36503,7 +36570,8 @@
           "index": 3,
           "name": "balance",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "balance",
@@ -36551,7 +36619,8 @@
           "index": 6,
           "name": "min_deal_amount",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "min_deal_amount",
@@ -36630,7 +36699,8 @@
               "objectType": "account"
             },
             "value": {
-              "kind": "int64"
+              "kind": "int64",
+              "shareType": true
             },
             "ordering": "unresolved"
           },
@@ -36874,7 +36944,8 @@
           "type": {
             "kind": "optional",
             "inner": {
-              "kind": "int64"
+              "kind": "int64",
+              "shareType": true
             }
           },
           "source": {
@@ -36965,7 +37036,8 @@
                 "objectType": "account"
               },
               "value": {
-                "kind": "int64"
+                "kind": "int64",
+                "shareType": true
               },
               "ordering": "unresolved"
             }
@@ -41183,7 +41255,8 @@
           "index": 5,
           "name": "redeemed",
           "type": {
-            "kind": "int64"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
             "name": "redeemed",

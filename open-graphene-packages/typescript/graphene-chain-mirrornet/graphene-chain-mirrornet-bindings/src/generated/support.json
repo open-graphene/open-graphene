@@ -1443,6 +1443,6 @@
     }
   ],
   "schemaVersion": 1,
-  "specSha256": "97a76f407f70e0cfb9b4b889353075680bf1a5c5292dd44e778a71b4f51ae66e",
+  "specSha256": "641392f299bd33bd3a8fb03c3e41dfa79a6c6a518c33d5e46e003d2ee9d3987a",
   "stage": "rust-fc-parity"
 }
