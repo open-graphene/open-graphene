@@ -349,14 +349,19 @@ impl utoipa::ToSchema for ArgumentType {
         )>,
     ) {
         // The tuple schema only references payload components; register them
-        // here. The guard cuts self-referential dependency walks (proposal
-        // operations embed operations again).
-        thread_local! {
-            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-        }
-        if WALKING.replace(true) {
+        // here. Proposal operations embed operations again, so a walk already
+        // under way, marked in `schemas` itself, stops here.
+        const WALKING: &str = "GrapheneMirrornetArgumentType (walking its dependencies)";
+        if schemas.iter().any(|(name, _)| name == WALKING) {
             return;
         }
+        schemas.push((
+            WALKING.to_string(),
+            utoipa::openapi::schema::Schema::Object(
+                utoipa::openapi::schema::ObjectBuilder::new().build(),
+            )
+            .into(),
+        ));
         schemas.push((
             <crate::generated::ids::AccountId as utoipa::ToSchema>::name().to_string(),
             <crate::generated::ids::AccountId as utoipa::PartialSchema>::schema(),
@@ -432,7 +437,7 @@ impl utoipa::ToSchema for ArgumentType {
             <crate::generated::types::Restriction as utoipa::PartialSchema>::schema(),
         ));
         <crate::generated::types::Restriction as utoipa::ToSchema>::schemas(schemas);
-        WALKING.set(false);
+        schemas.retain(|(name, _)| name != WALKING);
     }
 }
 
@@ -813,20 +818,25 @@ impl utoipa::ToSchema for DataRoomMemberRef {
         )>,
     ) {
         // The tuple schema only references payload components; register them
-        // here. The guard cuts self-referential dependency walks (proposal
-        // operations embed operations again).
-        thread_local! {
-            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-        }
-        if WALKING.replace(true) {
+        // here. Proposal operations embed operations again, so a walk already
+        // under way, marked in `schemas` itself, stops here.
+        const WALKING: &str = "GrapheneMirrornetDataRoomMemberRef (walking its dependencies)";
+        if schemas.iter().any(|(name, _)| name == WALKING) {
             return;
         }
+        schemas.push((
+            WALKING.to_string(),
+            utoipa::openapi::schema::Schema::Object(
+                utoipa::openapi::schema::ObjectBuilder::new().build(),
+            )
+            .into(),
+        ));
         schemas.push((
             <crate::generated::ids::AccountId as utoipa::ToSchema>::name().to_string(),
             <crate::generated::ids::AccountId as utoipa::PartialSchema>::schema(),
         ));
         <crate::generated::ids::AccountId as utoipa::ToSchema>::schemas(schemas);
-        WALKING.set(false);
+        schemas.retain(|(name, _)| name != WALKING);
     }
 }
 
@@ -1674,14 +1684,19 @@ impl utoipa::ToSchema for FeeParameters {
         )>,
     ) {
         // The tuple schema only references payload components; register them
-        // here. The guard cuts self-referential dependency walks (proposal
-        // operations embed operations again).
-        thread_local! {
-            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-        }
-        if WALKING.replace(true) {
+        // here. Proposal operations embed operations again, so a walk already
+        // under way, marked in `schemas` itself, stops here.
+        const WALKING: &str = "GrapheneMirrornetFeeParameters (walking its dependencies)";
+        if schemas.iter().any(|(name, _)| name == WALKING) {
             return;
         }
+        schemas.push((
+            WALKING.to_string(),
+            utoipa::openapi::schema::Schema::Object(
+                utoipa::openapi::schema::ObjectBuilder::new().build(),
+            )
+            .into(),
+        ));
         schemas.push((
             <crate::generated::types::AccountCreateOperationFeeParamsT as utoipa::ToSchema>::name().to_string(),
             <crate::generated::types::AccountCreateOperationFeeParamsT as utoipa::PartialSchema>::schema(),
@@ -2322,7 +2337,7 @@ impl utoipa::ToSchema for FeeParameters {
         <crate::generated::types::WorkerCreateOperationFeeParamsT as utoipa::ToSchema>::schemas(
             schemas,
         );
-        WALKING.set(false);
+        schemas.retain(|(name, _)| name != WALKING);
     }
 }
 
@@ -3116,14 +3131,19 @@ impl utoipa::ToSchema for FeePayerRef {
         )>,
     ) {
         // The tuple schema only references payload components; register them
-        // here. The guard cuts self-referential dependency walks (proposal
-        // operations embed operations again).
-        thread_local! {
-            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-        }
-        if WALKING.replace(true) {
+        // here. Proposal operations embed operations again, so a walk already
+        // under way, marked in `schemas` itself, stops here.
+        const WALKING: &str = "GrapheneMirrornetFeePayerRef (walking its dependencies)";
+        if schemas.iter().any(|(name, _)| name == WALKING) {
             return;
         }
+        schemas.push((
+            WALKING.to_string(),
+            utoipa::openapi::schema::Schema::Object(
+                utoipa::openapi::schema::ObjectBuilder::new().build(),
+            )
+            .into(),
+        ));
         schemas.push((
             <crate::generated::ids::AccountId as utoipa::ToSchema>::name().to_string(),
             <crate::generated::ids::AccountId as utoipa::PartialSchema>::schema(),
@@ -3134,7 +3154,7 @@ impl utoipa::ToSchema for FeePayerRef {
             <crate::generated::types::GrantPayer as utoipa::PartialSchema>::schema(),
         ));
         <crate::generated::types::GrantPayer as utoipa::ToSchema>::schemas(schemas);
-        WALKING.set(false);
+        schemas.retain(|(name, _)| name != WALKING);
     }
 }
 
@@ -3417,14 +3437,19 @@ impl utoipa::ToSchema for LimitOrderAutoAction {
         )>,
     ) {
         // The tuple schema only references payload components; register them
-        // here. The guard cuts self-referential dependency walks (proposal
-        // operations embed operations again).
-        thread_local! {
-            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-        }
-        if WALKING.replace(true) {
+        // here. Proposal operations embed operations again, so a walk already
+        // under way, marked in `schemas` itself, stops here.
+        const WALKING: &str = "GrapheneMirrornetLimitOrderAutoAction (walking its dependencies)";
+        if schemas.iter().any(|(name, _)| name == WALKING) {
             return;
         }
+        schemas.push((
+            WALKING.to_string(),
+            utoipa::openapi::schema::Schema::Object(
+                utoipa::openapi::schema::ObjectBuilder::new().build(),
+            )
+            .into(),
+        ));
         schemas.push((
             <crate::generated::types::CreateTakeProfitOrderAction as utoipa::ToSchema>::name()
                 .to_string(),
@@ -3434,7 +3459,7 @@ impl utoipa::ToSchema for LimitOrderAutoAction {
         <crate::generated::types::CreateTakeProfitOrderAction as utoipa::ToSchema>::schemas(
             schemas,
         );
-        WALKING.set(false);
+        schemas.retain(|(name, _)| name != WALKING);
     }
 }
 
@@ -4159,14 +4184,19 @@ impl utoipa::ToSchema for Operation {
         )>,
     ) {
         // The tuple schema only references payload components; register them
-        // here. The guard cuts self-referential dependency walks (proposal
-        // operations embed operations again).
-        thread_local! {
-            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-        }
-        if WALKING.replace(true) {
+        // here. Proposal operations embed operations again, so a walk already
+        // under way, marked in `schemas` itself, stops here.
+        const WALKING: &str = "GrapheneMirrornetOperation (walking its dependencies)";
+        if schemas.iter().any(|(name, _)| name == WALKING) {
             return;
         }
+        schemas.push((
+            WALKING.to_string(),
+            utoipa::openapi::schema::Schema::Object(
+                utoipa::openapi::schema::ObjectBuilder::new().build(),
+            )
+            .into(),
+        ));
         schemas.push((
             <crate::generated::operations::AccountCreateOperation as utoipa::ToSchema>::name()
                 .to_string(),
@@ -4856,7 +4886,7 @@ impl utoipa::ToSchema for Operation {
             ),
         ));
         <crate::generated::operations::WorkerCreateOperation as utoipa::ToSchema>::schemas(schemas);
-        WALKING.set(false);
+        schemas.retain(|(name, _)| name != WALKING);
     }
 }
 
@@ -7736,14 +7766,19 @@ impl utoipa::ToSchema for OperationResult {
         )>,
     ) {
         // The tuple schema only references payload components; register them
-        // here. The guard cuts self-referential dependency walks (proposal
-        // operations embed operations again).
-        thread_local! {
-            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-        }
-        if WALKING.replace(true) {
+        // here. Proposal operations embed operations again, so a walk already
+        // under way, marked in `schemas` itself, stops here.
+        const WALKING: &str = "GrapheneMirrornetOperationResult (walking its dependencies)";
+        if schemas.iter().any(|(name, _)| name == WALKING) {
             return;
         }
+        schemas.push((
+            WALKING.to_string(),
+            utoipa::openapi::schema::Schema::Object(
+                utoipa::openapi::schema::ObjectBuilder::new().build(),
+            )
+            .into(),
+        ));
         schemas.push((
             <crate::generated::ids::ObjectId as utoipa::ToSchema>::name().to_string(),
             <crate::generated::ids::ObjectId as utoipa::PartialSchema>::schema(),
@@ -7779,7 +7814,7 @@ impl utoipa::ToSchema for OperationResult {
             <crate::generated::types::VoidResult as utoipa::PartialSchema>::schema(),
         ));
         <crate::generated::types::VoidResult as utoipa::ToSchema>::schemas(schemas);
-        WALKING.set(false);
+        schemas.retain(|(name, _)| name != WALKING);
     }
 }
 
@@ -7915,14 +7950,19 @@ impl utoipa::ToSchema for Predicate {
         )>,
     ) {
         // The tuple schema only references payload components; register them
-        // here. The guard cuts self-referential dependency walks (proposal
-        // operations embed operations again).
-        thread_local! {
-            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-        }
-        if WALKING.replace(true) {
+        // here. Proposal operations embed operations again, so a walk already
+        // under way, marked in `schemas` itself, stops here.
+        const WALKING: &str = "GrapheneMirrornetPredicate (walking its dependencies)";
+        if schemas.iter().any(|(name, _)| name == WALKING) {
             return;
         }
+        schemas.push((
+            WALKING.to_string(),
+            utoipa::openapi::schema::Schema::Object(
+                utoipa::openapi::schema::ObjectBuilder::new().build(),
+            )
+            .into(),
+        ));
         schemas.push((
             <crate::generated::types::AccountNameEqLitPredicate as utoipa::ToSchema>::name()
                 .to_string(),
@@ -7940,7 +7980,7 @@ impl utoipa::ToSchema for Predicate {
             <crate::generated::types::BlockIdPredicate as utoipa::PartialSchema>::schema(),
         ));
         <crate::generated::types::BlockIdPredicate as utoipa::ToSchema>::schemas(schemas);
-        WALKING.set(false);
+        schemas.retain(|(name, _)| name != WALKING);
     }
 }
 
@@ -8049,14 +8089,19 @@ impl utoipa::ToSchema for SpecialAuthority {
         )>,
     ) {
         // The tuple schema only references payload components; register them
-        // here. The guard cuts self-referential dependency walks (proposal
-        // operations embed operations again).
-        thread_local! {
-            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-        }
-        if WALKING.replace(true) {
+        // here. Proposal operations embed operations again, so a walk already
+        // under way, marked in `schemas` itself, stops here.
+        const WALKING: &str = "GrapheneMirrornetSpecialAuthority (walking its dependencies)";
+        if schemas.iter().any(|(name, _)| name == WALKING) {
             return;
         }
+        schemas.push((
+            WALKING.to_string(),
+            utoipa::openapi::schema::Schema::Object(
+                utoipa::openapi::schema::ObjectBuilder::new().build(),
+            )
+            .into(),
+        ));
         schemas.push((
             <crate::generated::types::NoSpecialAuthority as utoipa::ToSchema>::name().to_string(),
             <crate::generated::types::NoSpecialAuthority as utoipa::PartialSchema>::schema(),
@@ -8069,7 +8114,7 @@ impl utoipa::ToSchema for SpecialAuthority {
             ),
         ));
         <crate::generated::types::TopHoldersSpecialAuthority as utoipa::ToSchema>::schemas(schemas);
-        WALKING.set(false);
+        schemas.retain(|(name, _)| name != WALKING);
     }
 }
 
@@ -8179,14 +8224,20 @@ impl utoipa::ToSchema for VestingPolicyInitializer {
         )>,
     ) {
         // The tuple schema only references payload components; register them
-        // here. The guard cuts self-referential dependency walks (proposal
-        // operations embed operations again).
-        thread_local! {
-            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-        }
-        if WALKING.replace(true) {
+        // here. Proposal operations embed operations again, so a walk already
+        // under way, marked in `schemas` itself, stops here.
+        const WALKING: &str =
+            "GrapheneMirrornetVestingPolicyInitializer (walking its dependencies)";
+        if schemas.iter().any(|(name, _)| name == WALKING) {
             return;
         }
+        schemas.push((
+            WALKING.to_string(),
+            utoipa::openapi::schema::Schema::Object(
+                utoipa::openapi::schema::ObjectBuilder::new().build(),
+            )
+            .into(),
+        ));
         schemas.push((
             <crate::generated::types::CddVestingPolicyInitializer as utoipa::ToSchema>::name()
                 .to_string(),
@@ -8210,7 +8261,7 @@ impl utoipa::ToSchema for VestingPolicyInitializer {
         <crate::generated::types::LinearVestingPolicyInitializer as utoipa::ToSchema>::schemas(
             schemas,
         );
-        WALKING.set(false);
+        schemas.retain(|(name, _)| name != WALKING);
     }
 }
 
@@ -8332,14 +8383,19 @@ impl utoipa::ToSchema for WorkerInitializer {
         )>,
     ) {
         // The tuple schema only references payload components; register them
-        // here. The guard cuts self-referential dependency walks (proposal
-        // operations embed operations again).
-        thread_local! {
-            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-        }
-        if WALKING.replace(true) {
+        // here. Proposal operations embed operations again, so a walk already
+        // under way, marked in `schemas` itself, stops here.
+        const WALKING: &str = "GrapheneMirrornetWorkerInitializer (walking its dependencies)";
+        if schemas.iter().any(|(name, _)| name == WALKING) {
             return;
         }
+        schemas.push((
+            WALKING.to_string(),
+            utoipa::openapi::schema::Schema::Object(
+                utoipa::openapi::schema::ObjectBuilder::new().build(),
+            )
+            .into(),
+        ));
         schemas.push((
             <crate::generated::types::BurnWorkerInitializer as utoipa::ToSchema>::name()
                 .to_string(),
@@ -8359,7 +8415,7 @@ impl utoipa::ToSchema for WorkerInitializer {
         <crate::generated::types::VestingBalanceWorkerInitializer as utoipa::ToSchema>::schemas(
             schemas,
         );
-        WALKING.set(false);
+        schemas.retain(|(name, _)| name != WALKING);
     }
 }
 

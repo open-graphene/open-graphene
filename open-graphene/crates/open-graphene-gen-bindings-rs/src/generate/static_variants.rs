@@ -148,13 +148,17 @@ pub(crate) fn render_static_variant_schema_impl(
         dependencies.extend(named_schema_dependencies(ty));
     }
     if !dependencies.is_empty() {
-        out.push_str("\n    fn schemas(\n        schemas: &mut Vec<(\n            String,\n            utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,\n        )>,\n    ) {\n        // The tuple schema only references payload components; register them\n        // here. The guard cuts self-referential dependency walks (proposal\n        // operations embed operations again).\n        thread_local! {\n            static WALKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };\n        }\n        if WALKING.replace(true) {\n            return;\n        }\n");
+        // The marker of a walk under way lives in `schemas` itself, not in a static: the bindings
+        // hold no global state (they are part of graphene-chain-api's pure part).
+        out.push_str(&format!(
+            "\n    fn schemas(\n        schemas: &mut Vec<(\n            String,\n            utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,\n        )>,\n    ) {{\n        // The tuple schema only references payload components; register them\n        // here. Proposal operations embed operations again, so a walk already\n        // under way, marked in `schemas` itself, stops here.\n        const WALKING: &str = \"{schema_name} (walking its dependencies)\";\n        if schemas.iter().any(|(name, _)| name == WALKING) {{\n            return;\n        }}\n        schemas.push((\n            WALKING.to_string(),\n            utoipa::openapi::schema::Schema::Object(\n                utoipa::openapi::schema::ObjectBuilder::new().build(),\n            )\n            .into(),\n        ));\n"
+        ));
         for dependency in &dependencies {
             out.push_str(&format!(
                 "        schemas.push((\n            <{dependency} as utoipa::ToSchema>::name().to_string(),\n            <{dependency} as utoipa::PartialSchema>::schema(),\n        ));\n        <{dependency} as utoipa::ToSchema>::schemas(schemas);\n"
             ));
         }
-        out.push_str("        WALKING.set(false);\n    }\n");
+        out.push_str("        schemas.retain(|(name, _)| name != WALKING);\n    }\n");
     }
     out.push_str("}\n\n");
 }
