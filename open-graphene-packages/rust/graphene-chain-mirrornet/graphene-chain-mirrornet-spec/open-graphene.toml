@@ -74,6 +74,24 @@ methods = [
   "get_tabs_by_payer",
   "get_tabs_by_payee",
   "get_tabs_by_cheque_key",
+  "get_potential_signatures",
+  "get_required_signatures",
+  "get_order_book",
+  "get_account_limit_orders",
+  "get_call_orders",
+  "get_settle_orders",
+  "get_collateral_bids",
+  "get_account_count",
+  "get_asset_count",
+  "get_witness_by_account",
+  "get_witnesses",
+  "lookup_witness_accounts",
+  "get_committee_members",
+  "get_committee_member_by_account",
+  "lookup_committee_member_accounts",
+  "get_vesting_balances",
+  "is_public_key_registered",
+  "get_balance_objects",
 ]
 
 [[rpc_apis]]
@@ -84,6 +102,8 @@ methods = [
   "get_account_history",
   "get_fill_order_history",
   "get_market_history",
+  "get_relative_account_history",
+  "get_account_history_by_operations",
 ]
 
 [[rpc_apis]]
@@ -110,9 +130,22 @@ methods = [
 ]
 
 [[rpc_apis]]
+name = "custom_operations"
+class = "custom_operations_api"
+discover_method = "custom_operations"
+methods = [
+  "get_storage_info",
+]
+
+[[rpc_apis]]
 name = "network_broadcast"
 class = "network_broadcast_api"
 discover_method = "network_broadcast"
 methods = [
   "broadcast_transaction",
 ]
+
+# The chain's own command-line wallet (cli_wallet): every method of its FC_API list. It is not
+# an API of the node; the spec keeps it apart as `walletApi` of kind `local_wallet`.
+[wallet_api]
+class = "wallet_api"

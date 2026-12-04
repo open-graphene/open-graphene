@@ -2,13 +2,26 @@ use crate::extract::lexer::split_top_level_commas;
 use open_graphene_json_schema::types::{OrderingRule, TypeRef};
 
 pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
+    let no_reflected_struct = |_: &str| false;
+
+    resolve_cpp_type_with_reflected(type_expr, &no_reflected_struct)
+}
+
+/// Like [`resolve_cpp_type`], but a name the fixed mapping does not know resolves to the struct
+/// of that name when `is_reflected_struct` says the C++ reflects one, instead of degrading to any
+/// JSON. The wallet's types are resolved this way.
+pub fn resolve_cpp_type_with_reflected(
+    type_expr: &str,
+    is_reflected_struct: &dyn Fn(&str) -> bool,
+) -> TypeRef {
+    let resolve_inner = |inner: &str| resolve_cpp_type_with_reflected(inner, is_reflected_struct);
     let normalized = normalize_cpp_type(type_expr);
 
     if let Some(inner) = unwrap_template(&normalized, "optional")
         .or_else(|| unwrap_template(&normalized, "fc::optional"))
     {
         return TypeRef::Optional {
-            inner: Box::new(resolve_cpp_type(inner)),
+            inner: Box::new(resolve_inner(inner)),
         };
     }
 
@@ -19,7 +32,7 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
             return TypeRef::Bytes;
         }
         return TypeRef::Vector {
-            inner: Box::new(resolve_cpp_type(inner)),
+            inner: Box::new(resolve_inner(inner)),
         };
     }
 
@@ -28,7 +41,7 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
         .or_else(|| unwrap_template(&normalized, "set"))
     {
         return TypeRef::Set {
-            inner: Box::new(resolve_cpp_type(inner)),
+            inner: Box::new(resolve_inner(inner)),
             ordering: OrderingRule::Unresolved,
         };
     }
@@ -60,13 +73,13 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
     // Mirrornet's `using fee_grant_budget_limits_map = flat_map< asset_id_type,
     // fee_grant_budget_limits >;` (fee_grant.hpp): the budgets of a fee grant, one per asset.
     if normalized == "fee_grant_budget_limits_map" {
-        return resolve_cpp_type("flat_map<asset_id_type, fee_grant_budget_limits>");
+        return resolve_inner("flat_map<asset_id_type, fee_grant_budget_limits>");
     }
 
     if let Some((key, value)) = unwrap_two_arg_template(&normalized, "flat_map") {
         return TypeRef::FlatMap {
-            key: Box::new(resolve_cpp_type(&key)),
-            value: Box::new(resolve_cpp_type(&value)),
+            key: Box::new(resolve_inner(&key)),
+            value: Box::new(resolve_inner(&value)),
             ordering: OrderingRule::Unresolved,
         };
     }
@@ -75,8 +88,8 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
         .or_else(|| unwrap_map_template(&normalized, "std::map"))
     {
         return TypeRef::Map {
-            key: Box::new(resolve_cpp_type(&key)),
-            value: Box::new(resolve_cpp_type(&value)),
+            key: Box::new(resolve_inner(&key)),
+            value: Box::new(resolve_inner(&value)),
             ordering: OrderingRule::Unresolved,
         };
     }
@@ -85,8 +98,8 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
         .or_else(|| unwrap_two_arg_template(&normalized, "std::pair"))
     {
         return TypeRef::Pair {
-            first: Box::new(resolve_cpp_type(&first)),
-            second: Box::new(resolve_cpp_type(&second)),
+            first: Box::new(resolve_inner(&first)),
+            second: Box::new(resolve_inner(&second)),
         };
     }
 
@@ -161,7 +174,14 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
         },
         "block_id_type" | "checksum_type" => TypeRef::FixedBytes { bytes: 20 },
         "digest_type" => TypeRef::FixedBytes { bytes: 32 },
-        "signature_type" => TypeRef::Signature,
+        "signature_type" | "fc::ecc::compact_signature" => TypeRef::Signature,
+        // `transaction_id_type` is an fc::ripemd160 digest, not an object id.
+        "transaction_id_type" => TypeRef::FixedBytes { bytes: 20 },
+        // The custom_operations plugin's own id (space 7): the chain's GRAPHENE_DEFINE_IDS does
+        // not list it, so it stays a plain object id.
+        "account_storage_id_type" => TypeRef::ObjectId,
+        // The command-line wallet's `using transaction_handle_type = uint32_t;`.
+        "transaction_handle_type" => TypeRef::Uint32,
         "extensions_type" => TypeRef::Set {
             inner: Box::new(TypeRef::StaticVariantRef {
                 name: "future_extensions".to_string(),
@@ -173,7 +193,8 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
         | "verify_range_proof_rewind_result"
         | "range_proof_info"
         | "market_ticker"
-        | "limit_order_group" => TypeRef::Ref {
+        | "limit_order_group"
+        | "order_book" => TypeRef::Ref {
             name: normalized.clone(),
         },
         "asset"
@@ -265,7 +286,8 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
         | "htlc_algo_ripemd160"
         | "htlc_algo_hash160" => TypeRef::FixedBytes { bytes: 20 },
         "fc::sha256" | "htlc_algo_sha256" => TypeRef::FixedBytes { bytes: 32 },
-        "fc::variants" | "fc::variant" | "fc::variant_object" => TypeRef::AnyJson {
+        "fc::variants" | "fc::variant" | "fc::variant_object" | "variants" | "variant"
+        | "variant_object" => TypeRef::AnyJson {
             reason: Some(format!("unstructured Graphene variant type: {normalized}")),
             source: None,
         },
@@ -289,6 +311,9 @@ pub fn resolve_cpp_type(type_expr: &str) -> TypeRef {
             }
         }
         _ if normalized.ends_with("_object") => TypeRef::Ref {
+            name: normalized.to_string(),
+        },
+        _ if is_reflected_struct(&normalized) => TypeRef::Ref {
             name: normalized.to_string(),
         },
         _ => TypeRef::AnyJson {
@@ -356,6 +381,28 @@ fn unwrap_map_template(value: &str, template_name: &str) -> Option<(String, Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_name_the_mapping_does_not_know_resolves_to_a_reflected_struct_only_when_asked() {
+        let reflected = |name: &str| name == "signed_block_with_info";
+
+        assert_eq!(
+            resolve_cpp_type_with_reflected("optional<signed_block_with_info>", &reflected),
+            TypeRef::Optional {
+                inner: Box::new(TypeRef::Ref {
+                    name: "signed_block_with_info".to_string()
+                })
+            }
+        );
+        assert!(matches!(
+            resolve_cpp_type("signed_block_with_info"),
+            TypeRef::AnyJson { .. }
+        ));
+        assert!(matches!(
+            resolve_cpp_type_with_reflected("variant_object", &reflected),
+            TypeRef::AnyJson { .. }
+        ));
+    }
 
     #[test]
     fn maps_const_string_reference_to_string() {

@@ -15,7 +15,8 @@ pub mod share_supply;
 pub mod source;
 
 pub use config::{
-    ChainConfig, GeneratorConfig, OutputConfig, RpcApiConfig, SourceConfig, load_config,
+    ChainConfig, GeneratorConfig, OutputConfig, RpcApiConfig, SourceConfig, WalletApiConfig,
+    load_config,
 };
 pub use error::{Result, SpecGenError};
 pub use extract::{
@@ -24,6 +25,8 @@ pub use extract::{
 };
 pub use generate::{GenerateResult, build_protocol, generate_from_config, validate_protocol};
 pub use genesis::{chain_id_from_genesis, resolve_chain_id};
-pub use resolve::{ResolveDiagnostic, RpcResolution, resolve_rpc_methods};
+pub use resolve::{
+    ResolveDiagnostic, RpcResolution, WalletResolution, resolve_rpc_methods, resolve_wallet_api,
+};
 pub use share_supply::read_max_share_supply;
 pub use source::{SourceFile, SourceFileKind, SourceSet, discover_sources, resolve_chain_repo};

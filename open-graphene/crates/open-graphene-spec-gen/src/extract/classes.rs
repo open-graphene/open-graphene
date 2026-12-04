@@ -1,29 +1,49 @@
+use std::collections::BTreeMap;
+use std::ops::Range;
 use std::path::Path;
 
+use super::doc_comments::doc_comment_before;
 use super::facts::{RawClass, RawField, RawMethod, RawParam, SourceLoc};
 use super::lexer::{
-    find_matching_delimiter, find_matching_paren, line_number,
-    strip_comments_and_directives_preserving_newlines,
+    blank_comments_and_directives, find_matching_delimiter, find_matching_paren, line_number,
 };
 
-pub fn extract_classes(source_text: &str, file: &Path) -> Vec<RawClass> {
-    let source = strip_comments_and_directives_preserving_newlines(source_text);
-    let mut classes = Vec::new();
-    let mut offset = 0usize;
+/// A header as the extractor reads it: the original text, where doc comments are read, and the
+/// same text with comments and directives blanked, where the code is parsed. Both have the same
+/// byte offsets.
+struct HeaderText<'a> {
+    original: &'a str,
+    code: &'a str,
+}
 
-    while let Some((record_start, keyword)) = find_next_record_keyword(&source, offset) {
-        if !is_keyword_boundary(&source, record_start, keyword.len()) {
+pub fn extract_classes(source_text: &str, file: &Path) -> Vec<RawClass> {
+    let code = blank_comments_and_directives(source_text);
+    let text = HeaderText {
+        original: source_text,
+        code: &code,
+    };
+
+    extract_records(&text, 0..code.len(), file)
+}
+
+/// The classes and structs declared in `range` of the header, nested ones after their parent.
+fn extract_records(text: &HeaderText, range: Range<usize>, file: &Path) -> Vec<RawClass> {
+    let code = &text.code[..range.end];
+    let mut classes = Vec::new();
+    let mut offset = range.start;
+
+    while let Some((record_start, keyword)) = find_next_record_keyword(code, offset) {
+        if !is_keyword_boundary(code, record_start, keyword.len()) {
             offset = record_start + keyword.len();
             continue;
         }
 
-        let Some((name, after_name)) = parse_class_name(&source, record_start + keyword.len())
-        else {
+        let Some((name, after_name)) = parse_class_name(code, record_start + keyword.len()) else {
             offset = record_start + keyword.len();
             continue;
         };
-        let next_open_brace = source[after_name..].find('{').map(|idx| after_name + idx);
-        let next_semicolon = source[after_name..].find(';').map(|idx| after_name + idx);
+        let next_open_brace = code[after_name..].find('{').map(|idx| after_name + idx);
+        let next_semicolon = code[after_name..].find(';').map(|idx| after_name + idx);
         if next_semicolon.is_some_and(|semicolon| {
             next_open_brace.is_none_or(|open_brace| semicolon < open_brace)
         }) {
@@ -34,25 +54,26 @@ pub fn extract_classes(source_text: &str, file: &Path) -> Vec<RawClass> {
             offset = after_name;
             continue;
         };
-        let Some(close_brace) = find_matching_brace(&source, open_brace) else {
+        let Some(close_brace) = find_matching_brace(code, open_brace) else {
             offset = open_brace + 1;
             continue;
         };
 
-        let class_line = line_number(&source, record_start);
-        let body = &source[open_brace + 1..close_brace];
+        let body = open_brace + 1..close_brace;
+        let (fields, extension_aliases) = extract_fields_from_class_body(text, body.clone(), file);
         classes.push(RawClass {
             name: name.clone(),
             qualified_name: None,
-            methods: extract_methods_from_class_body(body, file, class_line),
-            fields: extract_fields_from_class_body(body, file, class_line),
+            methods: extract_methods_from_class_body(text, body.clone(), file),
+            fields,
+            extension_aliases,
             source: SourceLoc {
                 file: file.to_path_buf(),
-                line: class_line,
+                line: line_number(text.code, record_start),
             },
         });
-        let mut nested_classes = extract_classes(body, file);
-        offset_class_lines(&mut nested_classes, class_line.saturating_sub(1));
+
+        let mut nested_classes = extract_records(text, body, file);
         // Record the nesting path so a nested class (e.g.
         // `stealth_confirmation::memo_data`) can never be confused with a
         // top-level class of the same short name.
@@ -67,18 +88,6 @@ pub fn extract_classes(source_text: &str, file: &Path) -> Vec<RawClass> {
     }
 
     classes
-}
-
-fn offset_class_lines(classes: &mut [RawClass], offset: usize) {
-    for class in classes {
-        class.source.line += offset;
-        for field in &mut class.fields {
-            field.source.line += offset;
-        }
-        for method in &mut class.methods {
-            method.source.line += offset;
-        }
-    }
 }
 
 fn find_next_record_keyword(source: &str, offset: usize) -> Option<(usize, &'static str)> {
@@ -101,30 +110,73 @@ fn find_next_record_keyword(source: &str, offset: usize) -> Option<(usize, &'sta
     }
 }
 
-fn extract_methods_from_class_body(body: &str, file: &Path, class_line: usize) -> Vec<RawMethod> {
+/// Where the declaration of a statement starts: after leading whitespace and access labels.
+fn declaration_start(code: &str, statement: Range<usize>) -> usize {
+    let mut position = statement.start;
+
+    loop {
+        let rest = &code[position..statement.end];
+        let trimmed = rest.trim_start();
+        position += rest.len() - trimmed.len();
+
+        let label = ["public:", "private:", "protected:"]
+            .into_iter()
+            .find(|label| trimmed.starts_with(label));
+        match label {
+            Some(label) => position += label.len(),
+            None => return position,
+        }
+    }
+}
+
+/// The method declarations of a class body: those ended by `;` and those with an inline body
+/// (`string get_account_name( … ) const { … }`), each with the doc comment right before it.
+fn extract_methods_from_class_body(
+    text: &HeaderText,
+    body: Range<usize>,
+    file: &Path,
+) -> Vec<RawMethod> {
     let mut methods = Vec::new();
-    let mut statement_start = 0usize;
+    let mut statement_start = body.start;
+    let mut inline_body_open = None;
     let mut paren_depth = 0usize;
     let mut angle_depth = 0usize;
     let mut brace_depth = 0usize;
 
-    for (index, ch) in body.char_indices() {
+    for (relative_index, ch) in text.code[body.clone()].char_indices() {
+        let index = body.start + relative_index;
         match ch {
             '(' if brace_depth == 0 => paren_depth += 1,
             ')' if brace_depth == 0 => paren_depth = paren_depth.saturating_sub(1),
             '<' if brace_depth == 0 => angle_depth += 1,
             '>' if brace_depth == 0 => angle_depth = angle_depth.saturating_sub(1),
-            '{' => brace_depth += 1,
+            // A brace inside a parameter list is a default (`limit = {}`), not a body.
+            '{' | '}' if paren_depth > 0 && brace_depth == 0 => {}
+            '{' => {
+                if brace_depth == 0 {
+                    inline_body_open = Some(index);
+                }
+                brace_depth += 1;
+            }
             '}' => {
                 brace_depth = brace_depth.saturating_sub(1);
                 if brace_depth == 0 {
+                    if let Some(open) = inline_body_open.take() {
+                        let declaration = statement_start..open;
+                        let has_body = true;
+                        if let Some(method) =
+                            method_from_declaration(text, declaration, has_body, file)
+                        {
+                            methods.push(method);
+                        }
+                    }
                     statement_start = index + ch.len_utf8();
                 }
             }
             ';' if paren_depth == 0 && angle_depth == 0 && brace_depth == 0 => {
-                let statement = &body[statement_start..index];
-                let statement_line = class_line + line_number(body, statement_start) - 1;
-                if let Some(method) = parse_method_statement(statement, file, statement_line) {
+                let declaration = statement_start..index;
+                let has_body = false;
+                if let Some(method) = method_from_declaration(text, declaration, has_body, file) {
                     methods.push(method);
                 }
                 statement_start = index + ch.len_utf8();
@@ -136,37 +188,70 @@ fn extract_methods_from_class_body(body: &str, file: &Path, class_line: usize) -
     methods
 }
 
-fn extract_fields_from_class_body(body: &str, file: &Path, class_line: usize) -> Vec<RawField> {
+fn method_from_declaration(
+    text: &HeaderText,
+    declaration: Range<usize>,
+    has_body: bool,
+    file: &Path,
+) -> Option<RawMethod> {
+    let start = declaration_start(text.code, declaration.clone());
+    let line = line_number(text.code, start);
+
+    let mut method = parse_method_statement(&text.code[declaration.clone()], file, line, has_body)?;
+    method.doc = doc_comment_before(text.original, start);
+
+    Some(method)
+}
+
+/// The fields of a class body, and the body's `using X = extension<…>;` aliases.
+fn extract_fields_from_class_body(
+    text: &HeaderText,
+    body: Range<usize>,
+    file: &Path,
+) -> (Vec<RawField>, BTreeMap<String, String>) {
+    let code = text.code;
     let mut fields = Vec::new();
-    let mut extension_aliases = std::collections::BTreeMap::new();
-    let mut statement_start = 0usize;
+    let mut extension_aliases = BTreeMap::new();
+    let mut statement_start = body.start;
+    let mut brace_open = body.start;
     let mut paren_depth = 0usize;
     let mut angle_depth = 0usize;
     let mut brace_depth = 0usize;
 
-    for (index, ch) in body.char_indices() {
+    for (relative_index, ch) in code[body.clone()].char_indices() {
+        let index = body.start + relative_index;
         match ch {
             '(' if brace_depth == 0 => paren_depth += 1,
             ')' if brace_depth == 0 => paren_depth = paren_depth.saturating_sub(1),
             '<' if brace_depth == 0 => angle_depth += 1,
             '>' if brace_depth == 0 => angle_depth = angle_depth.saturating_sub(1),
-            '{' => brace_depth += 1,
+            '{' => {
+                if brace_depth == 0 {
+                    brace_open = index;
+                }
+                brace_depth += 1;
+            }
             '}' => {
                 brace_depth = brace_depth.saturating_sub(1);
                 if brace_depth == 0 {
                     let declaration =
-                        strip_access_labels(body[statement_start..index].trim()).trim();
+                        strip_access_labels(code[statement_start..brace_open].trim()).trim();
                     let is_inline_record =
                         declaration.starts_with("struct ") || declaration.starts_with("class ");
+                    // `vote_id_type vote_id { vote_id_type::witness };` declares a field.
+                    let ends_statement =
+                        code[index + ch.len_utf8()..].trim_start().starts_with(';');
+                    let is_brace_initializer = ends_statement && !declaration.contains('(');
 
-                    if !is_inline_record {
+                    if !is_inline_record && !is_brace_initializer {
                         statement_start = index + ch.len_utf8();
                     }
                 }
             }
             ';' if paren_depth == 0 && angle_depth == 0 && brace_depth == 0 => {
-                let statement = &body[statement_start..index];
-                let statement_line = class_line + line_number(body, statement_start) - 1;
+                let statement = &code[statement_start..index];
+                let start = declaration_start(code, statement_start..index);
+                let statement_line = line_number(code, start);
                 let normalized = collapse_whitespace(statement);
                 let declaration = strip_access_labels(&normalized).trim();
                 if let Some(alias) = declaration.strip_prefix("using ")
@@ -187,7 +272,7 @@ fn extract_fields_from_class_body(body: &str, file: &Path, class_line: usize) ->
         }
     }
 
-    fields
+    (fields, extension_aliases)
 }
 
 #[test]
@@ -219,6 +304,11 @@ fn parse_field_statement(statement: &str, file: &Path, line: usize) -> Vec<RawFi
         }
 
         statement = format!("{record_name} {declarator}");
+    } else if statement.ends_with('}')
+        && let Some(initializer_open) = statement.find('{')
+    {
+        // A brace initializer: `vote_id_type vote_id { vote_id_type::witness }`.
+        statement = statement[..initializer_open].trim_end().to_string();
     }
 
     if statement.is_empty()
@@ -277,7 +367,14 @@ fn parse_field_statement(statement: &str, file: &Path, line: usize) -> Vec<RawFi
     fields
 }
 
-fn parse_method_statement(statement: &str, file: &Path, line: usize) -> Option<RawMethod> {
+/// A method declaration; `has_body` when an inline body followed it. A constructor's member
+/// initializer list (`: weight_threshold(…)`) marks no method.
+fn parse_method_statement(
+    statement: &str,
+    file: &Path,
+    line: usize,
+    has_body: bool,
+) -> Option<RawMethod> {
     let statement = collapse_whitespace(statement);
     let statement = strip_access_labels(&statement).trim().to_string();
     if statement.is_empty()
@@ -299,6 +396,9 @@ fn parse_method_statement(statement: &str, file: &Path, line: usize) -> Option<R
     if name.starts_with('~') || return_type.is_empty() || name == return_type {
         return None;
     }
+    if has_body && after_params.contains(':') {
+        return None;
+    }
 
     let params = parse_params(&statement[open_paren + 1..close_paren]);
 
@@ -309,6 +409,7 @@ fn parse_method_statement(statement: &str, file: &Path, line: usize) -> Option<R
         is_const: after_params
             .split_whitespace()
             .any(|token| token == "const"),
+        doc: None,
         source: SourceLoc {
             file: file.to_path_buf(),
             line,
@@ -731,6 +832,113 @@ mod tests {
         assert_eq!(classes[0].fields.len(), 1);
         assert_eq!(classes[0].fields[0].name, "argument");
         assert_eq!(classes[0].fields[0].type_expr, "argument_type");
+    }
+
+    #[test]
+    fn extracts_methods_with_an_inline_body_but_no_constructor() {
+        let source = r#"
+            class wallet_api
+            {
+            public:
+               wallet_api( const wallet_data& initial_data ) : my( initial_data ) {}
+               string get_account_name( const string& account_name_or_id ) const
+               { return get_account( account_name_or_id ).name; }
+               transaction_id_type get_transaction_id( const signed_transaction& trx )const { return trx.id(); }
+               void lock()const;
+            };
+        "#;
+
+        let classes = extract_classes(source, &PathBuf::from("wallet.hpp"));
+        let names: Vec<&str> = classes[0]
+            .methods
+            .iter()
+            .map(|method| method.name.as_str())
+            .collect();
+
+        assert_eq!(
+            names,
+            vec!["get_account_name", "get_transaction_id", "lock"]
+        );
+        assert_eq!(classes[0].methods[0].return_type, "string");
+        assert!(classes[0].methods[0].is_const);
+        assert_eq!(classes[0].methods[0].params[0].name, "account_name_or_id");
+    }
+
+    #[test]
+    fn a_method_carries_the_doc_comment_and_the_line_of_its_declaration() {
+        let source = "class wallet_api\n\
+                      {\n\
+                      public:\n\
+                      \x20  /** Returns information about the given account.\n\
+                      \x20   * @param account_name_or_id the name or ID of the account\n\
+                      \x20   * @returns the public account data stored in the blockchain\n\
+                      \x20   */\n\
+                      \x20  account_object get_account( const string& account_name_or_id ) const;\n\
+                      \n\
+                      \x20  void quit()const;\n\
+                      };\n";
+
+        let classes = extract_classes(source, &PathBuf::from("wallet.hpp"));
+        let get_account = &classes[0].methods[0];
+        let quit = &classes[0].methods[1];
+
+        assert_eq!(get_account.source.line, 8);
+        let doc = get_account.doc.as_ref().expect("doc");
+        assert_eq!(
+            doc.summary.as_deref(),
+            Some("Returns information about the given account.")
+        );
+        assert_eq!(doc.params[0].name, "account_name_or_id");
+        assert_eq!(
+            doc.returns.as_deref(),
+            Some("the public account data stored in the blockchain")
+        );
+        assert_eq!(quit.source.line, 10);
+        assert_eq!(quit.doc, None);
+    }
+
+    #[test]
+    fn a_brace_initialized_default_parameter_keeps_its_method() {
+        let source = "class wallet_api { public: vector<tab_object> get_tabs_by_payer( const string& account, const optional<uint32_t>& limit = {} )const; void quit()const; };";
+
+        let classes = extract_classes(source, &PathBuf::from("wallet.hpp"));
+        let get_tabs = &classes[0].methods[0];
+
+        assert_eq!(get_tabs.name, "get_tabs_by_payer");
+        assert_eq!(get_tabs.params[1].default_value.as_deref(), Some("{}"));
+        assert_eq!(classes[0].methods[1].name, "quit");
+    }
+
+    #[test]
+    fn extracts_a_brace_initialized_field() {
+        let source = "class witness_object { public: public_key_type signing_key; vote_id_type vote_id { vote_id_type::witness }; uint64_t total_votes = 0; };";
+
+        let classes = extract_classes(source, &PathBuf::from("witness_object.hpp"));
+        let fields: Vec<(&str, &str)> = classes[0]
+            .fields
+            .iter()
+            .map(|field| (field.name.as_str(), field.type_expr.as_str()))
+            .collect();
+
+        assert_eq!(
+            fields,
+            vec![
+                ("signing_key", "public_key_type"),
+                ("vote_id", "vote_id_type"),
+                ("total_votes", "uint64_t")
+            ]
+        );
+    }
+
+    #[test]
+    fn a_commented_out_default_is_no_default() {
+        let source = "class wallet_api { public: signed_transaction approve_proposal( const string& id, bool broadcast /* = false */ )const; };";
+
+        let classes = extract_classes(source, &PathBuf::from("wallet.hpp"));
+        let broadcast = &classes[0].methods[0].params[1];
+
+        assert_eq!(broadcast.name, "broadcast");
+        assert_eq!(broadcast.default_value, None);
     }
 
     #[test]

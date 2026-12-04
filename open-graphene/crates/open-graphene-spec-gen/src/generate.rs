@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use open_graphene_json_schema::defs::{
     EnumDef, EnumValueDef, FieldDef, ObjectTypeDef, OperationDef, RpcApiDef, RpcMethodDef,
-    StaticVariantArmDef, StaticVariantDef, StructDef, StructKind,
+    StaticVariantArmDef, StaticVariantDef, StructDef, StructKind, WalletApiDef,
 };
 use open_graphene_json_schema::support::{SourceMeta, SupportDef, SupportStatus};
 use open_graphene_json_schema::types::{IntType, TypeRef};
@@ -17,7 +17,7 @@ use crate::extract::{
     SourceLoc, extract_source_facts,
 };
 use crate::genesis::resolve_chain_id;
-use crate::resolve::{resolve_cpp_type, resolve_rpc_methods};
+use crate::resolve::{resolve_cpp_type, resolve_rpc_methods, resolve_wallet_api};
 use crate::share_supply::read_max_share_supply;
 use crate::source::discover_sources;
 
@@ -35,6 +35,7 @@ pub struct GenerateResult {
     pub resolved_struct_count: usize,
     pub resolved_static_variant_count: usize,
     pub resolved_rpc_method_count: usize,
+    pub resolved_wallet_method_count: usize,
     pub diagnostic_count: usize,
     /// Every extract/resolve/build anomaly, labeled by pipeline stage.
     pub diagnostics: Vec<String>,
@@ -102,6 +103,26 @@ pub fn validate_protocol(protocol: &Protocol) -> Vec<String> {
             );
         }
     }
+    let wallet_methods = protocol
+        .wallet_api
+        .iter()
+        .flat_map(|wallet_api| &wallet_api.methods);
+    for method in wallet_methods {
+        for param in &method.params {
+            check_object_id_refs(
+                &format!("wallet {}({})", method.name, param.name),
+                &param.ty,
+                &known,
+                &mut issues,
+            );
+        }
+        check_object_id_refs(
+            &format!("wallet {} return", method.name),
+            &method.returns,
+            &known,
+            &mut issues,
+        );
+    }
 
     issues.into_iter().collect()
 }
@@ -157,8 +178,21 @@ pub fn build_protocol(
     mut rpc_methods: Vec<RpcMethodDef>,
 ) -> ProtocolBuild {
     let mut diagnostics = Vec::new();
-    let (structs, static_variants) =
-        build_type_graph(config, facts, &rpc_methods, &mut diagnostics);
+    let wallet_resolution = resolve_wallet_api(config, facts);
+    diagnostics.extend(
+        wallet_resolution
+            .diagnostics
+            .iter()
+            .map(|diagnostic| format!("{} ({})", diagnostic.message, diagnostic.code)),
+    );
+    let wallet_api = wallet_resolution.wallet_api;
+    let (structs, static_variants) = build_type_graph(
+        config,
+        facts,
+        &rpc_methods,
+        wallet_api.as_ref(),
+        &mut diagnostics,
+    );
     let operations = build_operations(&static_variants, &structs, &facts.virtual_operations);
     let object_types = build_object_types(facts, &structs);
     let enums = build_enums(facts);
@@ -191,6 +225,7 @@ pub fn build_protocol(
             })
             .collect(),
         rpc_methods,
+        wallet_api,
         strict_mode: None,
     };
     ProtocolBuild {
@@ -203,6 +238,7 @@ fn build_type_graph(
     config: &GeneratorConfig,
     facts: &SourceFacts,
     rpc_methods: &[RpcMethodDef],
+    wallet_api: Option<&WalletApiDef>,
     diagnostics: &mut Vec<String>,
 ) -> (Vec<StructDef>, Vec<StaticVariantDef>) {
     let mut struct_refs = BTreeSet::new();
@@ -216,6 +252,12 @@ fn build_type_graph(
         if let Some(returns) = &method.returns {
             collect_refs_from_type(returns, &mut struct_refs, &mut static_variant_refs);
         }
+        for param in &method.params {
+            collect_refs_from_type(&param.ty, &mut struct_refs, &mut static_variant_refs);
+        }
+    }
+    for method in wallet_api.iter().flat_map(|wallet_api| &wallet_api.methods) {
+        collect_refs_from_type(&method.returns, &mut struct_refs, &mut static_variant_refs);
         for param in &method.params {
             collect_refs_from_type(&param.ty, &mut struct_refs, &mut static_variant_refs);
         }
@@ -279,6 +321,13 @@ fn build_type_graph(
                 def
             } else if let Some(def) = nested_reflect_struct_to_def(facts, &name, diagnostics) {
                 def
+            } else if facts
+                .enums
+                .iter()
+                .any(|reflected_enum| last_path_segment(&reflected_enum.name) == name)
+            {
+                // A reflected enum (`account_listing`): the spec lists every one under `enums`.
+                continue;
             } else if name == "config" || name == "required_fee" {
                 // Intentionally undefined in the spec: the bindings generator
                 // hand-models database.get_config / get_required_fees
@@ -772,6 +821,7 @@ fn reflected_api_wrappers_keep_inherited_object_ids_through_multiple_levels() {
         ("further_asset_object", "extended_asset_object", "extra"),
     ] {
         facts.classes.push(RawClass {
+            extension_aliases: Default::default(),
             name: name.into(),
             qualified_name: None,
             methods: vec![],
@@ -984,7 +1034,11 @@ fn field_def(
     }
 }
 
-fn resolve_field_type(type_expr: &str, class: &RawClass, facts: &SourceFacts) -> TypeRef {
+pub(crate) fn resolve_field_type(
+    type_expr: &str,
+    class: &RawClass,
+    facts: &SourceFacts,
+) -> TypeRef {
     if let Some(inner) = extension_inner(type_expr)
         && nested_reflect_for(&class.name, inner, facts).is_some()
     {
@@ -1086,7 +1140,7 @@ fn known_core_struct_def(name: &str) -> Option<StructDef> {
     })
 }
 
-fn nested_reflect_for<'a>(
+pub(crate) fn nested_reflect_for<'a>(
     parent: &str,
     nested: &str,
     facts: &'a SourceFacts,
@@ -1098,7 +1152,7 @@ fn nested_reflect_for<'a>(
         .find(|reflect| reflect.type_name.ends_with(&suffix))
 }
 
-fn nested_struct_name(parent: &str, nested: &str) -> String {
+pub(crate) fn nested_struct_name(parent: &str, nested: &str) -> String {
     format!("{parent}_{nested}")
 }
 
@@ -1190,6 +1244,10 @@ pub fn generate_from_config(path: impl AsRef<Path>) -> Result<GenerateResult> {
             .map(|diagnostic| format!("build: {diagnostic}")),
     );
     let protocol = build.protocol;
+    let resolved_wallet_method_count = protocol
+        .wallet_api
+        .as_ref()
+        .map_or(0, |wallet_api| wallet_api.methods.len());
     let resolved_struct_count = protocol.structs.len();
     let resolved_static_variant_count = protocol.static_variants.len();
     let validation_issues = validate_protocol(&protocol);
@@ -1209,6 +1267,7 @@ pub fn generate_from_config(path: impl AsRef<Path>) -> Result<GenerateResult> {
         resolved_struct_count,
         resolved_static_variant_count,
         resolved_rpc_method_count,
+        resolved_wallet_method_count,
         diagnostic_count,
         diagnostics,
         validation_issues,
@@ -1322,6 +1381,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         }];
@@ -1360,6 +1420,7 @@ mod tests {
         .expect("parse config");
         let facts = SourceFacts {
             classes: vec![RawClass {
+                extension_aliases: Default::default(),
                 name: "limit_order_object".to_string(),
                 qualified_name: Some("graphene::chain::limit_order_object".to_string()),
                 methods: vec![],
@@ -1405,6 +1466,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         }];
@@ -1451,6 +1513,7 @@ mod tests {
         .expect("parse config");
         let facts = SourceFacts {
             classes: vec![RawClass {
+                extension_aliases: Default::default(),
                 name: "asset_object".to_string(),
                 qualified_name: Some("graphene::chain::asset_object".to_string()),
                 methods: vec![],
@@ -1517,6 +1580,7 @@ mod tests {
         .expect("parse config");
         let facts = SourceFacts {
             classes: vec![RawClass {
+                extension_aliases: Default::default(),
                 name: "transfer_operation".to_string(),
                 qualified_name: Some("graphene::protocol::transfer_operation".to_string()),
                 methods: vec![],
@@ -1554,6 +1618,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         }];
@@ -1586,6 +1651,7 @@ mod tests {
         let facts = SourceFacts {
             classes: vec![
                 RawClass {
+                    extension_aliases: Default::default(),
                     name: "transaction".to_string(),
                     qualified_name: Some("graphene::protocol::transaction".to_string()),
                     methods: vec![],
@@ -1637,6 +1703,7 @@ mod tests {
                     },
                 },
                 RawClass {
+                    extension_aliases: Default::default(),
                     name: "signed_transaction".to_string(),
                     qualified_name: Some("graphene::protocol::signed_transaction".to_string()),
                     methods: vec![],
@@ -1803,6 +1870,7 @@ mod tests {
         let facts = SourceFacts {
             classes: vec![
                 RawClass {
+                    extension_aliases: Default::default(),
                     name: "block_header".to_string(),
                     qualified_name: Some("graphene::protocol::block_header".to_string()),
                     methods: vec![],
@@ -1820,6 +1888,7 @@ mod tests {
                     },
                 },
                 RawClass {
+                    extension_aliases: Default::default(),
                     name: "maybe_signed_block_header".to_string(),
                     qualified_name: Some("graphene::app::maybe_signed_block_header".to_string()),
                     methods: vec![],
@@ -1872,6 +1941,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         }];
@@ -1917,6 +1987,7 @@ mod tests {
         let facts = SourceFacts {
             classes: vec![
                 RawClass {
+                    extension_aliases: Default::default(),
                     name: "fee_schedule".to_string(),
                     qualified_name: Some("graphene::protocol::fee_schedule".to_string()),
                     methods: vec![],
@@ -1934,6 +2005,7 @@ mod tests {
                     },
                 },
                 RawClass {
+                    extension_aliases: Default::default(),
                     name: "transfer_operation".to_string(),
                     qualified_name: Some("graphene::protocol::transfer_operation".to_string()),
                     methods: vec![],
@@ -1944,6 +2016,7 @@ mod tests {
                     },
                 },
                 RawClass {
+                    extension_aliases: Default::default(),
                     name: nested_name.to_string(),
                     qualified_name: Some(format!("transfer_operation::{nested_name}")),
                     methods: vec![],
@@ -2004,6 +2077,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         }];
@@ -2067,6 +2141,7 @@ mod tests {
         let facts = SourceFacts {
             classes: vec![
                 RawClass {
+                    extension_aliases: Default::default(),
                     name: "account_create_operation".to_string(),
                     qualified_name: Some(
                         "graphene::protocol::account_create_operation".to_string(),
@@ -2080,6 +2155,7 @@ mod tests {
                     source: source.clone(),
                 },
                 RawClass {
+                    extension_aliases: Default::default(),
                     name: "ext".to_string(),
                     qualified_name: Some("account_create_operation::ext".to_string()),
                     methods: vec![],
@@ -2140,6 +2216,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         }];
@@ -2186,6 +2263,7 @@ mod tests {
         .expect("parse config");
         let facts = SourceFacts {
             classes: vec![RawClass {
+                extension_aliases: Default::default(),
                 name: "sample_operation".to_string(),
                 qualified_name: Some("graphene::protocol::sample_operation".to_string()),
                 methods: vec![],
@@ -2251,6 +2329,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         }];

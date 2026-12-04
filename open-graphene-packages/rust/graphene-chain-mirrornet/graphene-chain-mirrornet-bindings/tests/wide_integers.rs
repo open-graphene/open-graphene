@@ -21,11 +21,14 @@ const LARGEST_SAFE_INTEGER: i64 = (1 << 53) - 1;
 ///   value of an operation: a bare number, a set of them and a variant's tag.
 /// - The `excess` parameter of the crypto API's `verify_sum`; an RPC parameter keeps its Rust
 ///   integer and goes to the node as a number.
-const PLAIN_SIGNED_INTEGERS: [&str; 4] = [
+/// - A witness's count of missed blocks (`witness_object.total_missed`), read with the witness
+///   (`get_witnesses`, the wallet's `get_witness`); the node only ever sends it.
+const PLAIN_SIGNED_INTEGERS: [&str; 5] = [
     "/rpcMethods/verify_sum/params/excess",
     "/staticVariants/argument_type/variants/flat_set<int64_t>/inner",
     "/staticVariants/argument_type/variants/int64_t",
     "/staticVariants/argument_type/variants/variant_assert_argument_type/first",
+    "/structs/witness_object/fields/total_missed",
 ];
 
 fn spec() -> Value {

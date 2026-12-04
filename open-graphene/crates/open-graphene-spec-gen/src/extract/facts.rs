@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -29,6 +30,8 @@ pub struct RawClass {
     pub qualified_name: Option<String>,
     pub methods: Vec<RawMethod>,
     pub fields: Vec<RawField>,
+    /// The class's own `using X = extension<…>;` aliases, by name (`extensions_type`).
+    pub extension_aliases: BTreeMap<String, String>,
     pub source: SourceLoc,
 }
 
@@ -102,7 +105,25 @@ pub struct RawMethod {
     pub return_type: String,
     pub params: Vec<RawParam>,
     pub is_const: bool,
+    /// The doc comment written right before the declaration.
+    pub doc: Option<RawDoc>,
+    /// Where the declaration starts.
     pub source: SourceLoc,
+}
+
+/// A doc comment made plain (see [`super::doc_comments`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RawDoc {
+    pub summary: Option<String>,
+    pub details: Option<String>,
+    pub returns: Option<String>,
+    pub params: Vec<RawParamDoc>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RawParamDoc {
+    pub name: String,
+    pub text: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

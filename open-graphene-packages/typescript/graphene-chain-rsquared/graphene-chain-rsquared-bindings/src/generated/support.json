@@ -11,7 +11,7 @@
     },
     {
       "path": "/structs/107/fields/5/type/inner",
-      "reason": "unsupported C++ type mapping: variant"
+      "reason": "unstructured Graphene variant type: variant"
     },
     {
       "path": "/structs/107/fields/18/type",
@@ -893,6 +893,6 @@
     }
   ],
   "schemaVersion": 1,
-  "specSha256": "4b9c49863515e7af2204a7b4d51f9edad716c31c55bf65dd1eff8abd8fcf056a",
+  "specSha256": "eb522715571ca26fe953b4ed63bf900c5059ae11adc2dff64a0920e6f482e6aa",
   "stage": "rust-fc-parity"
 }

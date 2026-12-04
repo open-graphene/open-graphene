@@ -42,9 +42,12 @@ pub(crate) fn strip_comments_preserving_newlines(source: &str) -> String {
     output
 }
 
-/// Like [`strip_comments_preserving_newlines`], but also strips whole
-/// preprocessor directives, following `\` line continuations.
-pub(crate) fn strip_comments_and_directives_preserving_newlines(source: &str) -> String {
+/// Replaces `//` and `/* */` comments and whole preprocessor directives (following `\`
+/// line continuations) with spaces, keeping every newline and every byte offset.
+///
+/// The class extractor parses the blanked text and still knows where each declaration
+/// stands in the original, which is where its doc comment is read from.
+pub(crate) fn blank_comments_and_directives(source: &str) -> String {
     let mut output = String::with_capacity(source.len());
     let mut chars = source.chars().peekable();
     let mut at_line_start = true;
@@ -54,39 +57,47 @@ pub(crate) fn strip_comments_and_directives_preserving_newlines(source: &str) ->
             output.push(ch);
             continue;
         }
+
         if at_line_start && ch == '#' {
+            push_blank(&mut output, ch);
             let mut continued = false;
             for directive_ch in chars.by_ref() {
-                if directive_ch == '\\' {
-                    continued = true;
-                } else if directive_ch == '\n' {
+                if directive_ch == '\n' {
                     output.push('\n');
-                    at_line_start = true;
                     if continued {
                         continued = false;
                         continue;
                     }
                     break;
+                }
+
+                push_blank(&mut output, directive_ch);
+                if directive_ch == '\\' {
+                    continued = true;
                 } else if !directive_ch.is_whitespace() {
                     continued = false;
                 }
             }
+            at_line_start = true;
         } else if ch == '/' && chars.peek() == Some(&'/') {
-            chars.next();
+            push_blank(&mut output, ch);
             for comment_ch in chars.by_ref() {
                 if comment_ch == '\n' {
                     output.push('\n');
-                    at_line_start = true;
                     break;
                 }
+                push_blank(&mut output, comment_ch);
             }
+            at_line_start = true;
         } else if ch == '/' && chars.peek() == Some(&'*') {
-            chars.next();
+            push_blank(&mut output, ch);
             let mut previous = '\0';
             for comment_ch in chars.by_ref() {
                 if comment_ch == '\n' {
                     output.push('\n');
                     at_line_start = true;
+                } else {
+                    push_blank(&mut output, comment_ch);
                 }
                 if previous == '*' && comment_ch == '/' {
                     break;
@@ -100,6 +111,13 @@ pub(crate) fn strip_comments_and_directives_preserving_newlines(source: &str) ->
     }
 
     output
+}
+
+/// One space per byte of `ch`, so the blanked text keeps the original's byte offsets.
+fn push_blank(output: &mut String, ch: char) {
+    for _ in 0..ch.len_utf8() {
+        output.push(' ');
+    }
 }
 
 /// Splits on commas that sit outside any parentheses or angle brackets.

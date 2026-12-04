@@ -14,6 +14,9 @@ pub struct GeneratorConfig {
     pub object_structs: Vec<String>,
     #[serde(default)]
     pub rpc_apis: Vec<RpcApiConfig>,
+    /// The chain's command-line wallet to describe, beside the node's APIs.
+    #[serde(default)]
+    pub wallet_api: Option<WalletApiConfig>,
 }
 
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
@@ -60,6 +63,13 @@ pub struct RpcApiConfig {
     pub discover_method: Option<String>,
     #[serde(default)]
     pub methods: Vec<String>,
+}
+
+/// The wallet class whose whole `FC_API` list the spec describes (`wallet_api`).
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+pub struct WalletApiConfig {
+    #[serde(rename = "class")]
+    pub api_class: String,
 }
 
 pub fn load_config(path: impl AsRef<Path>) -> Result<GeneratorConfig> {

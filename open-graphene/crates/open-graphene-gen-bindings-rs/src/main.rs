@@ -25,10 +25,11 @@ fn main() -> ExitCode {
         Ok(result) => {
             println!("wrote {}", result.output_path.display());
             println!(
-                "loaded schema version {} for chain {} with {} RPC methods, {} structs, and {} operations",
+                "loaded schema version {} for chain {} with {} RPC methods, {} wallet methods, {} structs, and {} operations",
                 result.schema_version,
                 result.chain_id,
                 result.rpc_method_count,
+                result.wallet_method_count,
                 result.struct_count,
                 result.operation_count,
             );

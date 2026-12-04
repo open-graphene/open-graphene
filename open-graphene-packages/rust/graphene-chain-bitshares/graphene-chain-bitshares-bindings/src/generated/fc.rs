@@ -273,6 +273,24 @@ impl FcSerialize for crate::generated::ids::ObjectId {
     }
 }
 
+impl FcSerialize for crate::generated::types::ShareAmount {
+    fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
+        self.0.fc_serialize(out)
+    }
+}
+
+impl FcSerialize for crate::generated::types::DecimalInt64 {
+    fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
+        self.0.fc_serialize(out)
+    }
+}
+
+impl FcSerialize for crate::generated::types::DecimalUint64 {
+    fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
+        self.0.fc_serialize(out)
+    }
+}
+
 impl FcSerialize for crate::generated::types::Signature {
     fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
         write_fixed_bytes(&self.0, 65, "signature", out)
@@ -2751,7 +2769,7 @@ impl FcSerialize for crate::generated::static_variants::ArgumentType {
             Self::FlatSetInt64T(value) => {
                 write_varint(21u64, out);
                 write_varint((**value).len() as u64, out);
-                let mut previous_key: Option<i64> = None;
+                let mut previous_key: Option<crate::generated::types::DecimalInt64> = None;
                 for value in &(**value) {
                     if previous_key.is_some_and(|previous| previous >= *value) {
                         return Err(FcSerializeError::UnsupportedValue {

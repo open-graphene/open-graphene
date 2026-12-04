@@ -40,7 +40,7 @@
           "source": {
             "name": "membership_expiration_date",
             "file": "libraries/chain/include/graphene/chain/account_object.hpp",
-            "line": 13
+            "line": 17
           },
           "support": {
             "status": "provisional",
@@ -56,7 +56,7 @@
           "source": {
             "name": "name",
             "file": "libraries/chain/include/graphene/chain/account_object.hpp",
-            "line": 16
+            "line": 20
           },
           "support": {
             "status": "provisional",
@@ -73,7 +73,7 @@
           "source": {
             "name": "options",
             "file": "libraries/chain/include/graphene/chain/account_object.hpp",
-            "line": 19
+            "line": 22
           },
           "support": {
             "status": "provisional",
@@ -100,7 +100,7 @@
           "source": {
             "name": "memo_key",
             "file": "libraries/protocol/include/graphene/protocol/account.hpp",
-            "line": 9
+            "line": 12
           },
           "support": {
             "status": "provisional",
@@ -117,7 +117,7 @@
           "source": {
             "name": "voting_account",
             "file": "libraries/protocol/include/graphene/protocol/account.hpp",
-            "line": 11
+            "line": 14
           },
           "support": {
             "status": "provisional",
@@ -133,7 +133,7 @@
           "source": {
             "name": "num_witness",
             "file": "libraries/protocol/include/graphene/protocol/account.hpp",
-            "line": 13
+            "line": 17
           },
           "support": {
             "status": "provisional",
@@ -149,7 +149,7 @@
           "source": {
             "name": "num_committee",
             "file": "libraries/protocol/include/graphene/protocol/account.hpp",
-            "line": 16
+            "line": 19
           },
           "support": {
             "status": "provisional",
@@ -169,7 +169,7 @@
           "source": {
             "name": "votes",
             "file": "libraries/protocol/include/graphene/protocol/account.hpp",
-            "line": 18
+            "line": 21
           },
           "support": {
             "status": "provisional",
@@ -190,7 +190,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/account.hpp",
-            "line": 20
+            "line": 22
           },
           "support": {
             "status": "provisional",
@@ -217,7 +217,7 @@
           "source": {
             "name": "amount",
             "file": "libraries/protocol/include/graphene/protocol/asset.hpp",
-            "line": 8
+            "line": 11
           },
           "support": {
             "status": "provisional",
@@ -234,7 +234,7 @@
           "source": {
             "name": "asset_id",
             "file": "libraries/protocol/include/graphene/protocol/asset.hpp",
-            "line": 10
+            "line": 12
           },
           "support": {
             "status": "provisional",
@@ -261,7 +261,7 @@
           "source": {
             "name": "from",
             "file": "libraries/protocol/include/graphene/protocol/memo.hpp",
-            "line": 9
+            "line": 11
           },
           "support": {
             "status": "provisional",
@@ -278,7 +278,7 @@
           "source": {
             "name": "to",
             "file": "libraries/protocol/include/graphene/protocol/memo.hpp",
-            "line": 10
+            "line": 12
           },
           "support": {
             "status": "provisional",
@@ -294,7 +294,7 @@
           "source": {
             "name": "nonce",
             "file": "libraries/protocol/include/graphene/protocol/memo.hpp",
-            "line": 11
+            "line": 18
           },
           "support": {
             "status": "provisional",
@@ -310,7 +310,7 @@
           "source": {
             "name": "message",
             "file": "libraries/protocol/include/graphene/protocol/memo.hpp",
-            "line": 17
+            "line": 22
           },
           "support": {
             "status": "provisional",
@@ -337,7 +337,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 54
+            "line": 57
           },
           "support": {
             "status": "provisional",
@@ -354,7 +354,7 @@
           "source": {
             "name": "issuer",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 56
+            "line": 59
           },
           "support": {
             "status": "provisional",
@@ -371,7 +371,7 @@
           "source": {
             "name": "from",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 58
+            "line": 60
           },
           "support": {
             "status": "provisional",
@@ -388,7 +388,7 @@
           "source": {
             "name": "to",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 59
+            "line": 61
           },
           "support": {
             "status": "provisional",
@@ -405,7 +405,7 @@
           "source": {
             "name": "amount",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 60
+            "line": 62
           },
           "support": {
             "status": "provisional",
@@ -422,7 +422,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 61
+            "line": 63
           },
           "support": {
             "status": "provisional",
@@ -452,7 +452,7 @@
           "source": {
             "name": "null_ext",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 50
+            "line": 53
           },
           "support": {
             "status": "provisional",
@@ -471,7 +471,7 @@
           "source": {
             "name": "override_flags",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 51
+            "line": 54
           },
           "support": {
             "status": "provisional",
@@ -497,7 +497,7 @@
           "source": {
             "name": "ref_block_num",
             "file": "libraries/protocol/include/graphene/protocol/transaction.hpp",
-            "line": 9
+            "line": 14
           },
           "support": {
             "status": "provisional",
@@ -513,7 +513,7 @@
           "source": {
             "name": "ref_block_prefix",
             "file": "libraries/protocol/include/graphene/protocol/transaction.hpp",
-            "line": 13
+            "line": 18
           },
           "support": {
             "status": "provisional",
@@ -529,7 +529,7 @@
           "source": {
             "name": "expiration",
             "file": "libraries/protocol/include/graphene/protocol/transaction.hpp",
-            "line": 17
+            "line": 22
           },
           "support": {
             "status": "provisional",
@@ -549,7 +549,7 @@
           "source": {
             "name": "operations",
             "file": "libraries/protocol/include/graphene/protocol/transaction.hpp",
-            "line": 21
+            "line": 24
           },
           "support": {
             "status": "provisional",
@@ -570,7 +570,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/transaction.hpp",
-            "line": 23
+            "line": 25
           },
           "support": {
             "status": "provisional",
@@ -589,7 +589,7 @@
           "source": {
             "name": "signatures",
             "file": "libraries/protocol/include/graphene/protocol/transaction.hpp",
-            "line": 40
+            "line": 43
           },
           "support": {
             "status": "provisional",
@@ -615,7 +615,7 @@
           "source": {
             "name": "ref_block_num",
             "file": "libraries/protocol/include/graphene/protocol/transaction.hpp",
-            "line": 9
+            "line": 14
           },
           "support": {
             "status": "provisional",
@@ -631,7 +631,7 @@
           "source": {
             "name": "ref_block_prefix",
             "file": "libraries/protocol/include/graphene/protocol/transaction.hpp",
-            "line": 13
+            "line": 18
           },
           "support": {
             "status": "provisional",
@@ -647,7 +647,7 @@
           "source": {
             "name": "expiration",
             "file": "libraries/protocol/include/graphene/protocol/transaction.hpp",
-            "line": 17
+            "line": 22
           },
           "support": {
             "status": "provisional",
@@ -667,7 +667,7 @@
           "source": {
             "name": "operations",
             "file": "libraries/protocol/include/graphene/protocol/transaction.hpp",
-            "line": 21
+            "line": 24
           },
           "support": {
             "status": "provisional",
@@ -688,7 +688,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/transaction.hpp",
-            "line": 23
+            "line": 25
           },
           "support": {
             "status": "provisional",
@@ -715,7 +715,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 16
+            "line": 19
           },
           "support": {
             "status": "provisional",
@@ -732,7 +732,7 @@
           "source": {
             "name": "from",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 18
+            "line": 21
           },
           "support": {
             "status": "provisional",
@@ -749,7 +749,7 @@
           "source": {
             "name": "to",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 20
+            "line": 23
           },
           "support": {
             "status": "provisional",
@@ -766,7 +766,7 @@
           "source": {
             "name": "amount",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 22
+            "line": 25
           },
           "support": {
             "status": "provisional",
@@ -786,7 +786,7 @@
           "source": {
             "name": "memo",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 24
+            "line": 28
           },
           "support": {
             "status": "provisional",
@@ -807,7 +807,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 27
+            "line": 29
           },
           "support": {
             "status": "provisional",
@@ -949,7 +949,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 16
+            "line": 19
           },
           "support": {
             "status": "provisional",
@@ -966,7 +966,7 @@
           "source": {
             "name": "from",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 18
+            "line": 21
           },
           "support": {
             "status": "provisional",
@@ -983,7 +983,7 @@
           "source": {
             "name": "to",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 20
+            "line": 23
           },
           "support": {
             "status": "provisional",
@@ -1000,7 +1000,7 @@
           "source": {
             "name": "amount",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 22
+            "line": 25
           },
           "support": {
             "status": "provisional",
@@ -1020,7 +1020,7 @@
           "source": {
             "name": "memo",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 24
+            "line": 28
           },
           "support": {
             "status": "provisional",
@@ -1041,7 +1041,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 27
+            "line": 29
           },
           "support": {
             "status": "provisional",
@@ -1069,7 +1069,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 54
+            "line": 57
           },
           "support": {
             "status": "provisional",
@@ -1086,7 +1086,7 @@
           "source": {
             "name": "issuer",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 56
+            "line": 59
           },
           "support": {
             "status": "provisional",
@@ -1103,7 +1103,7 @@
           "source": {
             "name": "from",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 58
+            "line": 60
           },
           "support": {
             "status": "provisional",
@@ -1120,7 +1120,7 @@
           "source": {
             "name": "to",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 59
+            "line": 61
           },
           "support": {
             "status": "provisional",
@@ -1137,7 +1137,7 @@
           "source": {
             "name": "amount",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 60
+            "line": 62
           },
           "support": {
             "status": "provisional",
@@ -1154,7 +1154,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/transfer.hpp",
-            "line": 61
+            "line": 63
           },
           "support": {
             "status": "provisional",
@@ -1251,10 +1251,14 @@
         "bytes": 32
       },
       "isSubscription": false,
+      "doc": {
+        "summary": "Get the chain ID",
+        "returns": "The chain ID identifying blockchain network"
+      },
       "source": {
         "name": "get_chain_id",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 14
+        "line": 21
       },
       "support": {
         "status": "provisional",
@@ -1275,10 +1279,11 @@
               "kind": "string"
             }
           },
+          "doc": "names or stringified IDs of the accounts to retrieve",
           "source": {
             "name": "account_names_or_ids",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 20
+            "line": 29
           },
           "support": {
             "status": "provisional",
@@ -1295,11 +1300,13 @@
             }
           },
           "required": false,
+          "defaultValue": "null",
           "nullable": true,
+          "doc": "true to subscribe to the queried account objects",
           "source": {
             "name": "subscribe",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 20
+            "line": 29
           },
           "support": {
             "status": "provisional",
@@ -1318,10 +1325,14 @@
         }
       },
       "isSubscription": false,
+      "doc": {
+        "summary": "Get a list of accounts by names or IDs",
+        "returns": "The accounts corresponding to the provided names or IDs"
+      },
       "source": {
         "name": "get_accounts",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 20
+        "line": 29
       },
       "support": {
         "status": "provisional",

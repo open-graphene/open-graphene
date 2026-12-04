@@ -1,5 +1,6 @@
 use super::wide_integers::WideInteger;
 use super::*;
+use open_graphene_json_schema::RpcParamDef;
 
 pub(crate) fn render_rpc(protocol: &Protocol) -> Result<String> {
     let mut out = generated_header(protocol, "typed RPC call surface");
@@ -199,9 +200,15 @@ pub(crate) fn render_rpc_method(
         let rendered = render_rpc_type_ref(protocol, inner_ty)?;
         let optional = index >= tail_start || matches!(param.ty, TypeRef::Optional { .. });
         if index >= tail_start {
-            out.push_str(
-                "            /// Omitted from the call when `None`; the node applies its default.\n",
-            );
+            let gap_rule = match &param.default_value {
+                Some(default) => format!(
+                    "before a parameter that is given it is sent as its C++ default `{default}`"
+                ),
+                None => "it must be given when a later parameter is given: the node decides its default itself".to_string(),
+            };
+            out.push_str(&format!(
+                "            /// `None` leaves it to the node's default; {gap_rule}.\n"
+            ));
         }
         let is_copy = is_copy_primitive(&rendered);
         let field_ty = if optional {
@@ -248,15 +255,28 @@ pub(crate) fn render_rpc_method(
                 ));
             }
             out.push_str("                ];\n");
+            render_tail_defaults(out, &params[tail_start..]);
             out.push_str(
                 "                if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {\n",
             );
             out.push_str(
-                "                    for value in tail.into_iter().take(last_provided + 1) {\n",
+                "                    let given_and_gaps = TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);\n",
             );
+            out.push_str("                    for ((name, default), value) in given_and_gaps {\n");
+            out.push_str("                        let value = match (value, default) {\n");
+            out.push_str("                            (Some(value), _) => value,\n");
             out.push_str(
-                "                        params.push(value.unwrap_or(serde_json::Value::Null));\n",
+                "                            (None, Some(default)) => serde_json::from_str(default)?,\n",
             );
+            out.push_str("                            (None, None) => {\n");
+            out.push_str(
+                "                                return Err(serde::ser::Error::custom(format!(\n",
+            );
+            out.push_str("                                    \"`{name}` must be given when a later parameter is given: the node decides its default itself\"\n");
+            out.push_str("                                )));\n");
+            out.push_str("                            }\n");
+            out.push_str("                        };\n");
+            out.push_str("                        params.push(value);\n");
             out.push_str("                    }\n");
             out.push_str("                }\n");
         }
@@ -288,6 +308,30 @@ pub(crate) fn render_rpc_method(
     }
     out.push_str("    }\n\n");
     Ok(())
+}
+
+/// The C++ defaults of the omittable tail, as JSON texts, for the parameters left out before one
+/// that is given. A positional call has no way to skip a parameter, and the node refuses a `null`
+/// where it expects a value (`Bad Cast`), so such a gap is filled with the default the C++
+/// declares, or refused when the node decides that default itself (from its settings).
+fn render_tail_defaults(out: &mut String, tail: &[RpcParamDef]) {
+    out.push_str("                // Each parameter of the omittable tail with the JSON of its C++ default, which a\n");
+    out.push_str("                // parameter left out before a given one is sent as; `None`: the node decides it.\n");
+    out.push_str(&format!(
+        "                const TAIL_DEFAULTS: [(&str, Option<&str>); {}] = [\n",
+        tail.len()
+    ));
+    for param in tail {
+        let default = match &param.default_value {
+            Some(default) => format!("Some({})", rust_string_literal(default)),
+            None => "None".to_string(),
+        };
+        out.push_str(&format!(
+            "                    ({}, {default}),\n",
+            rust_string_literal(&param.name)
+        ));
+    }
+    out.push_str("                ];\n");
 }
 
 /// Whether a rendered Rust type is a `Copy` primitive: those are passed to
@@ -423,6 +467,7 @@ mod tests {
                     required: true,
                     default_value: None,
                     nullable: false,
+                    doc: None,
                     source: None,
                     support: None,
                 },
@@ -435,6 +480,7 @@ mod tests {
                     required: true,
                     default_value: None,
                     nullable: true,
+                    doc: None,
                     source: None,
                     support: None,
                 },
@@ -445,6 +491,7 @@ mod tests {
                     required: false,
                     default_value: Some("false".to_string()),
                     nullable: false,
+                    doc: None,
                     source: None,
                     support: None,
                 },
@@ -458,6 +505,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         });
@@ -476,9 +524,44 @@ mod tests {
         // Copy-typed values are passed by value, not borrowed.
         assert!(output.contains("serde_json::to_value(self.maybe_subscribe)?,"));
         assert!(output.contains("if let Some(last_provided) = tail.iter().rposition"));
-        assert!(output.contains("params.push(value.unwrap_or(serde_json::Value::Null));"));
+        assert!(!output.contains("serde_json::Value::Null"));
+        assert!(output.contains("(\"with_details\", Some(\"false\")),"));
         assert!(output.contains("pub type Returns = Vec<serde_json::Value>;"));
         assert!(output.contains("pub fn parse_returns(value: serde_json::Value)"));
+    }
+
+    #[test]
+    fn a_gap_in_the_omittable_tail_takes_the_cpp_default_or_is_refused() {
+        let mut protocol = minimal_protocol();
+        let mut stop = rpc_param(
+            1,
+            "stop",
+            TypeRef::ProtocolObjectId {
+                object_type: "operation_history".to_string(),
+            },
+            false,
+        );
+        stop.default_value = Some("\"1.11.0\"".to_string());
+        let limit = rpc_param(2, "limit", TypeRef::Uint32, false);
+        protocol.rpc_methods.push(rpc_method(
+            "get_account_history",
+            vec![
+                rpc_param(0, "account_name_or_id", TypeRef::String, true),
+                stop,
+                limit,
+            ],
+            Some(TypeRef::Void),
+        ));
+
+        let rendered = render_rpc(&protocol).expect("render rpc");
+
+        assert!(rendered.contains(
+            "const TAIL_DEFAULTS: [(&str, Option<&str>); 2] = [\n                    (\"stop\", Some(\"\\\"1.11.0\\\"\")),\n                    (\"limit\", None),\n                ];"
+        ));
+        assert!(rendered.contains("(None, Some(default)) => serde_json::from_str(default)?,"));
+        assert!(rendered.contains("must be given when a later parameter is given"));
+        assert!(!rendered.contains("serde_json::Value::Null"));
+        assert!(rendered.contains("sent as its C++ default `\"1.11.0\"`"));
     }
 
     #[test]
@@ -510,6 +593,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         });
@@ -541,6 +625,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         });
@@ -575,6 +660,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         });
@@ -694,6 +780,7 @@ mod tests {
             is_subscription: false,
             notices: vec![],
             binding_hints: None,
+            doc: None,
             source: None,
             support: None,
         }
@@ -712,6 +799,7 @@ mod tests {
             required,
             default_value: None,
             nullable: !required,
+            doc: None,
             source: None,
             support: None,
         }

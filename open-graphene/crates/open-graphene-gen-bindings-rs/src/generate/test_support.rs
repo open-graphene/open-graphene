@@ -85,6 +85,7 @@ pub(crate) fn minimal_protocol() -> Protocol {
         }],
         rpc_apis: vec![],
         rpc_methods: vec![],
+        wallet_api: None,
         strict_mode: None,
     }
 }

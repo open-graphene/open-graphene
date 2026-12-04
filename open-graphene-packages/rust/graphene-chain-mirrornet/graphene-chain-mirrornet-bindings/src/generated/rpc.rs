@@ -21,12 +21,15 @@ pub enum ProtocolObject {
     Account(Box<crate::generated::types::AccountObject>),
     Asset(Box<crate::generated::types::AssetObject>),
     ForceSettlement(Box<crate::generated::types::ForceSettlementObject>),
+    CommitteeMember(Box<crate::generated::types::CommitteeMemberObject>),
+    Witness(Box<crate::generated::types::WitnessObject>),
     LimitOrder(Box<crate::generated::types::LimitOrderObject>),
     CallOrder(Box<crate::generated::types::CallOrderObject>),
     Proposal(Box<crate::generated::types::ProposalObject>),
     OperationHistory(Box<crate::generated::types::OperationHistoryObject>),
     WithdrawPermission(Box<crate::generated::types::WithdrawPermissionObject>),
     VestingBalance(Box<crate::generated::types::VestingBalanceObject>),
+    Balance(Box<crate::generated::types::BalanceObject>),
     Htlc(Box<crate::generated::types::HtlcObject>),
     DataRoom(Box<crate::generated::types::DataRoomObject>),
     DataRoomMember(Box<crate::generated::types::DataRoomMemberObject>),
@@ -37,9 +40,11 @@ pub enum ProtocolObject {
     Tab(Box<crate::generated::types::TabObject>),
     GlobalProperty(Box<crate::generated::types::GlobalPropertyObject>),
     DynamicGlobalProperty(Box<crate::generated::types::DynamicGlobalPropertyObject>),
+    AssetBitassetData(Box<crate::generated::types::AssetBitassetDataObject>),
     AccountBalance(Box<crate::generated::types::AccountBalanceObject>),
     AccountStatistics(Box<crate::generated::types::AccountStatisticsObject>),
     ChainProperty(Box<crate::generated::types::ChainPropertyObject>),
+    CollateralBid(Box<crate::generated::types::CollateralBidObject>),
     Unknown(serde_json::Value),
 }
 
@@ -52,12 +57,15 @@ impl serde::Serialize for ProtocolObject {
             Self::Account(value) => serde::Serialize::serialize(value, serializer),
             Self::Asset(value) => serde::Serialize::serialize(value, serializer),
             Self::ForceSettlement(value) => serde::Serialize::serialize(value, serializer),
+            Self::CommitteeMember(value) => serde::Serialize::serialize(value, serializer),
+            Self::Witness(value) => serde::Serialize::serialize(value, serializer),
             Self::LimitOrder(value) => serde::Serialize::serialize(value, serializer),
             Self::CallOrder(value) => serde::Serialize::serialize(value, serializer),
             Self::Proposal(value) => serde::Serialize::serialize(value, serializer),
             Self::OperationHistory(value) => serde::Serialize::serialize(value, serializer),
             Self::WithdrawPermission(value) => serde::Serialize::serialize(value, serializer),
             Self::VestingBalance(value) => serde::Serialize::serialize(value, serializer),
+            Self::Balance(value) => serde::Serialize::serialize(value, serializer),
             Self::Htlc(value) => serde::Serialize::serialize(value, serializer),
             Self::DataRoom(value) => serde::Serialize::serialize(value, serializer),
             Self::DataRoomMember(value) => serde::Serialize::serialize(value, serializer),
@@ -68,9 +76,11 @@ impl serde::Serialize for ProtocolObject {
             Self::Tab(value) => serde::Serialize::serialize(value, serializer),
             Self::GlobalProperty(value) => serde::Serialize::serialize(value, serializer),
             Self::DynamicGlobalProperty(value) => serde::Serialize::serialize(value, serializer),
+            Self::AssetBitassetData(value) => serde::Serialize::serialize(value, serializer),
             Self::AccountBalance(value) => serde::Serialize::serialize(value, serializer),
             Self::AccountStatistics(value) => serde::Serialize::serialize(value, serializer),
             Self::ChainProperty(value) => serde::Serialize::serialize(value, serializer),
+            Self::CollateralBid(value) => serde::Serialize::serialize(value, serializer),
             Self::Unknown(value) => serde::Serialize::serialize(value, serializer),
         }
     }
@@ -96,6 +106,12 @@ impl<'de> serde::Deserialize<'de> for ProtocolObject {
             Some((1, 4)) => serde_json::from_value(value)
                 .map(Self::ForceSettlement)
                 .map_err(serde::de::Error::custom),
+            Some((1, 5)) => serde_json::from_value(value)
+                .map(Self::CommitteeMember)
+                .map_err(serde::de::Error::custom),
+            Some((1, 6)) => serde_json::from_value(value)
+                .map(Self::Witness)
+                .map_err(serde::de::Error::custom),
             Some((1, 7)) => serde_json::from_value(value)
                 .map(Self::LimitOrder)
                 .map_err(serde::de::Error::custom),
@@ -113,6 +129,9 @@ impl<'de> serde::Deserialize<'de> for ProtocolObject {
                 .map_err(serde::de::Error::custom),
             Some((1, 13)) => serde_json::from_value(value)
                 .map(Self::VestingBalance)
+                .map_err(serde::de::Error::custom),
+            Some((1, 15)) => serde_json::from_value(value)
+                .map(Self::Balance)
                 .map_err(serde::de::Error::custom),
             Some((1, 16)) => serde_json::from_value(value)
                 .map(Self::Htlc)
@@ -144,6 +163,9 @@ impl<'de> serde::Deserialize<'de> for ProtocolObject {
             Some((2, 1)) => serde_json::from_value(value)
                 .map(Self::DynamicGlobalProperty)
                 .map_err(serde::de::Error::custom),
+            Some((2, 4)) => serde_json::from_value(value)
+                .map(Self::AssetBitassetData)
+                .map_err(serde::de::Error::custom),
             Some((2, 5)) => serde_json::from_value(value)
                 .map(Self::AccountBalance)
                 .map_err(serde::de::Error::custom),
@@ -152,6 +174,9 @@ impl<'de> serde::Deserialize<'de> for ProtocolObject {
                 .map_err(serde::de::Error::custom),
             Some((2, 11)) => serde_json::from_value(value)
                 .map(Self::ChainProperty)
+                .map_err(serde::de::Error::custom),
+            Some((2, 17)) => serde_json::from_value(value)
+                .map(Self::CollateralBid)
                 .map_err(serde::de::Error::custom),
             _ => Ok(Self::Unknown(value)),
         }
@@ -392,6 +417,91 @@ pub mod crypto {
     }
 }
 
+/// RPC methods on the `custom_operations` API.
+pub mod custom_operations {
+    /// RPC `custom_operations.get_storage_info`.
+    pub mod get_storage_info {
+        pub const API: &str = "custom_operations";
+        pub const METHOD: &str = "get_storage_info";
+
+        /// Positional parameters for `custom_operations.get_storage_info`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
+            pub account_name_or_id: Option<String>,
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
+            pub catalog: Option<String>,
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
+            pub key: Option<String>,
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
+            pub limit: Option<u32>,
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
+            pub start_id: Option<crate::generated::ids::ObjectId>,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let mut params: Vec<serde_json::Value> = Vec::new();
+                let tail: [Option<serde_json::Value>; 5] = [
+                    match &self.account_name_or_id {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                    match &self.catalog {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                    match &self.key {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                    match &self.limit {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                    match &self.start_id {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 5] = [
+                    ("account_name_or_id", Some("null")),
+                    ("catalog", Some("null")),
+                    ("key", Some("null")),
+                    ("limit", Some("null")),
+                    ("start_id", Some("null")),
+                ];
+                if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
+                    }
+                }
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<crate::generated::types::AccountStorageObject>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+}
+
 /// RPC methods on the `database` API.
 pub mod database {
     /// RPC `database.get_account_balances`.
@@ -424,6 +534,104 @@ pub mod database {
         }
     }
 
+    /// RPC `database.get_account_count`.
+    pub mod get_account_count {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_account_count";
+
+        /// Positional parameters for `database.get_account_count`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {}
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                Ok(serde_json::Value::Array(Vec::new()))
+            }
+        }
+
+        pub type Returns = u64;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_account_limit_orders`.
+    pub mod get_account_limit_orders {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_account_limit_orders";
+
+        /// Positional parameters for `database.get_account_limit_orders`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub account_name_or_id: String,
+            pub base: String,
+            pub quote: String,
+            /// `None` leaves it to the node's default; it must be given when a later parameter is given: the node decides its default itself.
+            pub limit: Option<u32>,
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
+            pub ostart_id: Option<crate::generated::ids::LimitOrderId>,
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
+            pub ostart_price: Option<crate::generated::types::Price>,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let mut params = vec![
+                    serde_json::to_value(&self.account_name_or_id)?,
+                    serde_json::to_value(&self.base)?,
+                    serde_json::to_value(&self.quote)?,
+                ];
+                let tail: [Option<serde_json::Value>; 3] = [
+                    match &self.limit {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                    match &self.ostart_id {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                    match &self.ostart_price {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 3] = [
+                    ("limit", None),
+                    ("ostart_id", Some("null")),
+                    ("ostart_price", Some("null")),
+                ];
+                if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
+                    }
+                }
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<crate::generated::types::LimitOrderObject>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
     /// RPC `database.get_accounts`.
     pub mod get_accounts {
         pub const API: &str = "database";
@@ -433,7 +641,7 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub account_names_or_ids: Vec<String>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub subscribe: Option<bool>,
         }
 
@@ -445,9 +653,23 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] = [("subscribe", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -455,6 +677,29 @@ pub mod database {
         }
 
         pub type Returns = Vec<Option<crate::generated::types::AccountObject>>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_asset_count`.
+    pub mod get_asset_count {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_asset_count";
+
+        /// Positional parameters for `database.get_asset_count`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {}
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                Ok(serde_json::Value::Array(Vec::new()))
+            }
+        }
+
+        pub type Returns = u64;
 
         pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
             serde_json::from_value(value)
@@ -470,7 +715,7 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub asset_symbols_or_ids: Vec<String>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub subscribe: Option<bool>,
         }
 
@@ -482,9 +727,23 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] = [("subscribe", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -492,6 +751,32 @@ pub mod database {
         }
 
         pub type Returns = Vec<Option<crate::generated::types::ExtendedAssetObject>>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_balance_objects`.
+    pub mod get_balance_objects {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_balance_objects";
+
+        /// Positional parameters for `database.get_balance_objects`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub addrs: Vec<String>,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![serde_json::to_value(&self.addrs)?];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<crate::generated::types::BalanceObject>;
 
         pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
             serde_json::from_value(value)
@@ -533,7 +818,7 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub block_num: u32,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub with_witness_signature: Option<bool>,
         }
 
@@ -545,9 +830,24 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] =
+                    [("with_witness_signature", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -555,6 +855,36 @@ pub mod database {
         }
 
         pub type Returns = Option<crate::generated::types::MaybeSignedBlockHeader>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_call_orders`.
+    pub mod get_call_orders {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_call_orders";
+
+        /// Positional parameters for `database.get_call_orders`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub a: String,
+            pub limit: u32,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![
+                    serde_json::to_value(&self.a)?,
+                    serde_json::to_value(self.limit)?,
+                ];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<crate::generated::types::CallOrderObject>;
 
         pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
             serde_json::from_value(value)
@@ -601,6 +931,90 @@ pub mod database {
         }
 
         pub type Returns = crate::generated::types::ChainPropertyObject;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_collateral_bids`.
+    pub mod get_collateral_bids {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_collateral_bids";
+
+        /// Positional parameters for `database.get_collateral_bids`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub a: String,
+            pub limit: u32,
+            pub start: u32,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![
+                    serde_json::to_value(&self.a)?,
+                    serde_json::to_value(self.limit)?,
+                    serde_json::to_value(self.start)?,
+                ];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<crate::generated::types::CollateralBidObject>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_committee_member_by_account`.
+    pub mod get_committee_member_by_account {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_committee_member_by_account";
+
+        /// Positional parameters for `database.get_committee_member_by_account`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub account_name_or_id: String,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![serde_json::to_value(&self.account_name_or_id)?];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Option<crate::generated::types::CommitteeMemberObject>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_committee_members`.
+    pub mod get_committee_members {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_committee_members";
+
+        /// Positional parameters for `database.get_committee_members`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub committee_member_ids: Vec<crate::generated::ids::CommitteeMemberId>,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![serde_json::to_value(&self.committee_member_ids)?];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<Option<crate::generated::types::CommitteeMemberObject>>;
 
         pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
             serde_json::from_value(value)
@@ -701,9 +1115,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub content_id: crate::generated::ids::ContentCardId,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::ContentCardGrantId>,
         }
 
@@ -721,9 +1135,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -746,9 +1175,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub grantee_name_key_or_id: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::ContentCardGrantId>,
         }
 
@@ -766,9 +1195,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -791,9 +1235,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub author_name_key_or_id: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::ContentCardId>,
         }
 
@@ -811,9 +1255,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -836,9 +1295,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub room_id: crate::generated::ids::DataRoomId,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::ContentCardId>,
         }
 
@@ -856,9 +1315,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -940,9 +1414,9 @@ pub mod database {
         pub struct Params {
             pub room_id: crate::generated::ids::DataRoomId,
             pub member_name_key_or_id: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::DataRoomKeyEpochId>,
         }
 
@@ -963,9 +1437,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1018,9 +1507,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub room_id: crate::generated::ids::DataRoomId,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::DataRoomMemberId>,
         }
 
@@ -1038,9 +1527,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1063,9 +1567,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub member_name_key_or_id: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::DataRoomMemberId>,
         }
 
@@ -1083,9 +1587,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1108,9 +1627,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub owner_name_key_or_id: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::DataRoomId>,
         }
 
@@ -1128,9 +1647,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1202,9 +1736,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub grantee_name_key_or_id: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::FeeGrantId>,
         }
 
@@ -1222,9 +1756,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1247,9 +1796,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub account_name_or_id: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::FeeGrantId>,
         }
 
@@ -1267,9 +1816,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1292,9 +1856,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub grant_id: crate::generated::ids::FeeGrantId,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::FeeGrantId>,
         }
 
@@ -1312,9 +1876,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1337,7 +1916,7 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub names_or_ids: Vec<String>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub subscribe: Option<bool>,
         }
 
@@ -1349,9 +1928,23 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] = [("subscribe", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1455,7 +2048,7 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub ids: Vec<crate::generated::ids::ObjectId>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub subscribe: Option<bool>,
         }
 
@@ -1467,9 +2060,23 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] = [("subscribe", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1477,6 +2084,87 @@ pub mod database {
         }
 
         pub type Returns = Vec<Option<crate::generated::rpc::ProtocolObject>>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_order_book`.
+    pub mod get_order_book {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_order_book";
+
+        /// Positional parameters for `database.get_order_book`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub base: String,
+            pub quote: String,
+            /// `None` leaves it to the node's default; it must be given when a later parameter is given: the node decides its default itself.
+            pub limit: Option<u32>,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let mut params = vec![
+                    serde_json::to_value(&self.base)?,
+                    serde_json::to_value(&self.quote)?,
+                ];
+                let tail: [Option<serde_json::Value>; 1] = [match &self.limit {
+                    Some(value) => Some(serde_json::to_value(value)?),
+                    None => None,
+                }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] = [("limit", None)];
+                if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
+                    }
+                }
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = crate::generated::types::OrderBook;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_potential_signatures`.
+    pub mod get_potential_signatures {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_potential_signatures";
+
+        /// Positional parameters for `database.get_potential_signatures`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub trx: crate::generated::types::SignedTransaction,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![serde_json::to_value(&self.trx)?];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<String>;
 
         pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
             serde_json::from_value(value)
@@ -1528,6 +2216,66 @@ pub mod database {
         }
     }
 
+    /// RPC `database.get_required_signatures`.
+    pub mod get_required_signatures {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_required_signatures";
+
+        /// Positional parameters for `database.get_required_signatures`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub trx: crate::generated::types::SignedTransaction,
+            pub available_keys: Vec<String>,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![
+                    serde_json::to_value(&self.trx)?,
+                    serde_json::to_value(&self.available_keys)?,
+                ];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<String>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_settle_orders`.
+    pub mod get_settle_orders {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_settle_orders";
+
+        /// Positional parameters for `database.get_settle_orders`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub a: String,
+            pub limit: u32,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![
+                    serde_json::to_value(&self.a)?,
+                    serde_json::to_value(self.limit)?,
+                ];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<crate::generated::types::ForceSettlementObject>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
     /// RPC `database.get_tab_by_id`.
     pub mod get_tab_by_id {
         pub const API: &str = "database";
@@ -1563,11 +2311,11 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub cheque_key: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub payee_name_or_id: Option<String>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::TabId>,
         }
 
@@ -1589,9 +2337,27 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 3] = [
+                    ("payee_name_or_id", Some("null")),
+                    ("limit", Some("null")),
+                    ("start_id", Some("null")),
+                ];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1614,9 +2380,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub account_name_or_id: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::TabId>,
         }
 
@@ -1634,9 +2400,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1659,9 +2440,9 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub account_name_or_id: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub start_id: Option<crate::generated::ids::TabId>,
         }
 
@@ -1679,9 +2460,24 @@ pub mod database {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1719,6 +2515,110 @@ pub mod database {
         }
 
         pub type Returns = crate::generated::types::MarketTicker;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_vesting_balances`.
+    pub mod get_vesting_balances {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_vesting_balances";
+
+        /// Positional parameters for `database.get_vesting_balances`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub account_name_or_id: String,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![serde_json::to_value(&self.account_name_or_id)?];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<crate::generated::types::VestingBalanceObject>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_witness_by_account`.
+    pub mod get_witness_by_account {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_witness_by_account";
+
+        /// Positional parameters for `database.get_witness_by_account`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub account_name_or_id: String,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![serde_json::to_value(&self.account_name_or_id)?];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Option<crate::generated::types::WitnessObject>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_witnesses`.
+    pub mod get_witnesses {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_witnesses";
+
+        /// Positional parameters for `database.get_witnesses`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub witness_ids: Vec<crate::generated::ids::WitnessId>,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![serde_json::to_value(&self.witness_ids)?];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<Option<crate::generated::types::WitnessObject>>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.is_public_key_registered`.
+    pub mod is_public_key_registered {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "is_public_key_registered";
+
+        /// Positional parameters for `database.is_public_key_registered`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub public_key: String,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![serde_json::to_value(&self.public_key)?];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = bool;
 
         pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
             serde_json::from_value(value)
@@ -1765,7 +2665,7 @@ pub mod database {
         pub struct Params {
             pub lower_bound_name: String,
             pub limit: u32,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub subscribe: Option<bool>,
         }
 
@@ -1780,9 +2680,23 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] = [("subscribe", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1821,6 +2735,66 @@ pub mod database {
             serde_json::from_value(value)
         }
     }
+
+    /// RPC `database.lookup_committee_member_accounts`.
+    pub mod lookup_committee_member_accounts {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "lookup_committee_member_accounts";
+
+        /// Positional parameters for `database.lookup_committee_member_accounts`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub lower_bound_name: String,
+            pub limit: u32,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![
+                    serde_json::to_value(&self.lower_bound_name)?,
+                    serde_json::to_value(self.limit)?,
+                ];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<(String, crate::generated::ids::CommitteeMemberId)>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.lookup_witness_accounts`.
+    pub mod lookup_witness_accounts {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "lookup_witness_accounts";
+
+        /// Positional parameters for `database.lookup_witness_accounts`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub lower_bound_name: String,
+            pub limit: u32,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![
+                    serde_json::to_value(&self.lower_bound_name)?,
+                    serde_json::to_value(self.limit)?,
+                ];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<(String, crate::generated::ids::WitnessId)>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
 }
 
 /// RPC methods on the `history` API.
@@ -1834,11 +2808,11 @@ pub mod history {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub account_name_or_id: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `"1.11.0"`.
             pub stop: Option<crate::generated::ids::OperationHistoryId>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; it must be given when a later parameter is given: the node decides its default itself.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `"1.11.0"`.
             pub start: Option<crate::generated::ids::OperationHistoryId>,
         }
 
@@ -1860,9 +2834,27 @@ pub mod history {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 3] = [
+                    ("stop", Some("\"1.11.0\"")),
+                    ("limit", None),
+                    ("start", Some("\"1.11.0\"")),
+                ];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -1870,6 +2862,40 @@ pub mod history {
         }
 
         pub type Returns = Vec<crate::generated::types::OperationHistoryObject>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `history.get_account_history_by_operations`.
+    pub mod get_account_history_by_operations {
+        pub const API: &str = "history";
+        pub const METHOD: &str = "get_account_history_by_operations";
+
+        /// Positional parameters for `history.get_account_history_by_operations`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub account_name_or_id: String,
+            pub operation_types: Vec<u16>,
+            pub start: u32,
+            pub limit: u32,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![
+                    serde_json::to_value(&self.account_name_or_id)?,
+                    serde_json::to_value(&self.operation_types)?,
+                    serde_json::to_value(self.start)?,
+                    serde_json::to_value(self.limit)?,
+                ];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = crate::generated::types::HistoryApiHistoryOperationDetail;
 
         pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
             serde_json::from_value(value)
@@ -1938,6 +2964,72 @@ pub mod history {
         }
 
         pub type Returns = Vec<crate::generated::types::BucketObject>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `history.get_relative_account_history`.
+    pub mod get_relative_account_history {
+        pub const API: &str = "history";
+        pub const METHOD: &str = "get_relative_account_history";
+
+        /// Positional parameters for `history.get_relative_account_history`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub account_name_or_id: String,
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `0`.
+            pub stop: Option<u64>,
+            /// `None` leaves it to the node's default; it must be given when a later parameter is given: the node decides its default itself.
+            pub limit: Option<u32>,
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `0`.
+            pub start: Option<u64>,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let mut params = vec![serde_json::to_value(&self.account_name_or_id)?];
+                let tail: [Option<serde_json::Value>; 3] = [
+                    match &self.stop {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                    match &self.limit {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                    match &self.start {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 3] =
+                    [("stop", Some("0")), ("limit", None), ("start", Some("0"))];
+                if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
+                    }
+                }
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<crate::generated::types::OperationHistoryObject>;
 
         pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
             serde_json::from_value(value)

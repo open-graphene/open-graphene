@@ -185,8 +185,10 @@ pub struct AssetFundFeePoolOperation {
     pub from_account: crate::generated::ids::AccountId,
     pub asset_id: crate::generated::ids::AssetId,
     #[serde(
-        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string"
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
     )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
     pub amount: i64,
     pub extensions: Vec<crate::generated::static_variants::FutureExtensions>,
 }
@@ -518,8 +520,10 @@ pub struct FbaDistributeOperation {
     pub account_id: crate::generated::ids::AccountId,
     pub fba_id: crate::generated::ids::ObjectId,
     #[serde(
-        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string"
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
     )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
     pub amount: i64,
 }
 
@@ -667,9 +671,10 @@ pub struct RevealCreateOperation {
     pub fee: crate::generated::types::Asset,
     pub account: crate::generated::ids::AccountId,
     #[serde(
-        deserialize_with = "crate::generated::types::deserialize_u64_from_number_or_decimal_string"
+        deserialize_with = "crate::generated::types::deserialize_u64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_u64_as_decimal_string"
     )]
-    #[schema(schema_with = crate::generated::types::u64_schema)]
+    #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
     pub value: u64,
     #[schema(schema_with = crate::generated::types::u32_schema)]
     pub maintenance_time: u32,
@@ -687,8 +692,10 @@ pub struct WorkerCreateOperation {
     pub work_begin_date: String,
     pub work_end_date: String,
     #[serde(
-        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string"
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
     )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
     pub daily_pay: i64,
     pub name: String,
     pub url: String,
@@ -847,6 +854,11 @@ pub struct CustomAuthorityCreateOperation {
     pub enabled: bool,
     pub valid_from: String,
     pub valid_to: String,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_u64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_u64_as_decimal_string"
+    )]
+    #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
     pub operation_type: u64,
     pub auth: crate::generated::types::Authority,
     pub restrictions: Vec<crate::generated::types::Restriction>,
@@ -895,6 +907,11 @@ pub const TICKET_CREATE_OPERATION_ID: u32 = 61;
 pub struct TicketCreateOperation {
     pub fee: crate::generated::types::Asset,
     pub account: crate::generated::ids::AccountId,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_u64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_u64_as_decimal_string"
+    )]
+    #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
     pub target_type: u64,
     pub amount: crate::generated::types::Asset,
     pub extensions: Vec<crate::generated::static_variants::FutureExtensions>,
@@ -909,6 +926,11 @@ pub struct TicketUpdateOperation {
     pub fee: crate::generated::types::Asset,
     pub ticket: crate::generated::ids::TicketId,
     pub account: crate::generated::ids::AccountId,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_u64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_u64_as_decimal_string"
+    )]
+    #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
     pub target_type: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub amount_for_new_target: Option<crate::generated::types::Asset>,

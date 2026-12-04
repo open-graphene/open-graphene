@@ -26,10 +26,13 @@ for (const chain of ['bitshares', 'rsquared', 'mirrornet']) {
     'utf8',
   );
   const spec = JSON.parse(raw);
+  // Reads of the read-only APIs (`is_public_key_registered`, `custom_operations.get_storage_info`).
   const queryMethods = spec.rpcMethods.filter(
     (m) =>
-      ['database', 'history', 'orders'].includes(m.apiName) &&
-      /^(get_|lookup_|list_)/.test(m.name) &&
+      ['database', 'history', 'orders', 'custom_operations'].includes(
+        m.apiName,
+      ) &&
+      /^(get_|lookup_|list_|is_)/.test(m.name) &&
       !m.isSubscription,
   );
   const mutations = spec.rpcMethods.filter((m) => !queryMethods.includes(m));

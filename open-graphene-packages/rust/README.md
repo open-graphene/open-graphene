@@ -38,9 +38,9 @@ generator therefore writes a 64-bit integer by its type in the spec
 - Inside a list, map, pair or static variant the integer is one of the newtypes `ShareAmount`,
   `DecimalInt64` and `DecimalUint64`; in a field it keeps its Rust integer.
 
-The Mirrornet spec carries `shareType` and `maxShareSupply` since 2026-12-04. The BitShares and
-R-Squared specs do not yet: regenerate them with `open-graphene-spec-gen` before their bindings,
-or every amount of theirs becomes a decimal string.
+Every spec carries `shareType` and `maxShareSupply` since 2026-12-04. A spec generated before
+that has no `shareType`: regenerate it with `open-graphene-spec-gen` before its bindings, or every
+amount of its chain becomes a decimal string.
 
 A consumer that embeds the bindings' schemas in its own contract regenerates its contract
 snapshot and its clients when it next moves its pin of open-graphene. Its unsigned 64-bit fields
@@ -48,6 +48,33 @@ then change from numbers to decimal strings in its responses, so its readers nee
 the same release. `mirrornet-query-korea-api` is one: its `rpc` contract holds
 `GrapheneMirrornetAsset`, `GrapheneMirrornetDynamicGlobalPropertyObject` (`current_aslot`,
 `maintenance_seed`) and `GrapheneMirrornetLimitOrderObject`.
+
+## Parameters left out of an RPC call
+
+A Graphene RPC call is positional, so only a trailing run of parameters with a C++ default can be
+left out. A parameter left out before one that is given cannot be skipped, and the node refuses
+`null` where it expects a value (`Bad Cast`). The generated `to_params_value` therefore sends such
+a parameter as its C++ default when the spec knows it as JSON (`defaultValue`, e.g. `"1.11.0"` for
+`operation_history_id_type()`, `null` for an empty `optional`), and returns an error naming the
+parameter when the node decides that default itself (an `api_limit_*` setting). So
+`history.get_account_history` with a `limit` and no `stop` sends `stop` as `"1.11.0"`, and with a
+`start` but no `limit` it is refused.
+
+## The chain's command-line wallet
+
+The Mirrornet spec also describes the chain's own command-line wallet (`walletApi`, of kind
+`local_wallet`): every method of `graphene::wallet::wallet_api`'s `FC_API` list, with its
+parameters, their C++ defaults, its return type, whether the C++ declares it `const`, and its doc
+sentences. The wallet is not an API of the node: nothing calls it over RPC. The bindings render
+it as `generated::wallet`: one module per method with its `Params` and `Returns` types only, and
+`METHODS`, the description a generator walks (names, parameters with their roles and defaults,
+doc sentences, and why a type is any JSON). The `bool broadcast` switch of the old wallet is
+described with the role `Broadcast` and is no field of `Params`.
+
+Doc sentences come from the doxygen comment right before each declaration, for the wallet and
+for the node's APIs (`doc` in the spec), made plain: `\c`, `@p`, `@a` and `@ref` give way to the
+bare word, `@note`, `@see` and `@warning` stay as ordinary paragraphs, and `@ingroup` and `@todo`
+are left out.
 
 ## Typed live flow
 

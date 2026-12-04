@@ -1,4 +1,5 @@
 pub mod classes;
+pub(crate) mod doc_comments;
 pub mod enums;
 pub mod facts;
 pub(crate) mod lexer;
@@ -16,9 +17,9 @@ use crate::source::{SourceFileKind, SourceSet};
 pub use classes::extract_classes;
 pub use enums::{extract_enum_definitions, extract_enums};
 pub use facts::{
-    ExtractDiagnostic, FcApi, RawClass, RawEnum, RawEnumDefinition, RawEnumMember, RawEnumValue,
-    RawField, RawMethod, RawObjectType, RawParam, RawReflect, RawStaticVariant, SourceFacts,
-    SourceLoc,
+    ExtractDiagnostic, FcApi, RawClass, RawDoc, RawEnum, RawEnumDefinition, RawEnumMember,
+    RawEnumValue, RawField, RawMethod, RawObjectType, RawParam, RawParamDoc, RawReflect,
+    RawStaticVariant, SourceFacts, SourceLoc,
 };
 pub use macros::extract_fc_apis;
 pub use object_types::extract_object_types;

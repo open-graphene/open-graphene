@@ -18,6 +18,7 @@ mod static_variants;
 #[cfg(test)]
 mod test_support;
 mod types;
+mod wallet;
 mod wide_integers;
 
 use cycles::*;
@@ -27,6 +28,7 @@ use naming::*;
 use rpc::*;
 use static_variants::*;
 use types::*;
+use wallet::*;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GenerateBindingsResult {
@@ -34,6 +36,7 @@ pub struct GenerateBindingsResult {
     pub chain_id: String,
     pub schema_version: u32,
     pub rpc_method_count: usize,
+    pub wallet_method_count: usize,
     pub struct_count: usize,
     pub operation_count: usize,
 }
@@ -64,7 +67,7 @@ pub fn generate_bindings(
     wide_integers::check_amount_cap(&protocol)?;
 
     let no_recursion_cuts = detect_schema_no_recursion_cuts(&protocol);
-    let files = [
+    let mut files = vec![
         ("mod.rs", render_mod(&protocol)?),
         ("ids.rs", render_ids(&protocol)?),
         ("types.rs", render_types(&protocol, &no_recursion_cuts)?),
@@ -79,6 +82,9 @@ pub fn generate_bindings(
         ("fc.rs", render_fc(&protocol)?),
         ("rpc.rs", render_rpc(&protocol)?),
     ];
+    if let Some(wallet_api) = &protocol.wallet_api {
+        files.push(("wallet.rs", render_wallet(&protocol, wallet_api)?));
+    }
 
     for (file_name, contents) in files {
         let path = out_dir.join(file_name);
@@ -91,6 +97,10 @@ pub fn generate_bindings(
         chain_id: protocol.chain.id,
         schema_version: protocol.schema_version,
         rpc_method_count: protocol.rpc_methods.len(),
+        wallet_method_count: protocol
+            .wallet_api
+            .as_ref()
+            .map_or(0, |wallet_api| wallet_api.methods.len()),
         struct_count: protocol.structs.len(),
         operation_count: protocol.operations.len(),
     })
@@ -107,7 +117,11 @@ fn render_mod(protocol: &Protocol) -> Result<String> {
     out.push_str("pub mod operations;\n");
     out.push_str("pub mod rpc;\n");
     out.push_str("pub mod static_variants;\n");
-    out.push_str("pub mod types;\n\n");
+    out.push_str("pub mod types;\n");
+    if protocol.wallet_api.is_some() {
+        out.push_str("pub mod wallet;\n");
+    }
+    out.push('\n');
     out.push_str("pub use fc::*;\n");
     out.push_str("pub use ids::*;\n");
     out.push_str("pub use operations::*;\n");

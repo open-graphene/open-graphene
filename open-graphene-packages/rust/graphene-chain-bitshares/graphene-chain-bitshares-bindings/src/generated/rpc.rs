@@ -398,7 +398,7 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub account_names_or_ids: Vec<String>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub subscribe: Option<bool>,
         }
 
@@ -410,9 +410,23 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] = [("subscribe", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -435,7 +449,7 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub asset_symbols_or_ids: Vec<String>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub subscribe: Option<bool>,
         }
 
@@ -447,9 +461,23 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] = [("subscribe", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -498,7 +526,7 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub block_num: u32,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub with_witness_signature: Option<bool>,
         }
 
@@ -510,9 +538,24 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] =
+                    [("with_witness_signature", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -633,7 +676,7 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub names_or_ids: Vec<String>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub subscribe: Option<bool>,
         }
 
@@ -645,9 +688,23 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] = [("subscribe", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -751,7 +808,7 @@ pub mod database {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub ids: Vec<crate::generated::ids::ObjectId>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub subscribe: Option<bool>,
         }
 
@@ -763,9 +820,23 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] = [("subscribe", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -894,7 +965,7 @@ pub mod database {
         pub struct Params {
             pub lower_bound_name: String,
             pub limit: u32,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub subscribe: Option<bool>,
         }
 
@@ -909,9 +980,23 @@ pub mod database {
                     Some(value) => Some(serde_json::to_value(value)?),
                     None => None,
                 }];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 1] = [("subscribe", Some("null"))];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))
@@ -963,11 +1048,11 @@ pub mod history {
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
             pub account_name_or_id: String,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `"1.11.0"`.
             pub stop: Option<crate::generated::ids::OperationHistoryId>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; it must be given when a later parameter is given: the node decides its default itself.
             pub limit: Option<u32>,
-            /// Omitted from the call when `None`; the node applies its default.
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `"1.11.0"`.
             pub start: Option<crate::generated::ids::OperationHistoryId>,
         }
 
@@ -989,9 +1074,27 @@ pub mod history {
                         None => None,
                     },
                 ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 3] = [
+                    ("stop", Some("\"1.11.0\"")),
+                    ("limit", None),
+                    ("start", Some("\"1.11.0\"")),
+                ];
                 if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
-                    for value in tail.into_iter().take(last_provided + 1) {
-                        params.push(value.unwrap_or(serde_json::Value::Null));
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
                     }
                 }
                 Ok(serde_json::Value::Array(params))

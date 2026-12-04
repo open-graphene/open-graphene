@@ -521,6 +521,17 @@ pub struct AccountCreateOperationFeeParamsT {
     pub price_per_kbyte: u32,
 }
 
+/// Raw protocol struct `account_history_operation_detail`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetAccountHistoryOperationDetail)]
+pub struct AccountHistoryOperationDetail {
+    #[schema(schema_with = crate::generated::types::u32_schema)]
+    pub total_count: u32,
+    #[schema(schema_with = crate::generated::types::u32_schema)]
+    pub result_count: u32,
+    pub details: Vec<serde_json::Value>,
+}
+
 /// Raw protocol struct `account_name_eq_lit_predicate`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = GrapheneMirrornetAccountNameEqLitPredicate)]
@@ -691,6 +702,18 @@ pub struct AccountStatisticsObject {
     pub pending_vested_fees: i64,
 }
 
+/// Raw protocol struct `account_storage_object`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetAccountStorageObject)]
+pub struct AccountStorageObject {
+    pub id: crate::generated::ids::ObjectId,
+    pub account: crate::generated::ids::AccountId,
+    pub catalog: String,
+    pub key: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<serde_json::Value>,
+}
+
 /// Raw protocol struct `account_transfer_operation_fee_params_t`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = GrapheneMirrornetAccountTransferOperationFeeParamsT)]
@@ -771,6 +794,18 @@ pub struct AdditionalAssetOptions {
     pub taker_fee_percent: Option<u16>,
 }
 
+/// Raw protocol struct `approval_delta`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetApprovalDelta)]
+pub struct ApprovalDelta {
+    pub active_approvals_to_add: Vec<String>,
+    pub active_approvals_to_remove: Vec<String>,
+    pub owner_approvals_to_add: Vec<String>,
+    pub owner_approvals_to_remove: Vec<String>,
+    pub key_approvals_to_add: Vec<String>,
+    pub key_approvals_to_remove: Vec<String>,
+}
+
 /// Raw protocol struct `assert_operation_fee_params_t`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = GrapheneMirrornetAssertOperationFeeParamsT)]
@@ -800,6 +835,52 @@ impl Asset {
     pub fn new(amount: i64, asset_id: crate::generated::ids::AssetId) -> Self {
         Self { amount, asset_id }
     }
+}
+
+/// Raw protocol struct `asset_bitasset_data_object`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetAssetBitassetDataObject)]
+pub struct AssetBitassetDataObject {
+    pub id: crate::generated::ids::AssetBitassetDataId,
+    pub asset_id: crate::generated::ids::AssetId,
+    pub feeds: Vec<(
+        crate::generated::ids::AccountId,
+        (String, serde_json::Value),
+    )>,
+    pub median_feed: serde_json::Value,
+    pub current_feed: serde_json::Value,
+    pub current_feed_publication_time: String,
+    pub current_maintenance_collateralization: crate::generated::types::Price,
+    pub current_initial_collateralization: crate::generated::types::Price,
+    pub options: crate::generated::types::BitassetOptions,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
+    )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
+    pub force_settled_volume: i64,
+    pub is_prediction_market: bool,
+    pub settlement_price: crate::generated::types::Price,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
+    )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
+    pub settlement_fund: i64,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
+    )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
+    pub individual_settlement_debt: i64,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
+    )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
+    pub individual_settlement_fund: i64,
+    pub asset_cer_updated: bool,
+    pub feed_cer_updated: bool,
 }
 
 /// Raw protocol struct `asset_claim_fees_operation_additional_options_type`.
@@ -1080,6 +1161,18 @@ pub struct Authority {
 #[schema(as = GrapheneMirrornetBalanceClaimOperationFeeParamsT)]
 pub struct BalanceClaimOperationFeeParamsT {}
 
+/// Raw protocol struct `balance_object`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetBalanceObject)]
+pub struct BalanceObject {
+    pub id: crate::generated::ids::BalanceId,
+    pub owner: String,
+    pub balance: crate::generated::types::Asset,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub vesting_policy: Option<serde_json::Value>,
+    pub last_claim_date: String,
+}
+
 /// Raw protocol struct `bid_collateral_operation_fee_params_t`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = GrapheneMirrornetBidCollateralOperationFeeParamsT)]
@@ -1125,6 +1218,14 @@ pub struct BitassetOptionsExt {
     pub black_swan_response_method: Option<u8>,
 }
 
+/// Raw protocol struct `blind_confirmation`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetBlindConfirmation)]
+pub struct BlindConfirmation {
+    pub trx: crate::generated::types::SignedTransaction,
+    pub outputs: Vec<serde_json::Value>,
+}
+
 /// Raw protocol struct `blind_input`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = GrapheneMirrornetBlindInput)]
@@ -1159,6 +1260,23 @@ pub struct BlindOutput {
     pub stealth_memo: Option<crate::generated::types::StealthConfirmation>,
 }
 
+/// Raw protocol struct `blind_receipt`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetBlindReceipt)]
+pub struct BlindReceipt {
+    pub date: String,
+    pub from_key: String,
+    pub from_label: String,
+    pub to_key: String,
+    pub to_label: String,
+    pub amount: crate::generated::types::Asset,
+    pub memo: String,
+    pub control_authority: crate::generated::types::Authority,
+    pub data: serde_json::Value,
+    pub used: bool,
+    pub conf: crate::generated::types::StealthConfirmation,
+}
+
 /// Raw protocol struct `blind_transfer_operation_fee_params_t`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = GrapheneMirrornetBlindTransferOperationFeeParamsT)]
@@ -1183,6 +1301,15 @@ pub struct BlockIdPredicate {
     )]
     #[schema(value_type = String)]
     pub id: Vec<u8>,
+}
+
+/// Raw protocol struct `brain_key_info`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetBrainKeyInfo)]
+pub struct BrainKeyInfo {
+    pub brain_priv_key: String,
+    pub wif_priv_key: String,
+    pub pub_key: String,
 }
 
 /// Raw protocol struct `bucket_object`.
@@ -1410,6 +1537,15 @@ pub struct ChainPropertyObject {
     pub immutable_parameters: crate::generated::types::ImmutableChainParameters,
 }
 
+/// Raw protocol struct `collateral_bid_object`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetCollateralBidObject)]
+pub struct CollateralBidObject {
+    pub id: crate::generated::ids::CollateralBidId,
+    pub bidder: crate::generated::ids::AccountId,
+    pub inv_swan_price: crate::generated::types::Price,
+}
+
 /// Raw protocol struct `commit_create_operation_fee_params_t`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = GrapheneMirrornetCommitCreateOperationFeeParamsT)]
@@ -1425,6 +1561,22 @@ pub struct CommitteeMemberCreateOperationFeeParamsT {
     )]
     #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
     pub fee: u64,
+}
+
+/// Raw protocol struct `committee_member_object`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetCommitteeMemberObject)]
+pub struct CommitteeMemberObject {
+    pub id: crate::generated::ids::CommitteeMemberId,
+    pub committee_member_account: crate::generated::ids::AccountId,
+    pub vote_id: String,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_u64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_u64_as_decimal_string"
+    )]
+    #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
+    pub total_votes: u64,
+    pub url: String,
 }
 
 /// Raw protocol struct `committee_member_update_global_parameters_operation_fee_params_t`.
@@ -2209,6 +2361,15 @@ pub struct GrantPayer {
     pub sponsor: crate::generated::ids::AccountId,
 }
 
+/// Raw protocol struct `history_api_history_operation_detail`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetHistoryApiHistoryOperationDetail)]
+pub struct HistoryApiHistoryOperationDetail {
+    #[schema(schema_with = crate::generated::types::u32_schema)]
+    pub total_count: u32,
+    pub operation_history_objs: Vec<crate::generated::types::OperationHistoryObject>,
+}
+
 /// Raw protocol struct `htlc_create_operation_additional_options_type`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = GrapheneMirrornetHtlcCreateOperationAdditionalOptionsType)]
@@ -2588,6 +2749,15 @@ pub struct OpWrapper {
     pub op: crate::generated::static_variants::Operation,
 }
 
+/// Raw protocol struct `operation_detail`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetOperationDetail)]
+pub struct OperationDetail {
+    pub memo: String,
+    pub description: String,
+    pub op: crate::generated::types::OperationHistoryObject,
+}
+
 /// Raw protocol struct `operation_history_object`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = GrapheneMirrornetOperationHistoryObject)]
@@ -2603,6 +2773,16 @@ pub struct OperationHistoryObject {
     pub virtual_op: u32,
     pub is_virtual: bool,
     pub block_time: String,
+}
+
+/// Raw protocol struct `order_book`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetOrderBook)]
+pub struct OrderBook {
+    pub base: String,
+    pub quote: String,
+    pub bids: Vec<serde_json::Value>,
+    pub asks: Vec<serde_json::Value>,
 }
 
 /// Raw protocol struct `order_history_object`.
@@ -2859,6 +3039,47 @@ pub struct SignedBlock {
     pub extensions: Vec<crate::generated::static_variants::FutureExtensions>,
     pub witness_signature: crate::generated::types::Signature,
     pub transactions: Vec<crate::generated::types::ProcessedTransaction>,
+}
+
+/// Raw protocol struct `signed_block_with_info`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetSignedBlockWithInfo)]
+pub struct SignedBlockWithInfo {
+    #[serde(
+        serialize_with = "open_graphene_core::serialize_bytes_as_hex",
+        deserialize_with = "crate::generated::types::deserialize_fixed_bytes_20_from_hex_string_or_byte_array"
+    )]
+    #[schema(value_type = String)]
+    pub previous: Vec<u8>,
+    pub timestamp: String,
+    pub witness: crate::generated::ids::WitnessId,
+    #[serde(
+        serialize_with = "open_graphene_core::serialize_bytes_as_hex",
+        deserialize_with = "crate::generated::types::deserialize_fixed_bytes_20_from_hex_string_or_byte_array"
+    )]
+    #[schema(value_type = String)]
+    pub transaction_merkle_root: Vec<u8>,
+    pub extensions: Vec<crate::generated::static_variants::FutureExtensions>,
+    pub witness_signature: crate::generated::types::Signature,
+    pub transactions: Vec<crate::generated::types::ProcessedTransaction>,
+    #[serde(
+        serialize_with = "open_graphene_core::serialize_bytes_as_hex",
+        deserialize_with = "crate::generated::types::deserialize_fixed_bytes_20_from_hex_string_or_byte_array"
+    )]
+    #[schema(value_type = String)]
+    pub block_id: Vec<u8>,
+    pub signing_key: String,
+    pub transaction_ids: Vec<Vec<u8>>,
+}
+
+/// Raw protocol struct `signed_message`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetSignedMessage)]
+pub struct SignedMessage {
+    pub message: String,
+    pub meta: serde_json::Value,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub signature: Option<crate::generated::types::Signature>,
 }
 
 /// Raw protocol struct `signed_transaction`.
@@ -3168,6 +3389,19 @@ pub struct VestingBalanceObject {
     pub balance_type: serde_json::Value,
 }
 
+/// Raw protocol struct `vesting_balance_object_with_info`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetVestingBalanceObjectWithInfo)]
+pub struct VestingBalanceObjectWithInfo {
+    pub id: crate::generated::ids::VestingBalanceId,
+    pub owner: crate::generated::ids::AccountId,
+    pub balance: crate::generated::types::Asset,
+    pub policy: serde_json::Value,
+    pub balance_type: serde_json::Value,
+    pub allowed_withdraw: crate::generated::types::Asset,
+    pub allowed_withdraw_time: String,
+}
+
 /// Raw protocol struct `vesting_balance_withdraw_operation_fee_params_t`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = GrapheneMirrornetVestingBalanceWithdrawOperationFeeParamsT)]
@@ -3274,6 +3508,39 @@ pub struct WitnessCreateOperationFeeParamsT {
     pub fee: u64,
 }
 
+/// Raw protocol struct `witness_object`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetWitnessObject)]
+pub struct WitnessObject {
+    pub id: crate::generated::ids::WitnessId,
+    pub witness_account: crate::generated::ids::AccountId,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_u64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_u64_as_decimal_string"
+    )]
+    #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
+    pub last_aslot: u64,
+    pub signing_key: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pay_vb: Option<crate::generated::ids::VestingBalanceId>,
+    pub vote_id: String,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_u64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_u64_as_decimal_string"
+    )]
+    #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
+    pub total_votes: u64,
+    pub url: String,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_decimal_string"
+    )]
+    #[schema(schema_with = crate::generated::types::decimal_integer_schema)]
+    pub total_missed: i64,
+    #[schema(schema_with = crate::generated::types::u32_schema)]
+    pub last_confirmed_block_num: u32,
+}
+
 /// Raw protocol struct `witness_update_operation_fee_params_t`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = GrapheneMirrornetWitnessUpdateOperationFeeParamsT)]
@@ -3296,4 +3563,13 @@ pub struct WorkerCreateOperationFeeParamsT {
     )]
     #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
     pub fee: u64,
+}
+
+/// Raw protocol struct `worker_vote_delta`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = GrapheneMirrornetWorkerVoteDelta)]
+pub struct WorkerVoteDelta {
+    pub vote_for: Vec<crate::generated::ids::WorkerId>,
+    pub vote_against: Vec<crate::generated::ids::WorkerId>,
+    pub vote_abstain: Vec<crate::generated::ids::WorkerId>,
 }

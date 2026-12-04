@@ -593,6 +593,18 @@ impl FcSerialize for crate::generated::types::AdditionalAssetOptions {
     }
 }
 
+impl FcSerialize for crate::generated::types::ApprovalDelta {
+    fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
+        self.active_approvals_to_add.fc_serialize(out)?;
+        self.active_approvals_to_remove.fc_serialize(out)?;
+        self.owner_approvals_to_add.fc_serialize(out)?;
+        self.owner_approvals_to_remove.fc_serialize(out)?;
+        self.key_approvals_to_add.fc_serialize(out)?;
+        self.key_approvals_to_remove.fc_serialize(out)?;
+        Ok(())
+    }
+}
+
 impl FcSerialize for crate::generated::types::AssertOperationFeeParamsT {
     fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
         self.fee.fc_serialize(out)?;
@@ -970,6 +982,19 @@ impl FcSerialize for crate::generated::types::BlockIdPredicate {
     }
 }
 
+impl FcSerialize for crate::generated::types::BrainKeyInfo {
+    fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
+        self.brain_priv_key.fc_serialize(out)?;
+        self.wif_priv_key.fc_serialize(out)?;
+        write_public_key(
+            &self.pub_key,
+            Some(crate::generated::ids::PUBLIC_KEY_PREFIX),
+            out,
+        )?;
+        Ok(())
+    }
+}
+
 impl FcSerialize for crate::generated::types::BurnWorkerInitializer {
     fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
         let _ = out;
@@ -1094,6 +1119,15 @@ impl FcSerialize for crate::generated::types::ChainParametersExt {
     }
 }
 
+impl FcSerialize for crate::generated::types::CollateralBidObject {
+    fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
+        self.id.fc_serialize(out)?;
+        self.bidder.fc_serialize(out)?;
+        self.inv_swan_price.fc_serialize(out)?;
+        Ok(())
+    }
+}
+
 impl FcSerialize for crate::generated::types::CommitCreateOperationFeeParamsT {
     fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
         let _ = out;
@@ -1104,6 +1138,17 @@ impl FcSerialize for crate::generated::types::CommitCreateOperationFeeParamsT {
 impl FcSerialize for crate::generated::types::CommitteeMemberCreateOperationFeeParamsT {
     fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
         self.fee.fc_serialize(out)?;
+        Ok(())
+    }
+}
+
+impl FcSerialize for crate::generated::types::CommitteeMemberObject {
+    fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
+        self.id.fc_serialize(out)?;
+        self.committee_member_account.fc_serialize(out)?;
+        write_vote_id(&self.vote_id, out)?;
+        self.total_votes.fc_serialize(out)?;
+        self.url.fc_serialize(out)?;
         Ok(())
     }
 }
@@ -2428,6 +2473,26 @@ impl FcSerialize for crate::generated::types::WitnessCreateOperationFeeParamsT {
     }
 }
 
+impl FcSerialize for crate::generated::types::WitnessObject {
+    fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
+        self.id.fc_serialize(out)?;
+        self.witness_account.fc_serialize(out)?;
+        self.last_aslot.fc_serialize(out)?;
+        write_public_key(
+            &self.signing_key,
+            Some(crate::generated::ids::PUBLIC_KEY_PREFIX),
+            out,
+        )?;
+        self.pay_vb.fc_serialize(out)?;
+        write_vote_id(&self.vote_id, out)?;
+        self.total_votes.fc_serialize(out)?;
+        self.url.fc_serialize(out)?;
+        self.total_missed.fc_serialize(out)?;
+        self.last_confirmed_block_num.fc_serialize(out)?;
+        Ok(())
+    }
+}
+
 impl FcSerialize for crate::generated::types::WitnessUpdateOperationFeeParamsT {
     fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
         self.fee.fc_serialize(out)?;
@@ -2438,6 +2503,51 @@ impl FcSerialize for crate::generated::types::WitnessUpdateOperationFeeParamsT {
 impl FcSerialize for crate::generated::types::WorkerCreateOperationFeeParamsT {
     fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
         self.fee.fc_serialize(out)?;
+        Ok(())
+    }
+}
+
+impl FcSerialize for crate::generated::types::WorkerVoteDelta {
+    fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
+        write_varint(self.vote_for.len() as u64, out);
+        let mut previous_key: Option<u64> = None;
+        for value in &self.vote_for {
+            let key_parts = parse_protocol_object_id(&value.0, None, None)?;
+            if previous_key.is_some_and(|previous| previous >= key_parts.instance) {
+                return Err(FcSerializeError::UnsupportedValue {
+                    type_name: "Set",
+                    reason: "set values must be sorted and unique",
+                });
+            }
+            previous_key = Some(key_parts.instance);
+            value.fc_serialize(out)?;
+        }
+        write_varint(self.vote_against.len() as u64, out);
+        let mut previous_key: Option<u64> = None;
+        for value in &self.vote_against {
+            let key_parts = parse_protocol_object_id(&value.0, None, None)?;
+            if previous_key.is_some_and(|previous| previous >= key_parts.instance) {
+                return Err(FcSerializeError::UnsupportedValue {
+                    type_name: "Set",
+                    reason: "set values must be sorted and unique",
+                });
+            }
+            previous_key = Some(key_parts.instance);
+            value.fc_serialize(out)?;
+        }
+        write_varint(self.vote_abstain.len() as u64, out);
+        let mut previous_key: Option<u64> = None;
+        for value in &self.vote_abstain {
+            let key_parts = parse_protocol_object_id(&value.0, None, None)?;
+            if previous_key.is_some_and(|previous| previous >= key_parts.instance) {
+                return Err(FcSerializeError::UnsupportedValue {
+                    type_name: "Set",
+                    reason: "set values must be sorted and unique",
+                });
+            }
+            previous_key = Some(key_parts.instance);
+            value.fc_serialize(out)?;
+        }
         Ok(())
     }
 }

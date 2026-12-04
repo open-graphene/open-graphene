@@ -18,9 +18,10 @@ pub mod support;
 pub mod types;
 
 pub use defs::{
-    ChainDef, DependentReturnDef, EnumDef, EnumValueDef, FieldDef, ObjectTypeDef, OperationDef,
-    RpcApiDef, RpcBindingHintsDef, RpcMethodDef, RpcNoticeDef, RpcParamDef, StaticVariantArmDef,
-    StaticVariantDef, StrictModeDef, StructDef, StructKind,
+    ChainDef, DependentReturnDef, DocDef, EnumDef, EnumValueDef, FieldDef, ObjectTypeDef,
+    OperationDef, RpcApiDef, RpcBindingHintsDef, RpcMethodDef, RpcNoticeDef, RpcParamDef,
+    StaticVariantArmDef, StaticVariantDef, StrictModeDef, StructDef, StructKind, WalletApiDef,
+    WalletApiKind, WalletMethodDef, WalletParamDef, WalletParamRole,
 };
 pub use support::{SourceMeta, SupportDef, SupportStatus};
 pub use types::{FcEncoding, JsonShape, OrderingRule, TypeRef};
@@ -45,6 +46,9 @@ pub struct Protocol {
     pub rpc_apis: Vec<RpcApiDef>,
     #[serde(default)]
     pub rpc_methods: Vec<RpcMethodDef>,
+    /// The chain's own command-line wallet, when the spec describes it. Not an API of the node.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wallet_api: Option<WalletApiDef>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub strict_mode: Option<StrictModeDef>,
 }
@@ -76,6 +80,7 @@ mod tests {
             object_types: vec![],
             rpc_apis: vec![],
             rpc_methods: vec![],
+            wallet_api: None,
             strict_mode: None,
         };
 
@@ -177,6 +182,7 @@ mod tests {
                     required: true,
                     default_value: None,
                     nullable: false,
+                    doc: None,
                     source: None,
                     support: None,
                 },
@@ -189,6 +195,7 @@ mod tests {
                     required: false,
                     default_value: Some("optional<bool>()".to_string()),
                     nullable: true,
+                    doc: None,
                     source: None,
                     support: None,
                 },
@@ -206,6 +213,7 @@ mod tests {
                 callback_param_index: None,
                 dependent_return: Some(DependentReturnDef::ObjectByIdVector { id_param_index: 0 }),
             }),
+            doc: None,
             source: None,
             support: None,
         };
@@ -257,6 +265,7 @@ mod tests {
                             required: true,
                             default_value: None,
                             nullable: false,
+                            doc: None,
                             source: None,
                             support: None,
                         },
@@ -267,6 +276,7 @@ mod tests {
                             required: true,
                             default_value: None,
                             nullable: false,
+                            doc: None,
                             source: None,
                             support: None,
                         },
@@ -283,10 +293,12 @@ mod tests {
                         }),
                     }],
                     binding_hints: None,
+                    doc: None,
                     source: None,
                     support: None,
                 },
             ],
+            wallet_api: None,
             strict_mode: None,
         };
 

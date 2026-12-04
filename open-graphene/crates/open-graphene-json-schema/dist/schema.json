@@ -70,6 +70,17 @@
       "items": {
         "$ref": "#/$defs/StructDef"
       }
+    },
+    "walletApi": {
+      "description": "The chain's own command-line wallet, when the spec describes it. Not an API of the node.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WalletApiDef"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -145,6 +156,33 @@
           ]
         }
       ]
+    },
+    "DocDef": {
+      "description": "The doxygen comment written right before a C++ method declaration.\n\nThe sentences are the source's own: wrapped lines are joined with one space, markup such as\n`\\c` or `@p` stays as written, and nothing is added. A parameter's `@param` sentence lives on\nthe parameter.",
+      "type": "object",
+      "properties": {
+        "details": {
+          "description": "The paragraphs after the first, `@note` and `@see` among them, separated by a blank line.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "returns": {
+          "description": "The `@return` or `@returns` sentence.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "description": "The first paragraph of the description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     },
     "EnumDef": {
       "type": "object",
@@ -501,6 +539,16 @@
             }
           ]
         },
+        "doc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DocDef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "isSubscription": {
           "type": "boolean",
           "default": false
@@ -593,6 +641,13 @@
       "type": "object",
       "properties": {
         "defaultValue": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc": {
+          "description": "The parameter's `@param` sentence from the method's doc comment.",
           "type": [
             "string",
             "null"
@@ -1476,6 +1531,161 @@
             "kind",
             "reason"
           ]
+        }
+      ]
+    },
+    "WalletApiDef": {
+      "description": "The chain's command-line wallet API (`graphene::wallet::wallet_api`, `cli_wallet`).\n\nIt is NOT an API of the node: the wallet program serves it, a node never does. Its methods\ndescribe what the chain's own wallet offers, so that another tool can offer the same; nothing\nmay call them over the node's RPC.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/WalletApiKind"
+        },
+        "methods": {
+          "description": "The methods in the order of the class's `FC_API` list.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/WalletMethodDef"
+          }
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceMeta"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "class"
+      ]
+    },
+    "WalletApiKind": {
+      "description": "What kind of API [`WalletApiDef`] describes.",
+      "oneOf": [
+        {
+          "description": "Served by the wallet program on the user's machine; never by a node, never over RPC.",
+          "type": "string",
+          "const": "local_wallet"
+        }
+      ]
+    },
+    "WalletMethodDef": {
+      "type": "object",
+      "properties": {
+        "doc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DocDef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "isConst": {
+          "description": "Whether the C++ declares the method `const`. In this wallet a `const` method reads, and a\nmethod that is not `const` may change something; the flag is what the C++ says, no guess.",
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "params": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/WalletParamDef"
+          }
+        },
+        "returns": {
+          "$ref": "#/$defs/TypeRef"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceMeta"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "isConst",
+        "returns"
+      ]
+    },
+    "WalletParamDef": {
+      "type": "object",
+      "properties": {
+        "cppDefault": {
+          "description": "The C++ default expression exactly as declared, e.g. `false` or `GRAPHENE_SYMBOL`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "defaultValue": {
+          "description": "The default as JSON, when the C++ default can be known without running the wallet.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doc": {
+          "description": "The parameter's `@param` sentence from the method's doc comment.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "index": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "name": {
+          "type": "string"
+        },
+        "required": {
+          "description": "Whether the C++ declaration gives the parameter no default.",
+          "type": "boolean"
+        },
+        "role": {
+          "$ref": "#/$defs/WalletParamRole"
+        },
+        "type": {
+          "$ref": "#/$defs/TypeRef"
+        }
+      },
+      "required": [
+        "index",
+        "name",
+        "type"
+      ]
+    },
+    "WalletParamRole": {
+      "description": "What a wallet parameter means to the wallet itself.",
+      "oneOf": [
+        {
+          "description": "A value the method works with.",
+          "type": "string",
+          "const": "value"
+        },
+        {
+          "description": "`bool broadcast`: only tells the wallet whether to send the transaction it built.",
+          "type": "string",
+          "const": "broadcast"
         }
       ]
     }

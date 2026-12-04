@@ -240,8 +240,10 @@ pub struct AssetFundFeePoolOperation {
     pub from_account: crate::generated::ids::AccountId,
     pub asset_id: crate::generated::ids::AssetId,
     #[serde(
-        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string"
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
     )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
     pub amount: i64,
     pub extensions: Vec<crate::generated::static_variants::FutureExtensions>,
 }
@@ -490,8 +492,10 @@ pub struct WorkerCreateOperation {
     pub work_begin_date: String,
     pub work_end_date: String,
     #[serde(
-        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string"
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
     )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
     pub daily_pay: i64,
     pub name: String,
     pub url: String,
@@ -639,8 +643,10 @@ pub struct FbaDistributeOperation {
     pub account_id: crate::generated::ids::AccountId,
     pub fba_id: crate::generated::ids::ObjectId,
     #[serde(
-        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string"
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
     )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
     pub amount: i64,
 }
 
@@ -792,6 +798,11 @@ pub struct CustomAuthorityCreateOperation {
     pub enabled: bool,
     pub valid_from: String,
     pub valid_to: String,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_u64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_u64_as_decimal_string"
+    )]
+    #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
     pub operation_type: u64,
     pub auth: crate::generated::types::Authority,
     pub restrictions: Vec<crate::generated::types::Restriction>,
@@ -840,6 +851,11 @@ pub const TICKET_CREATE_OPERATION_ID: u32 = 57;
 pub struct TicketCreateOperation {
     pub fee: crate::generated::types::Asset,
     pub account: crate::generated::ids::AccountId,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_u64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_u64_as_decimal_string"
+    )]
+    #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
     pub target_type: u64,
     pub amount: crate::generated::types::Asset,
     pub extensions: Vec<crate::generated::static_variants::FutureExtensions>,
@@ -854,6 +870,11 @@ pub struct TicketUpdateOperation {
     pub fee: crate::generated::types::Asset,
     pub ticket: crate::generated::ids::TicketId,
     pub account: crate::generated::ids::AccountId,
+    #[serde(
+        deserialize_with = "crate::generated::types::deserialize_u64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_u64_as_decimal_string"
+    )]
+    #[schema(schema_with = crate::generated::types::unsigned_decimal_integer_schema)]
     pub target_type: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub amount_for_new_target: Option<crate::generated::types::Asset>,
@@ -939,8 +960,10 @@ pub struct SametFundCreateOperation {
     pub owner_account: crate::generated::ids::AccountId,
     pub asset_type: crate::generated::ids::AssetId,
     #[serde(
-        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string"
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
     )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
     pub balance: i64,
     #[schema(schema_with = crate::generated::types::u32_schema)]
     pub fee_rate: u32,
@@ -1013,16 +1036,20 @@ pub struct CreditOfferCreateOperation {
     pub owner_account: crate::generated::ids::AccountId,
     pub asset_type: crate::generated::ids::AssetId,
     #[serde(
-        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string"
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
     )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
     pub balance: i64,
     #[schema(schema_with = crate::generated::types::u32_schema)]
     pub fee_rate: u32,
     #[schema(schema_with = crate::generated::types::u32_schema)]
     pub max_duration_seconds: u32,
     #[serde(
-        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string"
+        deserialize_with = "crate::generated::types::deserialize_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_i64_as_safe_integer"
     )]
+    #[schema(schema_with = crate::generated::types::safe_integer_schema)]
     pub min_deal_amount: i64,
     pub enabled: bool,
     pub auto_disable_time: String,
@@ -1030,7 +1057,10 @@ pub struct CreditOfferCreateOperation {
         crate::generated::ids::AssetId,
         crate::generated::types::Price,
     )>,
-    pub acceptable_borrowers: Vec<(crate::generated::ids::AccountId, i64)>,
+    pub acceptable_borrowers: Vec<(
+        crate::generated::ids::AccountId,
+        crate::generated::types::ShareAmount,
+    )>,
     pub extensions: Vec<crate::generated::static_variants::FutureExtensions>,
 }
 
@@ -1065,8 +1095,10 @@ pub struct CreditOfferUpdateOperation {
     pub max_duration_seconds: Option<u32>,
     #[serde(
         default,
-        deserialize_with = "crate::generated::types::deserialize_optional_i64_from_number_or_decimal_string"
+        deserialize_with = "crate::generated::types::deserialize_optional_i64_from_number_or_decimal_string",
+        serialize_with = "open_graphene_core::serialize_optional_i64_as_safe_integer"
     )]
+    #[schema(schema_with = crate::generated::types::optional_safe_integer_schema)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub min_deal_amount: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1081,7 +1113,12 @@ pub struct CreditOfferUpdateOperation {
         )>,
     >,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub acceptable_borrowers: Option<Vec<(crate::generated::ids::AccountId, i64)>>,
+    pub acceptable_borrowers: Option<
+        Vec<(
+            crate::generated::ids::AccountId,
+            crate::generated::types::ShareAmount,
+        )>,
+    >,
     pub extensions: Vec<crate::generated::static_variants::FutureExtensions>,
 }
 

@@ -3,7 +3,9 @@ use open_graphene_json_schema::support::{SourceMeta, SupportDef, SupportStatus};
 use open_graphene_json_schema::types::TypeRef;
 
 use crate::config::{GeneratorConfig, RpcApiConfig};
-use crate::extract::{FcApi, RawClass, RawMethod, RawParam, SourceFacts, SourceLoc};
+use crate::extract::{FcApi, RawClass, RawMethod, RawObjectType, RawParam, SourceFacts, SourceLoc};
+use crate::generate::{nested_reflect_for, nested_struct_name};
+use crate::resolve::signature::{json_default_value, method_doc, param_doc};
 use crate::resolve::types::resolve_cpp_type;
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -70,6 +72,7 @@ pub fn resolve_rpc_methods(config: &GeneratorConfig, facts: &SourceFacts) -> Rpc
                 method_name,
                 &fc_api.source,
                 raw_method,
+                facts,
             ));
         }
     }
@@ -118,18 +121,20 @@ fn provisional_rpc_method(
     method_name: &str,
     fc_api_source: &SourceLoc,
     raw_method: Option<&RawMethod>,
+    facts: &SourceFacts,
 ) -> RpcMethodDef {
     let source = raw_method.map_or(fc_api_source, |method| &method.source);
     let params = raw_method
-        .map(rpc_params_from_raw_method)
+        .map(|method| rpc_params_from_raw_method(api_config, method, facts))
         .unwrap_or_default();
     let returns = raw_method.map_or_else(
         || TypeRef::AnyJson {
             reason: Some("signature extraction pending".to_string()),
             source: None,
         },
-        |method| resolve_rpc_return_type(api_config, method),
+        |method| resolve_rpc_return_type(api_config, method, facts),
     );
+    let doc = raw_method.and_then(|method| method_doc(method.doc.as_ref()));
     let support_reason = if raw_method.is_some() {
         "selected in config, present in FC_API, and signature found"
     } else {
@@ -145,6 +150,7 @@ fn provisional_rpc_method(
         is_subscription: false,
         notices: vec![],
         binding_hints: None,
+        doc,
         source: Some(source_meta(method_name, source)),
         support: Some(SupportDef {
             status: SupportStatus::Provisional,
@@ -153,7 +159,11 @@ fn provisional_rpc_method(
     }
 }
 
-fn resolve_rpc_return_type(api_config: &RpcApiConfig, method: &RawMethod) -> TypeRef {
+fn resolve_rpc_return_type(
+    api_config: &RpcApiConfig,
+    method: &RawMethod,
+    facts: &SourceFacts,
+) -> TypeRef {
     if api_config.name == "database" && class_matches(&api_config.api_class, "database_api") {
         if method.name == "get_objects" {
             return TypeRef::Vector {
@@ -178,51 +188,74 @@ fn resolve_rpc_return_type(api_config: &RpcApiConfig, method: &RawMethod) -> Typ
         }
     }
 
-    resolve_cpp_type(&method.return_type)
+    resolve_api_type(api_config, &method.return_type, facts)
 }
 
-fn rpc_params_from_raw_method(method: &RawMethod) -> Vec<RpcParamDef> {
+/// A C++ type of an API method, through [`resolve_cpp_type`]. A name that mapping does not know
+/// may still be a struct declared inside the API class and reflected there
+/// (`history_api::history_operation_detail`): it resolves to that nested struct.
+fn resolve_api_type(api_config: &RpcApiConfig, type_expr: &str, facts: &SourceFacts) -> TypeRef {
+    let resolved = resolve_cpp_type(type_expr);
+    if !matches!(resolved, TypeRef::AnyJson { .. }) {
+        return resolved;
+    }
+
+    let api_class = last_path_segment(&api_config.api_class);
+    let type_name = type_expr
+        .trim()
+        .trim_start_matches("const ")
+        .trim_end_matches('&')
+        .trim();
+    if nested_reflect_for(api_class, type_name, facts).is_some() {
+        return TypeRef::Ref {
+            name: nested_struct_name(api_class, type_name),
+        };
+    }
+
+    resolved
+}
+
+fn rpc_params_from_raw_method(
+    api_config: &RpcApiConfig,
+    method: &RawMethod,
+    facts: &SourceFacts,
+) -> Vec<RpcParamDef> {
     method
         .params
         .iter()
         .enumerate()
-        .map(|(index, param)| rpc_param_from_raw_param(index, param, &method.source))
+        .map(|(index, param)| {
+            let ty = resolve_api_type(api_config, &param.type_expr, facts);
+
+            rpc_param_from_raw_param(index, param, ty, method, &facts.object_types)
+        })
         .collect()
 }
 
-fn rpc_param_from_raw_param(index: usize, param: &RawParam, source: &SourceLoc) -> RpcParamDef {
-    let ty = resolve_cpp_type(&param.type_expr);
+fn rpc_param_from_raw_param(
+    index: usize,
+    param: &RawParam,
+    ty: TypeRef,
+    method: &RawMethod,
+    object_types: &[RawObjectType],
+) -> RpcParamDef {
     let nullable = matches!(ty, TypeRef::Optional { .. });
+    let default_value = json_default_value(param, &ty, object_types);
+
     RpcParamDef {
         index: index as u32,
         name: param.name.clone(),
-        ty,
         required: param.default_value.is_none(),
-        default_value: param
-            .default_value
-            .as_deref()
-            .and_then(json_wire_default_value),
+        default_value,
         nullable,
-        source: Some(source_meta(&param.name, source)),
+        doc: param_doc(method.doc.as_ref(), &param.name),
+        source: Some(source_meta(&param.name, &method.source)),
         support: Some(SupportDef {
             status: SupportStatus::Provisional,
             reason: Some("signature found".to_string()),
         }),
+        ty,
     }
-}
-
-fn json_wire_default_value(cpp_default: &str) -> Option<String> {
-    let value = cpp_default.trim();
-    if value == "true" || value == "false" || value == "null" {
-        return Some(value.to_string());
-    }
-    if value.starts_with('"') && value.ends_with('"') {
-        return Some(value.to_string());
-    }
-    if value.parse::<i64>().is_ok() || value.parse::<f64>().is_ok() {
-        return Some(value.to_string());
-    }
-    None
 }
 
 fn source_meta(name: &str, source: &SourceLoc) -> SourceMeta {
@@ -238,6 +271,7 @@ fn source_meta(name: &str, source: &SourceLoc) -> SourceMeta {
 mod tests {
     use super::*;
     use crate::config::{ChainConfig, OutputConfig, SourceConfig};
+    use crate::extract::{RawDoc, RawParamDoc};
     use std::path::PathBuf;
 
     #[test]
@@ -337,45 +371,63 @@ mod tests {
     }
 
     #[test]
-    fn emits_only_safe_json_wire_default_values() {
-        assert_eq!(json_wire_default_value("100"), Some("100".to_string()));
-        assert_eq!(json_wire_default_value("true"), Some("true".to_string()));
-        assert_eq!(
-            json_wire_default_value("\"memo\""),
-            Some("\"memo\"".to_string())
-        );
-        assert_eq!(json_wire_default_value("optional<bool>()"), None);
-        assert_eq!(
-            json_wire_default_value("application_options::get_default().api_limit"),
-            None
-        );
-    }
-
-    #[test]
-    fn marks_optional_params_nullable_without_cpp_default_value() {
+    fn an_optional_param_is_nullable_and_its_empty_default_is_null() {
         let param = RawParam {
             name: "subscribe".to_string(),
             type_expr: "optional<bool>".to_string(),
             default_value: Some("optional<bool>()".to_string()),
         };
+        let ty = resolve_cpp_type(&param.type_expr);
+        let method = &raw_database_class_with_method("get_objects", vec![param.clone()]).methods[0];
 
-        let rpc_param = rpc_param_from_raw_param(
-            0,
-            &param,
-            &SourceLoc {
-                file: PathBuf::from("database_api.hpp"),
-                line: 20,
-            },
-        );
+        let rpc_param = rpc_param_from_raw_param(0, &param, ty, method, &[]);
 
         assert!(!rpc_param.required);
         assert!(rpc_param.nullable);
-        assert_eq!(rpc_param.default_value, None);
+        assert_eq!(rpc_param.default_value.as_deref(), Some("null"));
         assert_eq!(
             rpc_param.ty,
             TypeRef::Optional {
                 inner: Box::new(TypeRef::Bool)
             }
+        );
+    }
+
+    #[test]
+    fn carries_the_doc_comment_to_the_method_and_its_params() {
+        let config = config_with_methods(vec!["get_account_history"]);
+        let mut facts = facts_with_database_methods(vec!["get_account_history"]);
+        let mut class = raw_database_class_with_method(
+            "get_account_history",
+            vec![RawParam {
+                name: "account_name_or_id".to_string(),
+                type_expr: "const std::string&".to_string(),
+                default_value: None,
+            }],
+        );
+        class.methods[0].doc = Some(RawDoc {
+            summary: Some("Get the history of operations".to_string()),
+            details: None,
+            returns: Some("A list of operations".to_string()),
+            params: vec![RawParamDoc {
+                name: "account_name_or_id".to_string(),
+                text: "The account name or ID".to_string(),
+            }],
+        });
+        facts.classes = vec![class];
+
+        let resolution = resolve_rpc_methods(&config, &facts);
+
+        let method = &resolution.methods[0];
+        let doc = method.doc.as_ref().expect("method doc");
+        assert_eq!(
+            doc.summary.as_deref(),
+            Some("Get the history of operations")
+        );
+        assert_eq!(doc.returns.as_deref(), Some("A list of operations"));
+        assert_eq!(
+            method.params[0].doc.as_deref(),
+            Some("The account name or ID")
         );
     }
 
@@ -402,6 +454,7 @@ mod tests {
                 discover_method: Some("database".to_string()),
                 methods: methods.into_iter().map(str::to_string).collect(),
             }],
+            wallet_api: None,
         }
     }
 
@@ -428,6 +481,7 @@ mod tests {
 
     fn raw_database_class_with_method(method_name: &str, params: Vec<RawParam>) -> RawClass {
         RawClass {
+            extension_aliases: Default::default(),
             name: "database_api".to_string(),
             qualified_name: Some("graphene::app::database_api".to_string()),
             methods: vec![RawMethod {
@@ -435,6 +489,7 @@ mod tests {
                 return_type: "vector<operation_history_object>".to_string(),
                 params,
                 is_const: true,
+                doc: None,
                 source: SourceLoc {
                     file: PathBuf::from("database_api.hpp"),
                     line: 20,

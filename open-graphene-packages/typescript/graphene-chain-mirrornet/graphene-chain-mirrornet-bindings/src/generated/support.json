@@ -2,48 +2,136 @@
   "chain": "mirrornet",
   "dynamicFields": [
     {
-      "path": "/rpcMethods/47/params/0/type/inner",
+      "path": "/rpcMethods/67/params/0/type/inner",
       "reason": "unsupported C++ type mapping: commitment_type"
     },
     {
-      "path": "/rpcMethods/47/params/1/type/inner",
+      "path": "/rpcMethods/67/params/1/type/inner",
       "reason": "unsupported C++ type mapping: commitment_type"
     },
     {
-      "path": "/rpcMethods/49/params/1/type",
+      "path": "/rpcMethods/69/params/1/type",
       "reason": "unsupported C++ type mapping: commitment_type"
     },
     {
-      "path": "/rpcMethods/49/params/4/type",
+      "path": "/rpcMethods/69/params/4/type",
       "reason": "unsupported C++ type mapping: int8_t"
     },
     {
-      "path": "/rpcMethods/52/params/0/type",
+      "path": "/rpcMethods/73/params/0/type",
       "reason": "unsupported C++ type mapping: precomputable_transaction"
     },
     {
-      "path": "/structs/67/fields/1/type",
+      "path": "/structs/4/fields/2/type/inner",
+      "reason": "unsupported C++ type mapping: operation_detail_ex"
+    },
+    {
+      "path": "/structs/9/fields/4/type/inner",
+      "reason": "unstructured Graphene variant type: variant"
+    },
+    {
+      "path": "/structs/24/fields/2/type/value/second",
+      "reason": "unsupported C++ type mapping: price_feed_with_icr"
+    },
+    {
+      "path": "/structs/24/fields/3/type",
+      "reason": "unsupported C++ type mapping: price_feed_with_icr"
+    },
+    {
+      "path": "/structs/24/fields/4/type",
+      "reason": "unsupported C++ type mapping: price_feed_with_icr"
+    },
+    {
+      "path": "/structs/62/fields/3/type/inner",
+      "reason": "unsupported C++ type mapping: linear_vesting_policy"
+    },
+    {
+      "path": "/structs/67/fields/1/type/inner",
+      "reason": "unsupported C++ type mapping: output"
+    },
+    {
+      "path": "/structs/70/fields/8/type",
+      "reason": "unsupported C++ type mapping: stealth_confirmation::memo_data"
+    },
+    {
+      "path": "/structs/75/fields/1/type",
       "reason": "unsupported C++ type mapping: bucket_key"
     },
     {
-      "path": "/structs/163/fields/5/type/inner",
-      "reason": "unsupported C++ type mapping: variant"
+      "path": "/structs/173/fields/5/type/inner",
+      "reason": "unstructured Graphene variant type: variant"
     },
     {
-      "path": "/structs/163/fields/18/type",
+      "path": "/structs/173/fields/18/type",
       "reason": "unsupported C++ type mapping: more_data"
     },
     {
-      "path": "/structs/213/fields/1/type",
+      "path": "/structs/225/fields/2/type/inner",
+      "reason": "unsupported C++ type mapping: order"
+    },
+    {
+      "path": "/structs/225/fields/3/type/inner",
+      "reason": "unsupported C++ type mapping: order"
+    },
+    {
+      "path": "/structs/226/fields/1/type",
       "reason": "unsupported C++ type mapping: history_key"
     },
     {
-      "path": "/structs/277/fields/3/type",
+      "path": "/structs/256/fields/1/type",
+      "reason": "unsupported C++ type mapping: signed_message_meta"
+    },
+    {
+      "path": "/structs/292/fields/3/type",
       "reason": "unsupported C++ type mapping: vesting_policy"
     },
     {
-      "path": "/structs/277/fields/4/type",
+      "path": "/structs/292/fields/4/type",
       "reason": "unsupported C++ type mapping: vesting_balance_type"
+    },
+    {
+      "path": "/structs/293/fields/3/type",
+      "reason": "unsupported C++ type mapping: vesting_policy"
+    },
+    {
+      "path": "/structs/293/fields/4/type",
+      "reason": "unsupported C++ type mapping: vesting_balance_type"
+    },
+    {
+      "path": "/walletApi/methods/2/returns",
+      "reason": "unstructured Graphene variant type: variant"
+    },
+    {
+      "path": "/walletApi/methods/3/returns",
+      "reason": "unstructured Graphene variant type: variant_object"
+    },
+    {
+      "path": "/walletApi/methods/46/returns/inner",
+      "reason": "unstructured Graphene variant type: variant"
+    },
+    {
+      "path": "/walletApi/methods/69/params/6/type",
+      "reason": "unstructured Graphene variant type: variant"
+    },
+    {
+      "path": "/walletApi/methods/94/returns",
+      "reason": "unstructured Graphene variant type: variant"
+    },
+    {
+      "path": "/walletApi/methods/110/params/2/type",
+      "reason": "unstructured Graphene variant type: variant_object"
+    },
+    {
+      "path": "/walletApi/methods/111/params/2/type",
+      "reason": "unstructured Graphene variant type: variant_object"
+    },
+    {
+      "path": "/walletApi/methods/118/params/0/type",
+      "reason": "unstructured Graphene variant type: variant_object"
+    },
+    {
+      "path": "/walletApi/methods/121/returns/inner",
+      "reason": "unstructured Graphene variant type: variant"
     }
   ],
   "operations": [
@@ -1351,6 +1439,132 @@
       "subscription": false
     },
     {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_potential_signatures",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_required_signatures",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_order_book",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_account_limit_orders",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_call_orders",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_settle_orders",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_collateral_bids",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_account_count",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_asset_count",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_witness_by_account",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_witnesses",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "lookup_witness_accounts",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_committee_members",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_committee_member_by_account",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "lookup_committee_member_accounts",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_vesting_balances",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "is_public_key_registered",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_balance_objects",
+      "subscription": false
+    },
+    {
       "api": "history",
       "descriptor": true,
       "highLevel": true,
@@ -1369,6 +1583,20 @@
       "descriptor": true,
       "highLevel": true,
       "method": "get_market_history",
+      "subscription": false
+    },
+    {
+      "api": "history",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_relative_account_history",
+      "subscription": false
+    },
+    {
+      "api": "history",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_account_history_by_operations",
       "subscription": false
     },
     {
@@ -1435,6 +1663,13 @@
       "subscription": false
     },
     {
+      "api": "custom_operations",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_storage_info",
+      "subscription": false
+    },
+    {
       "api": "network_broadcast",
       "descriptor": true,
       "highLevel": true,
@@ -1443,6 +1678,6 @@
     }
   ],
   "schemaVersion": 1,
-  "specSha256": "641392f299bd33bd3a8fb03c3e41dfa79a6c6a518c33d5e46e003d2ee9d3987a",
+  "specSha256": "b9b485325889c31895254b097a4268a3808b63c87f656686b8ca437794248774",
   "stage": "rust-fc-parity"
 }

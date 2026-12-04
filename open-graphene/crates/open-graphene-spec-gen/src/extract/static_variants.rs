@@ -69,9 +69,15 @@ fn extract_typedef_static_variants(
 
     while let Some(relative_start) = source[offset..].find("typedef ") {
         let typedef_start = offset + relative_start;
-        let Some(static_start) = source[typedef_start..]
+        // A static variant's type list holds no `;`, so the typedef ends at the first one. Looking
+        // further would take a later `static_variant` (e.g. `static_variant_map_visitor` in the
+        // wallet's reflect_util.hpp) for this typedef's.
+        let typedef_end = source[typedef_start..]
+            .find(';')
+            .map_or(source.len(), |idx| typedef_start + idx);
+        let typedef_statement = &source[typedef_start..typedef_end];
+        let Some(static_start) = typedef_statement
             .find("static_variant")
-            .or_else(|| source[typedef_start..].find("fc::static_variant"))
             .map(|idx| typedef_start + idx)
         else {
             offset = typedef_start + "typedef ".len();

@@ -85,13 +85,15 @@ test('generated RPC inventory covers reads and imperative methods with distinct 
     const expected = spec.rpcMethods
       .filter(
         (m) =>
-          ['database', 'history', 'orders'].includes(m.apiName) &&
-          /^(get_|lookup_|list_)/.test(m.name) &&
+          ['database', 'history', 'orders', 'custom_operations'].includes(
+            m.apiName,
+          ) &&
+          /^(get_|lookup_|list_|is_)/.test(m.name) &&
           !m.isSubscription,
       )
       .map((m) => m.apiName + '.' + m.name);
     assert.deepEqual(exports.generatedQueryMethods, expected);
-    assert.equal(expected.length, chain === 'mirrornet' ? 45 : 24);
+    assert.equal(expected.length, chain === 'mirrornet' ? 66 : 24);
     assert.equal(
       typeof exports.useNetworkBroadcastBroadcastTransaction,
       'function',
