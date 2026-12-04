@@ -1,0 +1,4222 @@
+{
+  "account_create_authorities": {
+    "prepared": [
+      [
+        5,
+        {
+          "active": {
+            "account_auths": [
+              [
+                "1.2.101",
+                1
+              ]
+            ],
+            "address_auths": [],
+            "key_auths": [],
+            "weight_threshold": 1
+          },
+          "extensions": {},
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "name": "dave-new",
+          "options": {
+            "extensions": [],
+            "memo_key": "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+            "num_committee": 0,
+            "num_witness": 0,
+            "votes": [],
+            "voting_account": "1.2.5"
+          },
+          "owner": {
+            "account_auths": [
+              [
+                "1.2.101",
+                1
+              ]
+            ],
+            "address_auths": [],
+            "key_auths": [],
+            "weight_threshold": 1
+          },
+          "referrer": "1.2.100",
+          "referrer_percent": 0,
+          "registrar": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          5,
+          {
+            "active": {
+              "account_auths": [
+                [
+                  "1.2.101",
+                  1
+                ]
+              ],
+              "address_auths": [],
+              "key_auths": [],
+              "weight_threshold": 1
+            },
+            "extensions": {},
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "name": "dave-new",
+            "options": {
+              "extensions": [],
+              "memo_key": "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+              "num_committee": 0,
+              "num_witness": 0,
+              "votes": [],
+              "voting_account": "1.2.5"
+            },
+            "owner": {
+              "account_auths": [
+                [
+                  "1.2.101",
+                  1
+                ]
+              ],
+              "address_auths": [],
+              "key_auths": [],
+              "weight_threshold": 1
+            },
+            "referrer": "1.2.100",
+            "referrer_percent": 0,
+            "registrar": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "account_create_keys": {
+    "prepared": [
+      [
+        5,
+        {
+          "active": {
+            "account_auths": [],
+            "address_auths": [],
+            "key_auths": [
+              [
+                "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                1
+              ]
+            ],
+            "weight_threshold": 1
+          },
+          "extensions": {},
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "name": "carol-new",
+          "options": {
+            "extensions": [],
+            "memo_key": "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+            "num_committee": 0,
+            "num_witness": 0,
+            "votes": [],
+            "voting_account": "1.2.5"
+          },
+          "owner": {
+            "account_auths": [],
+            "address_auths": [],
+            "key_auths": [
+              [
+                "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                1
+              ]
+            ],
+            "weight_threshold": 1
+          },
+          "referrer": "1.2.101",
+          "referrer_percent": 50,
+          "registrar": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          5,
+          {
+            "active": {
+              "account_auths": [],
+              "address_auths": [],
+              "key_auths": [
+                [
+                  "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                  1
+                ]
+              ],
+              "weight_threshold": 1
+            },
+            "extensions": {},
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "name": "carol-new",
+            "options": {
+              "extensions": [],
+              "memo_key": "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+              "num_committee": 0,
+              "num_witness": 0,
+              "votes": [],
+              "voting_account": "1.2.5"
+            },
+            "owner": {
+              "account_auths": [],
+              "address_auths": [],
+              "key_auths": [
+                [
+                  "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                  1
+                ]
+              ],
+              "weight_threshold": 1
+            },
+            "referrer": "1.2.101",
+            "referrer_percent": 50,
+            "registrar": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "account_transfer": {
+    "prepared": [
+      [
+        9,
+        {
+          "account_id": "1.2.100",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "new_owner": "1.2.101"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          9,
+          {
+            "account_id": "1.2.100",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "new_owner": "1.2.101"
+          }
+        ]
+      ]
+    ]
+  },
+  "account_update_authorities": {
+    "prepared": [
+      [
+        6,
+        {
+          "account": "1.2.100",
+          "active": {
+            "account_auths": [
+              [
+                "1.2.101",
+                1
+              ]
+            ],
+            "address_auths": [],
+            "key_auths": [
+              [
+                "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+                1
+              ]
+            ],
+            "weight_threshold": 2
+          },
+          "extensions": {},
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "owner": {
+            "account_auths": [
+              [
+                "1.2.101",
+                1
+              ]
+            ],
+            "address_auths": [],
+            "key_auths": [
+              [
+                "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+                1
+              ]
+            ],
+            "weight_threshold": 2
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          6,
+          {
+            "account": "1.2.100",
+            "active": {
+              "account_auths": [
+                [
+                  "1.2.101",
+                  1
+                ]
+              ],
+              "address_auths": [],
+              "key_auths": [
+                [
+                  "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+                  1
+                ]
+              ],
+              "weight_threshold": 2
+            },
+            "extensions": {},
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "owner": {
+              "account_auths": [
+                [
+                  "1.2.101",
+                  1
+                ]
+              ],
+              "address_auths": [],
+              "key_auths": [
+                [
+                  "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+                  1
+                ]
+              ],
+              "weight_threshold": 2
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "account_update_options": {
+    "prepared": [
+      [
+        6,
+        {
+          "account": "1.2.100",
+          "extensions": {},
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "new_options": {
+            "extensions": [],
+            "memo_key": "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+            "num_committee": 2,
+            "num_witness": 5,
+            "votes": [
+              "1:30"
+            ],
+            "voting_account": "1.2.101"
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          6,
+          {
+            "account": "1.2.100",
+            "extensions": {},
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "new_options": {
+              "extensions": [],
+              "memo_key": "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+              "num_committee": 2,
+              "num_witness": 5,
+              "votes": [
+                "1:30"
+              ],
+              "voting_account": "1.2.101"
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "account_upgrade": {
+    "prepared": [
+      [
+        8,
+        {
+          "account_to_upgrade": "1.2.100",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "upgrade_to_lifetime_member": true
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          8,
+          {
+            "account_to_upgrade": "1.2.100",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "upgrade_to_lifetime_member": true
+          }
+        ]
+      ]
+    ]
+  },
+  "account_whitelist": {
+    "prepared": [
+      [
+        7,
+        {
+          "account_to_list": "1.2.101",
+          "authorizing_account": "1.2.100",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "new_listing": 2
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          7,
+          {
+            "account_to_list": "1.2.101",
+            "authorizing_account": "1.2.100",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "new_listing": 2
+          }
+        ]
+      ]
+    ]
+  },
+  "assert": {
+    "prepared": [
+      [
+        36,
+        {
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fee_paying_account": "1.2.100",
+          "predicates": [
+            [
+              0,
+              {
+                "account_id": "1.2.101",
+                "name": "bob"
+              }
+            ],
+            [
+              1,
+              {
+                "asset_id": "1.3.1",
+                "symbol": "USD"
+              }
+            ],
+            [
+              2,
+              {
+                "id": "0101010101010101010101010101010101010101"
+              }
+            ]
+          ],
+          "required_auths": [
+            "1.2.101"
+          ]
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          36,
+          {
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_paying_account": "1.2.100",
+            "predicates": [
+              [
+                0,
+                {
+                  "account_id": "1.2.101",
+                  "name": "bob"
+                }
+              ],
+              [
+                1,
+                {
+                  "asset_id": "1.3.1",
+                  "symbol": "USD"
+                }
+              ],
+              [
+                2,
+                {
+                  "id": "0101010101010101010101010101010101010101"
+                }
+              ]
+            ],
+            "required_auths": [
+              "1.2.101"
+            ]
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_claim_fees": {
+    "prepared": [
+      [
+        43,
+        {
+          "amount_to_claim": {
+            "amount": 60,
+            "asset_id": "1.3.1"
+          },
+          "extensions": {},
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "issuer": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          43,
+          {
+            "amount_to_claim": {
+              "amount": 60,
+              "asset_id": "1.3.1"
+            },
+            "extensions": {},
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "issuer": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_claim_pool": {
+    "prepared": [
+      [
+        47,
+        {
+          "amount_to_claim": {
+            "amount": 300,
+            "asset_id": "1.3.0"
+          },
+          "asset_id": "1.3.1",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "issuer": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          47,
+          {
+            "amount_to_claim": {
+              "amount": 300,
+              "asset_id": "1.3.0"
+            },
+            "asset_id": "1.3.1",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "issuer": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_create": {
+    "prepared": [
+      [
+        10,
+        {
+          "common_options": {
+            "blacklist_authorities": [],
+            "blacklist_markets": [],
+            "core_exchange_rate": {
+              "base": {
+                "amount": 1,
+                "asset_id": "1.3.1"
+              },
+              "quote": {
+                "amount": 1,
+                "asset_id": "1.3.0"
+              }
+            },
+            "description": "gold",
+            "extensions": {},
+            "flags": 0,
+            "issuer_permissions": 0,
+            "market_fee_percent": 5,
+            "max_market_fee": 0,
+            "max_supply": 1000000,
+            "whitelist_authorities": [],
+            "whitelist_markets": []
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "is_prediction_market": false,
+          "issuer": "1.2.100",
+          "precision": 3,
+          "symbol": "GOLD"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          10,
+          {
+            "common_options": {
+              "blacklist_authorities": [],
+              "blacklist_markets": [],
+              "core_exchange_rate": {
+                "base": {
+                  "amount": 1,
+                  "asset_id": "1.3.1"
+                },
+                "quote": {
+                  "amount": 1,
+                  "asset_id": "1.3.0"
+                }
+              },
+              "description": "gold",
+              "extensions": {},
+              "flags": 0,
+              "issuer_permissions": 0,
+              "market_fee_percent": 5,
+              "max_market_fee": 0,
+              "max_supply": 1000000,
+              "whitelist_authorities": [],
+              "whitelist_markets": []
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "is_prediction_market": false,
+            "issuer": "1.2.100",
+            "precision": 3,
+            "symbol": "GOLD"
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_fund_fee_pool": {
+    "prepared": [
+      [
+        16,
+        {
+          "amount": 1000,
+          "asset_id": "1.3.1",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "from_account": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          16,
+          {
+            "amount": 1000,
+            "asset_id": "1.3.1",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "from_account": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_global_settle": {
+    "prepared": [
+      [
+        18,
+        {
+          "asset_to_settle": "1.3.1",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "issuer": "1.2.100",
+          "settle_price": {
+            "base": {
+              "amount": 10,
+              "asset_id": "1.3.1"
+            },
+            "quote": {
+              "amount": 25,
+              "asset_id": "1.3.0"
+            }
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          18,
+          {
+            "asset_to_settle": "1.3.1",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "issuer": "1.2.100",
+            "settle_price": {
+              "base": {
+                "amount": 10,
+                "asset_id": "1.3.1"
+              },
+              "quote": {
+                "amount": 25,
+                "asset_id": "1.3.0"
+              }
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_issue": {
+    "prepared": [
+      [
+        14,
+        {
+          "asset_to_issue": {
+            "amount": 500,
+            "asset_id": "1.3.1"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "issue_to_account": "1.2.101",
+          "issuer": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          14,
+          {
+            "asset_to_issue": {
+              "amount": 500,
+              "asset_id": "1.3.1"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "issue_to_account": "1.2.101",
+            "issuer": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_publish_feed": {
+    "prepared": [
+      [
+        19,
+        {
+          "asset_id": "1.3.1",
+          "extensions": {},
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "feed": {
+            "core_exchange_rate": {
+              "base": {
+                "amount": 11,
+                "asset_id": "1.3.1"
+              },
+              "quote": {
+                "amount": 26,
+                "asset_id": "1.3.0"
+              }
+            },
+            "maintenance_collateral_ratio": 1750,
+            "maximum_short_squeeze_ratio": 1100,
+            "settlement_price": {
+              "base": {
+                "amount": 10,
+                "asset_id": "1.3.1"
+              },
+              "quote": {
+                "amount": 25,
+                "asset_id": "1.3.0"
+              }
+            }
+          },
+          "publisher": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          19,
+          {
+            "asset_id": "1.3.1",
+            "extensions": {},
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "feed": {
+              "core_exchange_rate": {
+                "base": {
+                  "amount": 11,
+                  "asset_id": "1.3.1"
+                },
+                "quote": {
+                  "amount": 26,
+                  "asset_id": "1.3.0"
+                }
+              },
+              "maintenance_collateral_ratio": 1750,
+              "maximum_short_squeeze_ratio": 1100,
+              "settlement_price": {
+                "base": {
+                  "amount": 10,
+                  "asset_id": "1.3.1"
+                },
+                "quote": {
+                  "amount": 25,
+                  "asset_id": "1.3.0"
+                }
+              }
+            },
+            "publisher": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_reserve": {
+    "prepared": [
+      [
+        15,
+        {
+          "amount_to_reserve": {
+            "amount": 40,
+            "asset_id": "1.3.1"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "payer": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          15,
+          {
+            "amount_to_reserve": {
+              "amount": 40,
+              "asset_id": "1.3.1"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "payer": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_settle": {
+    "prepared": [
+      [
+        17,
+        {
+          "account": "1.2.100",
+          "amount": {
+            "amount": 70,
+            "asset_id": "1.3.1"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          17,
+          {
+            "account": "1.2.100",
+            "amount": {
+              "amount": 70,
+              "asset_id": "1.3.1"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_update": {
+    "prepared": [
+      [
+        11,
+        {
+          "asset_to_update": "1.3.1",
+          "extensions": {},
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "issuer": "1.2.100",
+          "new_issuer": "1.2.101",
+          "new_options": {
+            "blacklist_authorities": [],
+            "blacklist_markets": [],
+            "core_exchange_rate": {
+              "base": {
+                "amount": 1,
+                "asset_id": "1.3.1"
+              },
+              "quote": {
+                "amount": 1,
+                "asset_id": "1.3.0"
+              }
+            },
+            "description": "the asset after the update",
+            "extensions": {},
+            "flags": 4,
+            "issuer_permissions": 79,
+            "market_fee_percent": 25,
+            "max_market_fee": 9,
+            "max_supply": 2000000,
+            "whitelist_authorities": [],
+            "whitelist_markets": []
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          11,
+          {
+            "asset_to_update": "1.3.1",
+            "extensions": {},
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "issuer": "1.2.100",
+            "new_issuer": "1.2.101",
+            "new_options": {
+              "blacklist_authorities": [],
+              "blacklist_markets": [],
+              "core_exchange_rate": {
+                "base": {
+                  "amount": 1,
+                  "asset_id": "1.3.1"
+                },
+                "quote": {
+                  "amount": 1,
+                  "asset_id": "1.3.0"
+                }
+              },
+              "description": "the asset after the update",
+              "extensions": {},
+              "flags": 4,
+              "issuer_permissions": 79,
+              "market_fee_percent": 25,
+              "max_market_fee": 9,
+              "max_supply": 2000000,
+              "whitelist_authorities": [],
+              "whitelist_markets": []
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_update_bitasset": {
+    "prepared": [
+      [
+        12,
+        {
+          "asset_to_update": "1.3.1",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "issuer": "1.2.100",
+          "new_options": {
+            "extensions": {},
+            "feed_lifetime_sec": 3600,
+            "force_settlement_delay_sec": 600,
+            "force_settlement_offset_percent": 100,
+            "maximum_force_settlement_volume": 2000,
+            "minimum_feeds": 3,
+            "short_backing_asset": "1.3.0"
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          12,
+          {
+            "asset_to_update": "1.3.1",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "issuer": "1.2.100",
+            "new_options": {
+              "extensions": {},
+              "feed_lifetime_sec": 3600,
+              "force_settlement_delay_sec": 600,
+              "force_settlement_offset_percent": 100,
+              "maximum_force_settlement_volume": 2000,
+              "minimum_feeds": 3,
+              "short_backing_asset": "1.3.0"
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_update_feed_producers": {
+    "prepared": [
+      [
+        13,
+        {
+          "asset_to_update": "1.3.1",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "issuer": "1.2.100",
+          "new_feed_producers": [
+            "1.2.100",
+            "1.2.101"
+          ]
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          13,
+          {
+            "asset_to_update": "1.3.1",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "issuer": "1.2.100",
+            "new_feed_producers": [
+              "1.2.100",
+              "1.2.101"
+            ]
+          }
+        ]
+      ]
+    ]
+  },
+  "asset_update_issuer": {
+    "prepared": [
+      [
+        48,
+        {
+          "asset_to_update": "1.3.1",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "issuer": "1.2.100",
+          "new_issuer": "1.2.101"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          48,
+          {
+            "asset_to_update": "1.3.1",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "issuer": "1.2.100",
+            "new_issuer": "1.2.101"
+          }
+        ]
+      ]
+    ]
+  },
+  "balance_claim": {
+    "prepared": [
+      [
+        37,
+        {
+          "balance_owner_key": "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+          "balance_to_claim": "1.15.0",
+          "deposit_to_account": "1.2.100",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "total_claimed": {
+            "amount": 4000,
+            "asset_id": "1.3.0"
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          37,
+          {
+            "balance_owner_key": "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+            "balance_to_claim": "1.15.0",
+            "deposit_to_account": "1.2.100",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "total_claimed": {
+              "amount": 4000,
+              "asset_id": "1.3.0"
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "bid_collateral": {
+    "prepared": [
+      [
+        45,
+        {
+          "additional_collateral": {
+            "amount": 1000,
+            "asset_id": "1.3.0"
+          },
+          "bidder": "1.2.100",
+          "debt_covered": {
+            "amount": 10,
+            "asset_id": "1.3.1"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          45,
+          {
+            "additional_collateral": {
+              "amount": 1000,
+              "asset_id": "1.3.0"
+            },
+            "bidder": "1.2.100",
+            "debt_covered": {
+              "amount": 10,
+              "asset_id": "1.3.1"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "blind_transfer": {
+    "prepared": [
+      [
+        40,
+        {
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "inputs": [
+            {
+              "commitment": "020202020202020202020202020202020202020202020202020202020202020202",
+              "owner": {
+                "account_auths": [],
+                "address_auths": [],
+                "key_auths": [
+                  [
+                    "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                    1
+                  ]
+                ],
+                "weight_threshold": 1
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "commitment": "020202020202020202020202020202020202020202020202020202020202020202",
+              "owner": {
+                "account_auths": [],
+                "address_auths": [],
+                "key_auths": [
+                  [
+                    "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+                    1
+                  ]
+                ],
+                "weight_threshold": 1
+              },
+              "range_proof": "09090909090909090909090909090909090909090909090909090909090909090909090909090909"
+            }
+          ]
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          40,
+          {
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "inputs": [
+              {
+                "commitment": "020202020202020202020202020202020202020202020202020202020202020202",
+                "owner": {
+                  "account_auths": [],
+                  "address_auths": [],
+                  "key_auths": [
+                    [
+                      "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                      1
+                    ]
+                  ],
+                  "weight_threshold": 1
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "commitment": "020202020202020202020202020202020202020202020202020202020202020202",
+                "owner": {
+                  "account_auths": [],
+                  "address_auths": [],
+                  "key_auths": [
+                    [
+                      "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+                      1
+                    ]
+                  ],
+                  "weight_threshold": 1
+                },
+                "range_proof": "09090909090909090909090909090909090909090909090909090909090909090909090909090909"
+              }
+            ]
+          }
+        ]
+      ]
+    ]
+  },
+  "call_order_update": {
+    "prepared": [
+      [
+        3,
+        {
+          "delta_collateral": {
+            "amount": 1000,
+            "asset_id": "1.3.0"
+          },
+          "delta_debt": {
+            "amount": 10,
+            "asset_id": "1.3.1"
+          },
+          "extensions": {},
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "funding_account": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          3,
+          {
+            "delta_collateral": {
+              "amount": 1000,
+              "asset_id": "1.3.0"
+            },
+            "delta_debt": {
+              "amount": 10,
+              "asset_id": "1.3.1"
+            },
+            "extensions": {},
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "funding_account": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "committee_member_create": {
+    "prepared": [
+      [
+        29,
+        {
+          "committee_member_account": "1.2.100",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "url": "https://alice.example"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          29,
+          {
+            "committee_member_account": "1.2.100",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "url": "https://alice.example"
+          }
+        ]
+      ]
+    ]
+  },
+  "committee_member_update": {
+    "prepared": [
+      [
+        30,
+        {
+          "committee_member": "1.5.3",
+          "committee_member_account": "1.2.100",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "new_url": "https://alice.example/new"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          30,
+          {
+            "committee_member": "1.5.3",
+            "committee_member_account": "1.2.100",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "new_url": "https://alice.example/new"
+          }
+        ]
+      ]
+    ]
+  },
+  "committee_member_update_global_parameters": {
+    "prepared": [
+      [
+        31,
+        {
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "new_parameters": {
+            "account_fee_scale_bitshifts": 4,
+            "accounts_per_fee_scale": 1000,
+            "allow_non_member_whitelists": false,
+            "block_interval": 3,
+            "cashback_vesting_period_seconds": 31536000,
+            "cashback_vesting_threshold": 10000000,
+            "committee_proposal_review_period": 3600,
+            "count_non_member_votes": true,
+            "current_fees": {
+              "parameters": [],
+              "scale": 10000
+            },
+            "extensions": {
+              "custom_authority_options": {
+                "max_custom_authorities_per_account": 10,
+                "max_custom_authorities_per_account_op": 3,
+                "max_custom_authority_lifetime_seconds": 7200,
+                "max_custom_authority_restrictions": 10
+              }
+            },
+            "fee_liquidation_threshold": 10000000,
+            "lifetime_referrer_percent_of_fee": 3000,
+            "maintenance_interval": 86400,
+            "maintenance_skip_slots": 3,
+            "max_authority_depth": 2,
+            "max_predicate_opcode": 1,
+            "maximum_asset_feed_publishers": 10,
+            "maximum_asset_whitelist_authorities": 10,
+            "maximum_authority_membership": 10,
+            "maximum_block_size": 2097152,
+            "maximum_committee_count": 1001,
+            "maximum_proposal_lifetime": 2419200,
+            "maximum_time_until_expiration": 86400,
+            "maximum_transaction_size": 98304,
+            "maximum_witness_count": 1001,
+            "network_percent_of_fee": 2000,
+            "reserve_percent_of_fee": 2000,
+            "witness_pay_per_block": 1000000,
+            "worker_budget_per_day": 50000000000
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          31,
+          {
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "new_parameters": {
+              "account_fee_scale_bitshifts": 4,
+              "accounts_per_fee_scale": 1000,
+              "allow_non_member_whitelists": false,
+              "block_interval": 3,
+              "cashback_vesting_period_seconds": 31536000,
+              "cashback_vesting_threshold": 10000000,
+              "committee_proposal_review_period": 3600,
+              "count_non_member_votes": true,
+              "current_fees": {
+                "parameters": [],
+                "scale": 10000
+              },
+              "extensions": {
+                "custom_authority_options": {
+                  "max_custom_authorities_per_account": 10,
+                  "max_custom_authorities_per_account_op": 3,
+                  "max_custom_authority_lifetime_seconds": 7200,
+                  "max_custom_authority_restrictions": 10
+                }
+              },
+              "fee_liquidation_threshold": 10000000,
+              "lifetime_referrer_percent_of_fee": 3000,
+              "maintenance_interval": 86400,
+              "maintenance_skip_slots": 3,
+              "max_authority_depth": 2,
+              "max_predicate_opcode": 1,
+              "maximum_asset_feed_publishers": 10,
+              "maximum_asset_whitelist_authorities": 10,
+              "maximum_authority_membership": 10,
+              "maximum_block_size": 2097152,
+              "maximum_committee_count": 1001,
+              "maximum_proposal_lifetime": 2419200,
+              "maximum_time_until_expiration": 86400,
+              "maximum_transaction_size": 98304,
+              "maximum_witness_count": 1001,
+              "network_percent_of_fee": 2000,
+              "reserve_percent_of_fee": 2000,
+              "witness_pay_per_block": 1000000,
+              "worker_budget_per_day": 50000000000
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "credit_deal_repay": {
+    "prepared": [
+      [
+        73,
+        {
+          "account": "1.2.101",
+          "credit_fee": {
+            "amount": 12,
+            "asset_id": "1.3.0"
+          },
+          "deal_id": "1.22.7",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "repay_amount": {
+            "amount": 1000,
+            "asset_id": "1.3.0"
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          73,
+          {
+            "account": "1.2.101",
+            "credit_fee": {
+              "amount": 12,
+              "asset_id": "1.3.0"
+            },
+            "deal_id": "1.22.7",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "repay_amount": {
+              "amount": 1000,
+              "asset_id": "1.3.0"
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "credit_deal_update": {
+    "prepared": [
+      [
+        76,
+        {
+          "account": "1.2.101",
+          "auto_repay": 2,
+          "deal_id": "1.22.7",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          76,
+          {
+            "account": "1.2.101",
+            "auto_repay": 2,
+            "deal_id": "1.22.7",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "credit_offer_accept": {
+    "prepared": [
+      [
+        72,
+        {
+          "borrow_amount": {
+            "amount": 1000,
+            "asset_id": "1.3.0"
+          },
+          "borrower": "1.2.101",
+          "collateral": {
+            "amount": 50,
+            "asset_id": "1.3.1"
+          },
+          "extensions": {
+            "auto_repay": 1
+          },
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "max_fee_rate": 600,
+          "min_duration_seconds": 3600,
+          "offer_id": "1.21.3"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          72,
+          {
+            "borrow_amount": {
+              "amount": 1000,
+              "asset_id": "1.3.0"
+            },
+            "borrower": "1.2.101",
+            "collateral": {
+              "amount": 50,
+              "asset_id": "1.3.1"
+            },
+            "extensions": {
+              "auto_repay": 1
+            },
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "max_fee_rate": 600,
+            "min_duration_seconds": 3600,
+            "offer_id": "1.21.3"
+          }
+        ]
+      ]
+    ]
+  },
+  "credit_offer_create_default_disable_time": {
+    "prepared": [
+      [
+        69,
+        {
+          "acceptable_borrowers": [
+            [
+              "1.2.101",
+              10000
+            ]
+          ],
+          "acceptable_collateral": [
+            [
+              "1.3.1",
+              {
+                "base": {
+                  "amount": 1,
+                  "asset_id": "1.3.1"
+                },
+                "quote": {
+                  "amount": 30,
+                  "asset_id": "1.3.0"
+                }
+              }
+            ]
+          ],
+          "asset_type": "1.3.0",
+          "auto_disable_time": "2027-05-24T12:00:00",
+          "balance": 50000,
+          "enabled": true,
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fee_rate": 500,
+          "max_duration_seconds": 86400,
+          "min_deal_amount": 100,
+          "owner_account": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          69,
+          {
+            "acceptable_borrowers": [
+              [
+                "1.2.101",
+                10000
+              ]
+            ],
+            "acceptable_collateral": [
+              [
+                "1.3.1",
+                {
+                  "base": {
+                    "amount": 1,
+                    "asset_id": "1.3.1"
+                  },
+                  "quote": {
+                    "amount": 30,
+                    "asset_id": "1.3.0"
+                  }
+                }
+              ]
+            ],
+            "asset_type": "1.3.0",
+            "auto_disable_time": "2027-05-24T12:00:00",
+            "balance": 50000,
+            "enabled": true,
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_rate": 500,
+            "max_duration_seconds": 86400,
+            "min_deal_amount": 100,
+            "owner_account": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "credit_offer_create_given_disable_time": {
+    "prepared": [
+      [
+        69,
+        {
+          "acceptable_borrowers": [],
+          "acceptable_collateral": [],
+          "asset_type": "1.3.0",
+          "auto_disable_time": "2026-06-01T00:00:00",
+          "balance": 50000,
+          "enabled": true,
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fee_rate": 0,
+          "max_duration_seconds": 2592000,
+          "min_deal_amount": 0,
+          "owner_account": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          69,
+          {
+            "acceptable_borrowers": [],
+            "acceptable_collateral": [],
+            "asset_type": "1.3.0",
+            "auto_disable_time": "2026-06-01T00:00:00",
+            "balance": 50000,
+            "enabled": true,
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_rate": 0,
+            "max_duration_seconds": 2592000,
+            "min_deal_amount": 0,
+            "owner_account": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "credit_offer_delete": {
+    "prepared": [
+      [
+        70,
+        {
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "offer_id": "1.21.3",
+          "owner_account": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          70,
+          {
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "offer_id": "1.21.3",
+            "owner_account": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "credit_offer_update": {
+    "prepared": [
+      [
+        71,
+        {
+          "acceptable_borrowers": [
+            [
+              "1.2.101",
+              900
+            ]
+          ],
+          "acceptable_collateral": [
+            [
+              "1.3.1",
+              {
+                "base": {
+                  "amount": 1,
+                  "asset_id": "1.3.1"
+                },
+                "quote": {
+                  "amount": 31,
+                  "asset_id": "1.3.0"
+                }
+              }
+            ]
+          ],
+          "auto_disable_time": "2026-07-01T00:00:00",
+          "delta_amount": {
+            "amount": -100,
+            "asset_id": "1.3.0"
+          },
+          "enabled": false,
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fee_rate": 400,
+          "max_duration_seconds": 3600,
+          "min_deal_amount": 5,
+          "offer_id": "1.21.3",
+          "owner_account": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          71,
+          {
+            "acceptable_borrowers": [
+              [
+                "1.2.101",
+                900
+              ]
+            ],
+            "acceptable_collateral": [
+              [
+                "1.3.1",
+                {
+                  "base": {
+                    "amount": 1,
+                    "asset_id": "1.3.1"
+                  },
+                  "quote": {
+                    "amount": 31,
+                    "asset_id": "1.3.0"
+                  }
+                }
+              ]
+            ],
+            "auto_disable_time": "2026-07-01T00:00:00",
+            "delta_amount": {
+              "amount": -100,
+              "asset_id": "1.3.0"
+            },
+            "enabled": false,
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_rate": 400,
+            "max_duration_seconds": 3600,
+            "min_deal_amount": 5,
+            "offer_id": "1.21.3",
+            "owner_account": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "custom": {
+    "prepared": [
+      [
+        35,
+        {
+          "data": "7061796c6f6164",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "id": 7,
+          "payer": "1.2.100",
+          "required_auths": [
+            "1.2.101"
+          ]
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          35,
+          {
+            "data": "7061796c6f6164",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "id": 7,
+            "payer": "1.2.100",
+            "required_auths": [
+              "1.2.101"
+            ]
+          }
+        ]
+      ]
+    ]
+  },
+  "custom_authority_create_default_period": {
+    "prepared": [
+      [
+        54,
+        {
+          "account": "1.2.100",
+          "auth": {
+            "account_auths": [],
+            "address_auths": [],
+            "key_auths": [
+              [
+                "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                1
+              ]
+            ],
+            "weight_threshold": 1
+          },
+          "enabled": true,
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "operation_type": "0",
+          "restrictions": [],
+          "valid_from": "2026-05-25T12:00:00",
+          "valid_to": "2026-05-25T14:00:00"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          54,
+          {
+            "account": "1.2.100",
+            "auth": {
+              "account_auths": [],
+              "address_auths": [],
+              "key_auths": [
+                [
+                  "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                  1
+                ]
+              ],
+              "weight_threshold": 1
+            },
+            "enabled": true,
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "operation_type": "0",
+            "restrictions": [],
+            "valid_from": "2026-05-25T12:00:00",
+            "valid_to": "2026-05-25T14:00:00"
+          }
+        ]
+      ]
+    ]
+  },
+  "custom_authority_create_given_period": {
+    "prepared": [
+      [
+        54,
+        {
+          "account": "1.2.100",
+          "auth": {
+            "account_auths": [
+              [
+                "1.2.101",
+                1
+              ]
+            ],
+            "address_auths": [],
+            "key_auths": [],
+            "weight_threshold": 1
+          },
+          "enabled": true,
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "operation_type": "0",
+          "restrictions": [],
+          "valid_from": "2026-06-01T00:00:00",
+          "valid_to": "2026-06-02T00:00:00"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          54,
+          {
+            "account": "1.2.100",
+            "auth": {
+              "account_auths": [
+                [
+                  "1.2.101",
+                  1
+                ]
+              ],
+              "address_auths": [],
+              "key_auths": [],
+              "weight_threshold": 1
+            },
+            "enabled": true,
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "operation_type": "0",
+            "restrictions": [],
+            "valid_from": "2026-06-01T00:00:00",
+            "valid_to": "2026-06-02T00:00:00"
+          }
+        ]
+      ]
+    ]
+  },
+  "custom_authority_delete": {
+    "prepared": [
+      [
+        56,
+        {
+          "account": "1.2.100",
+          "authority_to_delete": "1.17.2",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          56,
+          {
+            "account": "1.2.100",
+            "authority_to_delete": "1.17.2",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "custom_authority_update": {
+    "prepared": [
+      [
+        55,
+        {
+          "account": "1.2.100",
+          "authority_to_update": "1.17.2",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "new_auth": {
+            "account_auths": [],
+            "address_auths": [],
+            "key_auths": [
+              [
+                "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+                1
+              ]
+            ],
+            "weight_threshold": 1
+          },
+          "new_enabled": false,
+          "new_valid_from": "2026-06-01T00:00:00",
+          "new_valid_to": "2026-06-03T00:00:00",
+          "restrictions_to_add": [],
+          "restrictions_to_remove": [
+            1
+          ]
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          55,
+          {
+            "account": "1.2.100",
+            "authority_to_update": "1.17.2",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "new_auth": {
+              "account_auths": [],
+              "address_auths": [],
+              "key_auths": [
+                [
+                  "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+                  1
+                ]
+              ],
+              "weight_threshold": 1
+            },
+            "new_enabled": false,
+            "new_valid_from": "2026-06-01T00:00:00",
+            "new_valid_to": "2026-06-03T00:00:00",
+            "restrictions_to_add": [],
+            "restrictions_to_remove": [
+              1
+            ]
+          }
+        ]
+      ]
+    ]
+  },
+  "htlc_create": {
+    "prepared": [
+      [
+        49,
+        {
+          "amount": {
+            "amount": 90,
+            "asset_id": "1.3.0"
+          },
+          "claim_period_seconds": 7200,
+          "extensions": {},
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "from": "1.2.100",
+          "preimage_hash": [
+            2,
+            "03b8b5db3af00e3ecabea023c3b20d32104f3415db45f130fecb5002a9020609"
+          ],
+          "preimage_size": 12,
+          "to": "1.2.101"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          49,
+          {
+            "amount": {
+              "amount": 90,
+              "asset_id": "1.3.0"
+            },
+            "claim_period_seconds": 7200,
+            "extensions": {},
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "from": "1.2.100",
+            "preimage_hash": [
+              2,
+              "03b8b5db3af00e3ecabea023c3b20d32104f3415db45f130fecb5002a9020609"
+            ],
+            "preimage_size": 12,
+            "to": "1.2.101"
+          }
+        ]
+      ]
+    ]
+  },
+  "htlc_extend": {
+    "prepared": [
+      [
+        52,
+        {
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "htlc_id": "1.16.4",
+          "seconds_to_add": 1800,
+          "update_issuer": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          52,
+          {
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "htlc_id": "1.16.4",
+            "seconds_to_add": 1800,
+            "update_issuer": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "htlc_redeem": {
+    "prepared": [
+      [
+        50,
+        {
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "htlc_id": "1.16.4",
+          "preimage": "74686520707265696d616765",
+          "redeemer": "1.2.101"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          50,
+          {
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "htlc_id": "1.16.4",
+            "preimage": "74686520707265696d616765",
+            "redeemer": "1.2.101"
+          }
+        ]
+      ]
+    ]
+  },
+  "limit_order_cancel": {
+    "prepared": [
+      [
+        2,
+        {
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fee_paying_account": "1.2.100",
+          "order": "1.7.42"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          2,
+          {
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_paying_account": "1.2.100",
+            "order": "1.7.42"
+          }
+        ]
+      ]
+    ]
+  },
+  "limit_order_create": {
+    "prepared": [
+      [
+        1,
+        {
+          "amount_to_sell": {
+            "amount": 1000,
+            "asset_id": "1.3.0"
+          },
+          "expiration": "2026-05-25T12:10:00",
+          "extensions": {},
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fill_or_kill": true,
+          "min_to_receive": {
+            "amount": 30,
+            "asset_id": "1.3.1"
+          },
+          "seller": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          1,
+          {
+            "amount_to_sell": {
+              "amount": 1000,
+              "asset_id": "1.3.0"
+            },
+            "expiration": "2026-05-25T12:10:00",
+            "extensions": {},
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fill_or_kill": true,
+            "min_to_receive": {
+              "amount": 30,
+              "asset_id": "1.3.1"
+            },
+            "seller": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "limit_order_update": {
+    "prepared": [
+      [
+        77,
+        {
+          "delta_amount_to_sell": {
+            "amount": 50,
+            "asset_id": "1.3.0"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "new_price": {
+            "base": {
+              "amount": 10,
+              "asset_id": "1.3.1"
+            },
+            "quote": {
+              "amount": 25,
+              "asset_id": "1.3.0"
+            }
+          },
+          "order": "1.7.42",
+          "seller": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          77,
+          {
+            "delta_amount_to_sell": {
+              "amount": 50,
+              "asset_id": "1.3.0"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "new_price": {
+              "base": {
+                "amount": 10,
+                "asset_id": "1.3.1"
+              },
+              "quote": {
+                "amount": 25,
+                "asset_id": "1.3.0"
+              }
+            },
+            "order": "1.7.42",
+            "seller": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "limit_order_update_extend": {
+    "prepared": [
+      [
+        77,
+        {
+          "delta_amount_to_sell": {
+            "amount": -20,
+            "asset_id": "1.3.0"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "new_expiration": "2026-05-25T12:15:00",
+          "order": "1.7.42",
+          "seller": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          77,
+          {
+            "delta_amount_to_sell": {
+              "amount": -20,
+              "asset_id": "1.3.0"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "new_expiration": "2026-05-25T12:15:00",
+            "order": "1.7.42",
+            "seller": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "liquidity_pool_create": {
+    "prepared": [
+      [
+        59,
+        {
+          "account": "1.2.100",
+          "asset_a": "1.3.0",
+          "asset_b": "1.3.1",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "share_asset": "1.3.2",
+          "taker_fee_percent": 30,
+          "withdrawal_fee_percent": 10
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          59,
+          {
+            "account": "1.2.100",
+            "asset_a": "1.3.0",
+            "asset_b": "1.3.1",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "share_asset": "1.3.2",
+            "taker_fee_percent": 30,
+            "withdrawal_fee_percent": 10
+          }
+        ]
+      ]
+    ]
+  },
+  "liquidity_pool_delete": {
+    "prepared": [
+      [
+        60,
+        {
+          "account": "1.2.100",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "pool": "1.19.1"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          60,
+          {
+            "account": "1.2.100",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "pool": "1.19.1"
+          }
+        ]
+      ]
+    ]
+  },
+  "liquidity_pool_deposit": {
+    "prepared": [
+      [
+        61,
+        {
+          "account": "1.2.100",
+          "amount_a": {
+            "amount": 100,
+            "asset_id": "1.3.0"
+          },
+          "amount_b": {
+            "amount": 4,
+            "asset_id": "1.3.1"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "pool": "1.19.1"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          61,
+          {
+            "account": "1.2.100",
+            "amount_a": {
+              "amount": 100,
+              "asset_id": "1.3.0"
+            },
+            "amount_b": {
+              "amount": 4,
+              "asset_id": "1.3.1"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "pool": "1.19.1"
+          }
+        ]
+      ]
+    ]
+  },
+  "liquidity_pool_exchange": {
+    "prepared": [
+      [
+        63,
+        {
+          "account": "1.2.100",
+          "amount_to_sell": {
+            "amount": 100,
+            "asset_id": "1.3.0"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "min_to_receive": {
+            "amount": 3,
+            "asset_id": "1.3.1"
+          },
+          "pool": "1.19.1"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          63,
+          {
+            "account": "1.2.100",
+            "amount_to_sell": {
+              "amount": 100,
+              "asset_id": "1.3.0"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "min_to_receive": {
+              "amount": 3,
+              "asset_id": "1.3.1"
+            },
+            "pool": "1.19.1"
+          }
+        ]
+      ]
+    ]
+  },
+  "liquidity_pool_update": {
+    "prepared": [
+      [
+        75,
+        {
+          "account": "1.2.100",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "pool": "1.19.1",
+          "taker_fee_percent": 40,
+          "withdrawal_fee_percent": 20
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          75,
+          {
+            "account": "1.2.100",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "pool": "1.19.1",
+            "taker_fee_percent": 40,
+            "withdrawal_fee_percent": 20
+          }
+        ]
+      ]
+    ]
+  },
+  "liquidity_pool_withdraw": {
+    "prepared": [
+      [
+        62,
+        {
+          "account": "1.2.100",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "pool": "1.19.1",
+          "share_amount": {
+            "amount": 55,
+            "asset_id": "1.3.2"
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          62,
+          {
+            "account": "1.2.100",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "pool": "1.19.1",
+            "share_amount": {
+              "amount": 55,
+              "asset_id": "1.3.2"
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "override_transfer": {
+    "prepared": [
+      [
+        38,
+        {
+          "amount": {
+            "amount": 80,
+            "asset_id": "1.3.1"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "from": "1.2.101",
+          "issuer": "1.2.100",
+          "to": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          38,
+          {
+            "amount": {
+              "amount": 80,
+              "asset_id": "1.3.1"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "from": "1.2.101",
+            "issuer": "1.2.100",
+            "to": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "proposal_create": {
+    "prepared": [
+      [
+        0,
+        {
+          "amount": {
+            "amount": 100,
+            "asset_id": "1.3.0"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "from": "1.2.100",
+          "to": "1.2.101"
+        }
+      ],
+      [
+        22,
+        {
+          "expiration_time": "2026-05-25T14:00:00",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fee_paying_account": "1.2.100",
+          "proposed_ops": [
+            {
+              "op": [
+                0,
+                {
+                  "amount": {
+                    "amount": 100,
+                    "asset_id": "1.3.0"
+                  },
+                  "extensions": [],
+                  "fee": {
+                    "amount": 7,
+                    "asset_id": "1.3.0"
+                  },
+                  "from": "1.2.100",
+                  "to": "1.2.101"
+                }
+              ]
+            },
+            {
+              "op": [
+                2,
+                {
+                  "extensions": [],
+                  "fee": {
+                    "amount": 7,
+                    "asset_id": "1.3.0"
+                  },
+                  "fee_paying_account": "1.2.100",
+                  "order": "1.7.42"
+                }
+              ]
+            }
+          ],
+          "review_period_seconds": 600
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          0,
+          {
+            "amount": {
+              "amount": 100,
+              "asset_id": "1.3.0"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "from": "1.2.100",
+            "to": "1.2.101"
+          }
+        ],
+        [
+          2,
+          {
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_paying_account": "1.2.100",
+            "order": "1.7.42"
+          }
+        ]
+      ],
+      [
+        [
+          0,
+          {
+            "amount": {
+              "amount": 100,
+              "asset_id": "1.3.0"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "from": "1.2.100",
+            "to": "1.2.101"
+          }
+        ],
+        [
+          22,
+          {
+            "expiration_time": "2026-05-25T14:00:00",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_paying_account": "1.2.100",
+            "proposed_ops": [
+              {
+                "op": [
+                  0,
+                  {
+                    "amount": {
+                      "amount": 100,
+                      "asset_id": "1.3.0"
+                    },
+                    "extensions": [],
+                    "fee": {
+                      "amount": 7,
+                      "asset_id": "1.3.0"
+                    },
+                    "from": "1.2.100",
+                    "to": "1.2.101"
+                  }
+                ]
+              },
+              {
+                "op": [
+                  2,
+                  {
+                    "extensions": [],
+                    "fee": {
+                      "amount": 7,
+                      "asset_id": "1.3.0"
+                    },
+                    "fee_paying_account": "1.2.100",
+                    "order": "1.7.42"
+                  }
+                ]
+              }
+            ],
+            "review_period_seconds": 600
+          }
+        ]
+      ]
+    ]
+  },
+  "proposal_delete": {
+    "prepared": [
+      [
+        24,
+        {
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fee_paying_account": "1.2.100",
+          "proposal": "1.10.5",
+          "using_owner_authority": true
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          24,
+          {
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_paying_account": "1.2.100",
+            "proposal": "1.10.5",
+            "using_owner_authority": true
+          }
+        ]
+      ]
+    ]
+  },
+  "proposal_update": {
+    "prepared": [
+      [
+        23,
+        {
+          "active_approvals_to_add": [
+            "1.2.101"
+          ],
+          "active_approvals_to_remove": [
+            "1.2.100"
+          ],
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fee_paying_account": "1.2.100",
+          "key_approvals_to_add": [
+            "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj"
+          ],
+          "key_approvals_to_remove": [
+            "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV"
+          ],
+          "owner_approvals_to_add": [
+            "1.2.101"
+          ],
+          "owner_approvals_to_remove": [
+            "1.2.100"
+          ],
+          "proposal": "1.10.5"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          23,
+          {
+            "active_approvals_to_add": [
+              "1.2.101"
+            ],
+            "active_approvals_to_remove": [
+              "1.2.100"
+            ],
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_paying_account": "1.2.100",
+            "key_approvals_to_add": [
+              "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj"
+            ],
+            "key_approvals_to_remove": [
+              "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV"
+            ],
+            "owner_approvals_to_add": [
+              "1.2.101"
+            ],
+            "owner_approvals_to_remove": [
+              "1.2.100"
+            ],
+            "proposal": "1.10.5"
+          }
+        ]
+      ]
+    ]
+  },
+  "samet_fund_borrow": {
+    "prepared": [
+      [
+        67,
+        {
+          "borrow_amount": {
+            "amount": 700,
+            "asset_id": "1.3.0"
+          },
+          "borrower": "1.2.101",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fund_id": "1.20.2"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          67,
+          {
+            "borrow_amount": {
+              "amount": 700,
+              "asset_id": "1.3.0"
+            },
+            "borrower": "1.2.101",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fund_id": "1.20.2"
+          }
+        ]
+      ]
+    ]
+  },
+  "samet_fund_create": {
+    "prepared": [
+      [
+        64,
+        {
+          "asset_type": "1.3.0",
+          "balance": 10000,
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fee_rate": 300,
+          "owner_account": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          64,
+          {
+            "asset_type": "1.3.0",
+            "balance": 10000,
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_rate": 300,
+            "owner_account": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "samet_fund_delete": {
+    "prepared": [
+      [
+        65,
+        {
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fund_id": "1.20.2",
+          "owner_account": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          65,
+          {
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fund_id": "1.20.2",
+            "owner_account": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "samet_fund_repay": {
+    "prepared": [
+      [
+        68,
+        {
+          "account": "1.2.101",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fund_fee": {
+            "amount": 3,
+            "asset_id": "1.3.0"
+          },
+          "fund_id": "1.20.2",
+          "repay_amount": {
+            "amount": 700,
+            "asset_id": "1.3.0"
+          }
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          68,
+          {
+            "account": "1.2.101",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fund_fee": {
+              "amount": 3,
+              "asset_id": "1.3.0"
+            },
+            "fund_id": "1.20.2",
+            "repay_amount": {
+              "amount": 700,
+              "asset_id": "1.3.0"
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "samet_fund_update": {
+    "prepared": [
+      [
+        66,
+        {
+          "delta_amount": {
+            "amount": 500,
+            "asset_id": "1.3.0"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "fund_id": "1.20.2",
+          "new_fee_rate": 350,
+          "owner_account": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          66,
+          {
+            "delta_amount": {
+              "amount": 500,
+              "asset_id": "1.3.0"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fund_id": "1.20.2",
+            "new_fee_rate": 350,
+            "owner_account": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "ticket_create": {
+    "prepared": [
+      [
+        57,
+        {
+          "account": "1.2.100",
+          "amount": {
+            "amount": 5000,
+            "asset_id": "1.3.0"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "target_type": "2"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          57,
+          {
+            "account": "1.2.100",
+            "amount": {
+              "amount": 5000,
+              "asset_id": "1.3.0"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "target_type": "2"
+          }
+        ]
+      ]
+    ]
+  },
+  "ticket_update": {
+    "prepared": [
+      [
+        58,
+        {
+          "account": "1.2.100",
+          "amount_for_new_target": {
+            "amount": 1000,
+            "asset_id": "1.3.0"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "target_type": "3",
+          "ticket": "1.18.4"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          58,
+          {
+            "account": "1.2.100",
+            "amount_for_new_target": {
+              "amount": 1000,
+              "asset_id": "1.3.0"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "target_type": "3",
+            "ticket": "1.18.4"
+          }
+        ]
+      ]
+    ]
+  },
+  "ticket_update_whole": {
+    "prepared": [
+      [
+        58,
+        {
+          "account": "1.2.100",
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "target_type": "0",
+          "ticket": "1.18.4"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          58,
+          {
+            "account": "1.2.100",
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "target_type": "0",
+            "ticket": "1.18.4"
+          }
+        ]
+      ]
+    ]
+  },
+  "transaction_two_operations": {
+    "prepared": [
+      [
+        2,
+        {
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.1"
+          },
+          "fee_paying_account": "1.2.100",
+          "order": "1.7.42"
+        }
+      ],
+      [
+        2,
+        {
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.1"
+          },
+          "fee_paying_account": "1.2.100",
+          "order": "1.7.42"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          2,
+          {
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_paying_account": "1.2.100",
+            "order": "1.7.42"
+          }
+        ],
+        [
+          2,
+          {
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "fee_paying_account": "1.2.100",
+            "order": "1.7.42"
+          }
+        ]
+      ]
+    ]
+  },
+  "transfer_decimal_by_names": {
+    "prepared": [
+      [
+        0,
+        {
+          "amount": {
+            "amount": 12500,
+            "asset_id": "1.3.1"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.1"
+          },
+          "from": "1.2.100",
+          "to": "1.2.101"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          0,
+          {
+            "amount": {
+              "amount": 12500,
+              "asset_id": "1.3.1"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.1"
+            },
+            "from": "1.2.100",
+            "memo": null,
+            "to": "1.2.101"
+          }
+        ]
+      ]
+    ]
+  },
+  "transfer_from_blind": {
+    "prepared": [
+      [
+        41,
+        {
+          "amount": {
+            "amount": 900,
+            "asset_id": "1.3.0"
+          },
+          "blinding_factor": "0505050505050505050505050505050505050505050505050505050505050505",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "inputs": [
+            {
+              "commitment": "020202020202020202020202020202020202020202020202020202020202020202",
+              "owner": {
+                "account_auths": [],
+                "address_auths": [],
+                "key_auths": [
+                  [
+                    "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                    1
+                  ]
+                ],
+                "weight_threshold": 1
+              }
+            }
+          ],
+          "to": "1.2.101"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          41,
+          {
+            "amount": {
+              "amount": 900,
+              "asset_id": "1.3.0"
+            },
+            "blinding_factor": "0505050505050505050505050505050505050505050505050505050505050505",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "inputs": [
+              {
+                "commitment": "020202020202020202020202020202020202020202020202020202020202020202",
+                "owner": {
+                  "account_auths": [],
+                  "address_auths": [],
+                  "key_auths": [
+                    [
+                      "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                      1
+                    ]
+                  ],
+                  "weight_threshold": 1
+                }
+              }
+            ],
+            "to": "1.2.101"
+          }
+        ]
+      ]
+    ]
+  },
+  "transfer_raw": {
+    "prepared": [
+      [
+        0,
+        {
+          "amount": {
+            "amount": 12345,
+            "asset_id": "1.3.0"
+          },
+          "extensions": [],
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "from": "1.2.100",
+          "to": "1.2.101"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          0,
+          {
+            "amount": {
+              "amount": 12345,
+              "asset_id": "1.3.0"
+            },
+            "extensions": [],
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "from": "1.2.100",
+            "memo": null,
+            "to": "1.2.101"
+          }
+        ]
+      ]
+    ]
+  },
+  "transfer_to_blind": {
+    "prepared": [
+      [
+        39,
+        {
+          "amount": {
+            "amount": 1000,
+            "asset_id": "1.3.0"
+          },
+          "blinding_factor": "0505050505050505050505050505050505050505050505050505050505050505",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "from": "1.2.100",
+          "outputs": [
+            {
+              "commitment": "020202020202020202020202020202020202020202020202020202020202020202",
+              "owner": {
+                "account_auths": [],
+                "address_auths": [],
+                "key_auths": [
+                  [
+                    "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                    1
+                  ]
+                ],
+                "weight_threshold": 1
+              },
+              "range_proof": "09090909090909090909090909090909090909090909090909090909090909090909090909090909"
+            }
+          ]
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          39,
+          {
+            "amount": {
+              "amount": 1000,
+              "asset_id": "1.3.0"
+            },
+            "blinding_factor": "0505050505050505050505050505050505050505050505050505050505050505",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "from": "1.2.100",
+            "outputs": [
+              {
+                "commitment": "020202020202020202020202020202020202020202020202020202020202020202",
+                "owner": {
+                  "account_auths": [],
+                  "address_auths": [],
+                  "key_auths": [
+                    [
+                      "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+                      1
+                    ]
+                  ],
+                  "weight_threshold": 1
+                },
+                "range_proof": "09090909090909090909090909090909090909090909090909090909090909090909090909090909"
+              }
+            ]
+          }
+        ]
+      ]
+    ]
+  },
+  "vesting_balance_create_cdd_given_start": {
+    "prepared": [
+      [
+        32,
+        {
+          "amount": {
+            "amount": 1000,
+            "asset_id": "1.3.0"
+          },
+          "creator": "1.2.100",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "owner": "1.2.101",
+          "policy": [
+            1,
+            {
+              "start_claim": "2026-06-01T00:00:00",
+              "vesting_seconds": 86400
+            }
+          ]
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          32,
+          {
+            "amount": {
+              "amount": 1000,
+              "asset_id": "1.3.0"
+            },
+            "creator": "1.2.100",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "owner": "1.2.101",
+            "policy": [
+              1,
+              {
+                "start_claim": "2026-06-01T00:00:00",
+                "vesting_seconds": 86400
+              }
+            ]
+          }
+        ]
+      ]
+    ]
+  },
+  "vesting_balance_create_instant": {
+    "prepared": [
+      [
+        32,
+        {
+          "amount": {
+            "amount": 1000,
+            "asset_id": "1.3.0"
+          },
+          "creator": "1.2.100",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "owner": "1.2.101",
+          "policy": [
+            2,
+            {}
+          ]
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          32,
+          {
+            "amount": {
+              "amount": 1000,
+              "asset_id": "1.3.0"
+            },
+            "creator": "1.2.100",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "owner": "1.2.101",
+            "policy": [
+              2,
+              {}
+            ]
+          }
+        ]
+      ]
+    ]
+  },
+  "vesting_balance_create_linear_default_start": {
+    "prepared": [
+      [
+        32,
+        {
+          "amount": {
+            "amount": 1000,
+            "asset_id": "1.3.0"
+          },
+          "creator": "1.2.100",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "owner": "1.2.101",
+          "policy": [
+            0,
+            {
+              "begin_timestamp": "2026-05-25T12:00:00",
+              "vesting_cliff_seconds": 3600,
+              "vesting_duration_seconds": 86400
+            }
+          ]
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          32,
+          {
+            "amount": {
+              "amount": 1000,
+              "asset_id": "1.3.0"
+            },
+            "creator": "1.2.100",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "owner": "1.2.101",
+            "policy": [
+              0,
+              {
+                "begin_timestamp": "2026-05-25T12:00:00",
+                "vesting_cliff_seconds": 3600,
+                "vesting_duration_seconds": 86400
+              }
+            ]
+          }
+        ]
+      ]
+    ]
+  },
+  "vesting_balance_withdraw": {
+    "prepared": [
+      [
+        33,
+        {
+          "amount": {
+            "amount": 250,
+            "asset_id": "1.3.0"
+          },
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "owner": "1.2.101",
+          "vesting_balance": "1.13.9"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          33,
+          {
+            "amount": {
+              "amount": 250,
+              "asset_id": "1.3.0"
+            },
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "owner": "1.2.101",
+            "vesting_balance": "1.13.9"
+          }
+        ]
+      ]
+    ]
+  },
+  "withdraw_permission_claim": {
+    "prepared": [
+      [
+        27,
+        {
+          "amount_to_withdraw": {
+            "amount": 100,
+            "asset_id": "1.3.0"
+          },
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "withdraw_from_account": "1.2.100",
+          "withdraw_permission": "1.12.3",
+          "withdraw_to_account": "1.2.101"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          27,
+          {
+            "amount_to_withdraw": {
+              "amount": 100,
+              "asset_id": "1.3.0"
+            },
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "withdraw_from_account": "1.2.100",
+            "withdraw_permission": "1.12.3",
+            "withdraw_to_account": "1.2.101"
+          }
+        ]
+      ]
+    ]
+  },
+  "withdraw_permission_create_default_start": {
+    "prepared": [
+      [
+        25,
+        {
+          "authorized_account": "1.2.101",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "period_start_time": "2026-05-25T12:05:00",
+          "periods_until_expiration": 12,
+          "withdraw_from_account": "1.2.100",
+          "withdrawal_limit": {
+            "amount": 100,
+            "asset_id": "1.3.0"
+          },
+          "withdrawal_period_sec": 3600
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          25,
+          {
+            "authorized_account": "1.2.101",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "period_start_time": "2026-05-25T12:05:00",
+            "periods_until_expiration": 12,
+            "withdraw_from_account": "1.2.100",
+            "withdrawal_limit": {
+              "amount": 100,
+              "asset_id": "1.3.0"
+            },
+            "withdrawal_period_sec": 3600
+          }
+        ]
+      ]
+    ]
+  },
+  "withdraw_permission_create_given_start": {
+    "prepared": [
+      [
+        25,
+        {
+          "authorized_account": "1.2.101",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "period_start_time": "2026-06-01T00:00:00",
+          "periods_until_expiration": 12,
+          "withdraw_from_account": "1.2.100",
+          "withdrawal_limit": {
+            "amount": 100,
+            "asset_id": "1.3.0"
+          },
+          "withdrawal_period_sec": 86400
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          25,
+          {
+            "authorized_account": "1.2.101",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "period_start_time": "2026-06-01T00:00:00",
+            "periods_until_expiration": 12,
+            "withdraw_from_account": "1.2.100",
+            "withdrawal_limit": {
+              "amount": 100,
+              "asset_id": "1.3.0"
+            },
+            "withdrawal_period_sec": 86400
+          }
+        ]
+      ]
+    ]
+  },
+  "withdraw_permission_delete": {
+    "prepared": [
+      [
+        28,
+        {
+          "authorized_account": "1.2.101",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "withdraw_from_account": "1.2.100",
+          "withdrawal_permission": "1.12.3"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          28,
+          {
+            "authorized_account": "1.2.101",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "withdraw_from_account": "1.2.100",
+            "withdrawal_permission": "1.12.3"
+          }
+        ]
+      ]
+    ]
+  },
+  "withdraw_permission_update_default_start": {
+    "prepared": [
+      [
+        26,
+        {
+          "authorized_account": "1.2.101",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "period_start_time": "2026-05-25T12:05:00",
+          "periods_until_expiration": 6,
+          "permission_to_update": "1.12.3",
+          "withdraw_from_account": "1.2.100",
+          "withdrawal_limit": {
+            "amount": 150,
+            "asset_id": "1.3.0"
+          },
+          "withdrawal_period_sec": 7200
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          26,
+          {
+            "authorized_account": "1.2.101",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "period_start_time": "2026-05-25T12:05:00",
+            "periods_until_expiration": 6,
+            "permission_to_update": "1.12.3",
+            "withdraw_from_account": "1.2.100",
+            "withdrawal_limit": {
+              "amount": 150,
+              "asset_id": "1.3.0"
+            },
+            "withdrawal_period_sec": 7200
+          }
+        ]
+      ]
+    ]
+  },
+  "witness_create": {
+    "prepared": [
+      [
+        20,
+        {
+          "block_signing_key": "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "url": "https://witness.example",
+          "witness_account": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          20,
+          {
+            "block_signing_key": "BTS7jDPoMwyjVH5obFmqzFNp4Ffp7G2nvC7FKFkrMBpo7Sy4uq5Mj",
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "url": "https://witness.example",
+            "witness_account": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "witness_update": {
+    "prepared": [
+      [
+        21,
+        {
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "new_signing_key": "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+          "new_url": "https://witness.example/new",
+          "witness": "1.6.8",
+          "witness_account": "1.2.100"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          21,
+          {
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "new_signing_key": "BTS6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV",
+            "new_url": "https://witness.example/new",
+            "witness": "1.6.8",
+            "witness_account": "1.2.100"
+          }
+        ]
+      ]
+    ]
+  },
+  "worker_create_burn": {
+    "prepared": [
+      [
+        34,
+        {
+          "daily_pay": 10,
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "initializer": [
+            2,
+            {}
+          ],
+          "name": "a burner",
+          "owner": "1.2.100",
+          "url": "",
+          "work_begin_date": "2026-06-01T00:00:00",
+          "work_end_date": "2026-07-01T00:00:00"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          34,
+          {
+            "daily_pay": 10,
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "initializer": [
+              2,
+              {}
+            ],
+            "name": "a burner",
+            "owner": "1.2.100",
+            "url": "",
+            "work_begin_date": "2026-06-01T00:00:00",
+            "work_end_date": "2026-07-01T00:00:00"
+          }
+        ]
+      ]
+    ]
+  },
+  "worker_create_vesting": {
+    "prepared": [
+      [
+        34,
+        {
+          "daily_pay": 1000,
+          "fee": {
+            "amount": 7,
+            "asset_id": "1.3.0"
+          },
+          "initializer": [
+            1,
+            {
+              "pay_vesting_period_days": 30
+            }
+          ],
+          "name": "a worker",
+          "owner": "1.2.100",
+          "url": "https://worker.example",
+          "work_begin_date": "2026-06-01T00:00:00",
+          "work_end_date": "2026-12-01T00:00:00"
+        }
+      ]
+    ],
+    "priced": [
+      [
+        [
+          34,
+          {
+            "daily_pay": 1000,
+            "fee": {
+              "amount": 0,
+              "asset_id": "1.3.0"
+            },
+            "initializer": [
+              1,
+              {
+                "pay_vesting_period_days": 30
+              }
+            ],
+            "name": "a worker",
+            "owner": "1.2.100",
+            "url": "https://worker.example",
+            "work_begin_date": "2026-06-01T00:00:00",
+            "work_end_date": "2026-12-01T00:00:00"
+          }
+        ]
+      ]
+    ]
+  }
+}

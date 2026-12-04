@@ -15,6 +15,8 @@ mod htlc;
 mod limit_order;
 #[cfg(feature = "bitshares7")]
 mod liquidity_pool;
+#[cfg(test)]
+mod parity;
 mod proposal;
 #[cfg(feature = "bitshares7")]
 mod samet_fund;
