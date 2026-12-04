@@ -35,9 +35,11 @@ fn unsigned_transfer_matches_original_javascript_wire_vector() {
 }
 
 fn decode_hex(value: &str) -> Vec<u8> {
-    value
-        .as_bytes()
-        .chunks_exact(2)
+    let (pairs, odd_digit) = value.as_bytes().as_chunks::<2>();
+    assert!(odd_digit.is_empty(), "hex of odd length: {value}");
+
+    pairs
+        .iter()
         .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
         .collect()
 }
