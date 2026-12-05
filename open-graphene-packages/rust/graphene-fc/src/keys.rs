@@ -215,6 +215,26 @@ mod tests {
         assert_eq!(PublicKey::from_string(&text, Some("BTS")).unwrap(), public);
     }
 
+    /// Without a prefix asked for, a key parses with any chain prefix it carries, and with none.
+    #[test]
+    fn a_prefixed_public_key_parses_without_a_prefix() {
+        let public = PublicKey::from_hex(
+            "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+        )
+        .unwrap();
+
+        for prefix in ["BTS", "MBT", "GPH", "TEST", ""] {
+            let text = public.to_prefixed_string(prefix);
+
+            assert_eq!(
+                PublicKey::from_string(&text, None).unwrap(),
+                public,
+                "{text}"
+            );
+        }
+        assert!(PublicKey::from_string("MBTnot-a-key", None).is_err());
+    }
+
     #[cfg(feature = "signing")]
     #[test]
     fn sign_verifies_against_derived_public_key() {

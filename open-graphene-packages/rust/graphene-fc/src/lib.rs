@@ -241,14 +241,49 @@ pub fn write_object_id(value: &str, out: &mut Vec<u8>) -> Result<()> {
     Ok(())
 }
 
+/// Decodes a chain public-key string. With `expected_prefix` the string must start with it; with
+/// `None` it may start with any chain prefix, e.g. `BTS` or `MBT`, or none.
 pub fn decode_public_key(value: &str, expected_prefix: Option<&str>) -> Result<[u8; 33]> {
-    let payload = match expected_prefix {
-        Some(prefix) => value.strip_prefix(prefix).ok_or_else(|| {
-            invalid_public_key(value, expected_prefix, "missing expected chain prefix")
-        })?,
-        None => value,
-    };
+    match expected_prefix {
+        Some(prefix) => {
+            let payload = value.strip_prefix(prefix).ok_or_else(|| {
+                invalid_public_key(value, expected_prefix, "missing expected chain prefix")
+            })?;
 
+            decode_public_key_payload(value, payload, expected_prefix)
+        }
+        None => with_any_prefix(value, |payload| {
+            decode_public_key_payload(value, payload, None)
+        }),
+    }
+}
+
+/// Decodes `value` with whatever chain prefix it carries. A prefix is letters, and base58 has
+/// letters too, so the letters at the start cannot tell where the prefix ends: `decode` is tried
+/// on the rest after each count of leading letters, shortest prefix first, and the first payload
+/// whose length and checksum hold wins. The checksum makes a wrong split practically impossible.
+/// Without any split that decodes, the error is the one of the whole string read without a prefix.
+pub(crate) fn with_any_prefix<T>(value: &str, decode: impl Fn(&str) -> Result<T>) -> Result<T> {
+    let leading_letters = value
+        .find(|character: char| !character.is_ascii_alphabetic())
+        .unwrap_or(value.len());
+
+    for prefix_length in 1..=leading_letters {
+        if let Ok(decoded) = decode(&value[prefix_length..]) {
+            return Ok(decoded);
+        }
+    }
+
+    decode(value)
+}
+
+/// Decodes `payload`, the base58 part of `value` after its prefix: 33 bytes of a compressed key and
+/// a 4-byte RIPEMD160 checksum.
+fn decode_public_key_payload(
+    value: &str,
+    payload: &str,
+    expected_prefix: Option<&str>,
+) -> Result<[u8; 33]> {
     let decoded = bs58::decode(payload)
         .into_vec()
         .map_err(|_| invalid_public_key(value, expected_prefix, "base58 payload is invalid"))?;

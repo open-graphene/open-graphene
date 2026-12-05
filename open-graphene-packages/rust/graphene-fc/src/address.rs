@@ -7,7 +7,7 @@
 use ripemd::{Digest, Ripemd160};
 use sha2::Sha512;
 
-use crate::{FcSerializeError, PublicKey, Result};
+use crate::{FcSerializeError, PublicKey, Result, with_any_prefix};
 
 /// A 20-byte chain address derived from a public key.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -30,32 +30,16 @@ impl Address {
     /// Parse a chain address string. Pass the chain `prefix` (e.g. `"BTS"`) to require it, or `None`
     /// to accept whatever prefix the string carries.
     pub fn from_string(value: &str, prefix: Option<&str>) -> Result<Self> {
-        let invalid = |reason: &'static str| FcSerializeError::InvalidPublicKey {
-            value: value.to_string(),
-            expected_prefix: prefix.map(str::to_string),
-            reason,
-        };
+        match prefix {
+            Some(prefix) => {
+                let body = value.strip_prefix(prefix).ok_or_else(|| {
+                    invalid_address(value, Some(prefix), "address prefix mismatch")
+                })?;
 
-        let body = match prefix {
-            Some(prefix) => value
-                .strip_prefix(prefix)
-                .ok_or_else(|| invalid("address prefix mismatch"))?,
-            None => strip_leading_letters(value),
-        };
-
-        let payload = bs58::decode(body)
-            .into_vec()
-            .map_err(|_| invalid("address is not valid base58"))?;
-        if payload.len() != 24 {
-            return Err(invalid("address has the wrong length"));
+                decode_address_body(value, body, Some(prefix))
+            }
+            None => with_any_prefix(value, |body| decode_address_body(value, body, None)),
         }
-        let (addy, checksum) = payload.split_at(20);
-        if Ripemd160::digest(addy)[..4] != checksum[..4] {
-            return Err(invalid("RIPEMD160 checksum mismatch"));
-        }
-        let mut bytes = [0u8; 20];
-        bytes.copy_from_slice(addy);
-        Ok(Self(bytes))
     }
 
     /// Render as the chain address string (e.g. `BTSabc...`) under `prefix`.
@@ -73,13 +57,41 @@ impl Address {
     }
 }
 
-/// Drop the leading alphabetic prefix (the chain symbol) from an address string when no explicit
-/// prefix was given, leaving the base58 body.
-fn strip_leading_letters(value: &str) -> &str {
-    let end = value
-        .find(|c: char| !c.is_ascii_alphabetic())
-        .unwrap_or(value.len());
-    &value[end..]
+/// Decodes `body`, the base58 part of the address `value` after its prefix: 20 address bytes and a
+/// 4-byte RIPEMD160 checksum.
+fn decode_address_body(value: &str, body: &str, prefix: Option<&str>) -> Result<Address> {
+    let payload = bs58::decode(body)
+        .into_vec()
+        .map_err(|_| invalid_address(value, prefix, "address is not valid base58"))?;
+    if payload.len() != 24 {
+        return Err(invalid_address(
+            value,
+            prefix,
+            "address has the wrong length",
+        ));
+    }
+
+    let (addy, checksum) = payload.split_at(20);
+    if Ripemd160::digest(addy)[..4] != checksum[..4] {
+        return Err(invalid_address(
+            value,
+            prefix,
+            "RIPEMD160 checksum mismatch",
+        ));
+    }
+
+    let mut bytes = [0u8; 20];
+    bytes.copy_from_slice(addy);
+
+    Ok(Address(bytes))
+}
+
+fn invalid_address(value: &str, prefix: Option<&str>, reason: &'static str) -> FcSerializeError {
+    FcSerializeError::InvalidPublicKey {
+        value: value.to_string(),
+        expected_prefix: prefix.map(str::to_string),
+        reason,
+    }
 }
 
 #[cfg(test)]
@@ -105,6 +117,29 @@ mod tests {
         let address = Address::from_public_key(&sample_key());
         let text = address.to_prefixed_string("GPH");
         assert_eq!(Address::from_string(&text, None).unwrap(), address);
+    }
+
+    /// Base58 has letters, so a body may start with them, right after the prefix's letters: the
+    /// parse without a prefix must not take them for part of the prefix.
+    #[test]
+    fn an_address_whose_body_starts_with_letters_parses_without_a_prefix() {
+        let starts_with_a_letter = (0u8..=255)
+            .map(|byte| Address::from_bytes([byte; 20]))
+            .find(|address| {
+                let text = address.to_prefixed_string("MBT");
+                text[3..].starts_with(|character: char| character.is_ascii_alphabetic())
+            })
+            .expect("some address body starts with a letter");
+        let text = starts_with_a_letter.to_prefixed_string("MBT");
+
+        assert_eq!(
+            Address::from_string(&text, None).unwrap(),
+            starts_with_a_letter
+        );
+        assert_eq!(
+            Address::from_string(&text, Some("MBT")).unwrap(),
+            starts_with_a_letter
+        );
     }
 
     #[test]
