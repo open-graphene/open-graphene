@@ -183,6 +183,12 @@ println!("database_api_id={}", session.api_ids().database);
 
 The session does not hardcode database/history/broadcast API ids.
 
+A node behind a gateway that asks every connection for a token gets it in the WebSocket's
+opening handshake: `GrapheneSession::connect_with_headers(url, &[("authorization".into(),
+"Bearer …".into())])` (or `WebSocketTransport::connect_with_headers`). The headers stay with the
+connection, so `reconnect` and an owner of a `SharedConnection` (`headers()`) open the next one
+with them. Never put a token in the URL.
+
 For a smoke test against a live node:
 
 ```bash

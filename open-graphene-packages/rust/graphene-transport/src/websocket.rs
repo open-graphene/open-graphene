@@ -5,6 +5,8 @@ use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use tokio::net::TcpStream;
 use tokio_tungstenite::tungstenite::Message;
+use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+use tokio_tungstenite::tungstenite::http::{HeaderName, HeaderValue};
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async};
 
 use crate::{CallbackId, JsonRpcInbound, JsonRpcRequest, TransportError, parse_inbound};
@@ -31,6 +33,9 @@ impl PendingCallback {
 pub struct WebSocketTransport {
     socket: WebSocketStream<MaybeTlsStream<TcpStream>>,
     url: String,
+    /// The headers of the opening handshake, e.g. `authorization` for a gateway in front of the
+    /// node; a reconnect sends them again.
+    headers: Vec<(String, String)>,
     next_id: u64,
     call_timeout: Duration,
     buffered_notices: VecDeque<JsonRpcInbound>,
@@ -45,14 +50,45 @@ pub const DEFAULT_CALL_TIMEOUT: Duration = Duration::from_secs(30);
 /// specific responses; a slow consumer must not grow that buffer forever.
 const MAX_BUFFERED_NOTICES: usize = 1024;
 
+/// A handshake header whose name or value HTTP cannot carry; the value is never repeated, since it
+/// is often a token.
+fn invalid_header(name: &str) -> TransportError {
+    TransportError::WebSocket(format!(
+        "the handshake header {name:?} is not a valid HTTP header"
+    ))
+}
+
 impl WebSocketTransport {
     pub async fn connect(url: &str) -> Result<Self, TransportError> {
-        let (socket, _) = connect_async(url)
+        Self::connect_with_headers(url, &[]).await
+    }
+
+    /// Connects to `url` with `headers` added to the opening handshake, e.g.
+    /// `("authorization", "Bearer …")` for a gateway that stands in front of the node and asks
+    /// every connection for a token. A header the handshake cannot carry is refused before
+    /// anything is sent.
+    pub async fn connect_with_headers(
+        url: &str,
+        headers: &[(String, String)],
+    ) -> Result<Self, TransportError> {
+        let mut request = url
+            .into_client_request()
+            .map_err(TransportError::websocket)?;
+        for (name, value) in headers {
+            let header_name =
+                HeaderName::from_bytes(name.as_bytes()).map_err(|_| invalid_header(name))?;
+            let header_value = HeaderValue::from_str(value).map_err(|_| invalid_header(name))?;
+            request.headers_mut().insert(header_name, header_value);
+        }
+
+        let (socket, _) = connect_async(request)
             .await
             .map_err(TransportError::websocket)?;
+
         Ok(Self {
             socket,
             url: url.to_string(),
+            headers: headers.to_vec(),
             next_id: 1,
             call_timeout: DEFAULT_CALL_TIMEOUT,
             buffered_notices: VecDeque::new(),
@@ -63,6 +99,11 @@ impl WebSocketTransport {
     /// The node URL this transport dialed, so a session can reconnect to the same node.
     pub fn url(&self) -> &str {
         &self.url
+    }
+
+    /// The headers this transport's handshake carried, so a session can reconnect with them.
+    pub fn headers(&self) -> &[(String, String)] {
+        &self.headers
     }
 
     /// Override the request/response deadline (default [`DEFAULT_CALL_TIMEOUT`]).

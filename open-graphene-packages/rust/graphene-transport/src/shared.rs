@@ -22,6 +22,8 @@ use crate::{
 pub struct SharedConnection {
     live: LiveTransport,
     url: String,
+    /// The headers of the connection's opening handshake, for a new connection to the same node.
+    headers: Vec<(String, String)>,
     api_ids: ApiIds,
     chain_id: String,
     /// Notices of the callback requests sent through sessions of this connection, by callback id,
@@ -33,10 +35,12 @@ pub struct SharedConnection {
 impl SharedConnection {
     pub(crate) fn new(transport: WebSocketTransport, api_ids: ApiIds, chain_id: String) -> Self {
         let url = transport.url().to_owned();
+        let headers = transport.headers().to_vec();
 
         Self {
             live: LiveTransport::spawn(transport),
             url,
+            headers,
             api_ids,
             chain_id,
             notices: Mutex::new(HashMap::new()),
@@ -52,6 +56,12 @@ impl SharedConnection {
     /// The node this connection dialed, so that its owner can open a new one to the same node.
     pub fn url(&self) -> &str {
         &self.url
+    }
+
+    /// The headers this connection's handshake carried, so that its owner can open a new one
+    /// with them.
+    pub fn headers(&self) -> &[(String, String)] {
+        &self.headers
     }
 
     pub fn api_ids(&self) -> &ApiIds {

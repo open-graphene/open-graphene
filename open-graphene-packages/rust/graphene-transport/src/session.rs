@@ -31,6 +31,17 @@ impl GrapheneSession {
         Self::from_transport(transport).await
     }
 
+    /// Like [`GrapheneSession::connect`], with `headers` added to the opening handshake, e.g.
+    /// `authorization` for a gateway in front of the node
+    /// ([`WebSocketTransport::connect_with_headers`]). A reconnect sends them again.
+    pub async fn connect_with_headers(
+        url: &str,
+        headers: &[(String, String)],
+    ) -> Result<Self, TransportError> {
+        let transport = WebSocketTransport::connect_with_headers(url, headers).await?;
+        Self::from_transport(transport).await
+    }
+
     pub async fn from_transport(mut transport: WebSocketTransport) -> Result<Self, TransportError> {
         let (api_ids, chain_id) = establish(&mut transport, None).await?;
         Ok(Self {
@@ -87,7 +98,8 @@ impl GrapheneSession {
         };
 
         let url = own.url().to_string();
-        let mut transport = WebSocketTransport::connect(&url).await?;
+        let headers = own.headers().to_vec();
+        let mut transport = WebSocketTransport::connect_with_headers(&url, &headers).await?;
         let (api_ids, _) = establish(&mut transport, Some(&self.chain_id)).await?;
         self.transport = SessionTransport::Own(transport);
         self.api_ids = api_ids;
