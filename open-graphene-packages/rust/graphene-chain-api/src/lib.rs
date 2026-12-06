@@ -32,7 +32,7 @@ use thiserror::Error;
 // here so they sit on the SDK surface next to the calls that take account names and authorities.
 pub use open_graphene_core::{
     TransactionHeader, can_key_satisfy_authority, is_account_name, is_account_name_allow_short,
-    is_cheap_name,
+    is_account_name_the_chain_accepts, is_cheap_name,
 };
 
 #[cfg(feature = "session")]
