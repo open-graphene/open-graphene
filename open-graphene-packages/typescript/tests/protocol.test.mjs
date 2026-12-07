@@ -129,7 +129,8 @@ test('mirrornet: a content card guard is a plain field before empty extensions',
 test('mirrornet: a fee grant reads one budget per asset and a tab its deposit', () => {
   const grant = mirrornet.ProtocolObjectCodec.decode({
     id: '1.29.4',
-    grantor: '1.2.100',
+    grantor: [0, '1.2.100'],
+    root: '1.29.4',
     grantee: [0, '1.2.101'],
     label: 'agents',
     operations: [95, 96, 97],
@@ -148,7 +149,7 @@ test('mirrornet: a fee grant reads one budget per asset and a tab its deposit', 
     period_seconds: 3600,
     period_start: '2026-11-25T00:00:00',
     expiration: '2026-12-25T00:00:00',
-    can_delegate: false,
+    delegation_levels: 0,
     room_permissions: 0,
     created: '2026-11-25T00:00:00',
   });
@@ -163,7 +164,7 @@ test('mirrornet: a fee grant reads one budget per asset and a tab its deposit', 
   const tab = mirrornet.ProtocolObjectCodec.decode({
     id: '1.30.7',
     payer: '1.2.100',
-    grant: '1.29.4',
+    grants: ['1.29.4'],
     payee: '1.2.102',
     cheque_key:
       mirrornet.CHAIN.publicKeyPrefix +

@@ -2300,7 +2300,7 @@ pub mod create_fee_grant {
         pub budgets: Vec<String>,
         pub period_seconds: u32,
         pub expiration: String,
-        pub can_delegate: bool,
+        pub delegation_levels: u8,
         pub room_permissions: u32,
     }
 
@@ -2323,7 +2323,7 @@ pub mod update_fee_grant {
         pub new_operations: Option<Vec<u16>>,
         pub new_room_permissions: Option<u32>,
         pub new_label: Option<String>,
-        pub new_can_delegate: Option<bool>,
+        pub new_delegation_levels: Option<u8>,
     }
 
     pub type Returns = crate::generated::types::SignedTransaction;
@@ -2656,7 +2656,7 @@ pub mod get_fee_grants_by_grantor {
     /// The parameters of `get_fee_grants_by_grantor` as the C++ declares them, without the `broadcast` switch.
     #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
     pub struct Params {
-        pub account_name_or_id: String,
+        pub grantor_name_key_or_id: String,
         pub limit: Option<u32>,
         pub start_id: Option<crate::generated::ids::FeeGrantId>,
     }
@@ -2687,6 +2687,34 @@ pub mod get_fee_grants_by_parent {
     #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
     pub struct Params {
         pub grant_id: crate::generated::ids::FeeGrantId,
+        pub limit: Option<u32>,
+        pub start_id: Option<crate::generated::ids::FeeGrantId>,
+    }
+
+    pub type Returns = Vec<crate::generated::types::FeeGrantObject>;
+}
+
+/// Types of the wallet method `get_fee_grant_branch`.
+pub mod get_fee_grant_branch {
+    pub const NAME: &str = "get_fee_grant_branch";
+
+    /// The parameters of `get_fee_grant_branch` as the C++ declares them, without the `broadcast` switch.
+    #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+    pub struct Params {
+        pub grant_id: crate::generated::ids::FeeGrantId,
+    }
+
+    pub type Returns = Vec<crate::generated::types::FeeGrantObject>;
+}
+
+/// Types of the wallet method `get_fee_grants_by_root`.
+pub mod get_fee_grants_by_root {
+    pub const NAME: &str = "get_fee_grants_by_root";
+
+    /// The parameters of `get_fee_grants_by_root` as the C++ declares them, without the `broadcast` switch.
+    #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+    pub struct Params {
+        pub root_id: crate::generated::ids::FeeGrantId,
         pub limit: Option<u32>,
         pub start_id: Option<crate::generated::ids::FeeGrantId>,
     }
@@ -9618,7 +9646,9 @@ pub static METHODS: &[WalletMethod] = &[
                 cpp_default: None,
                 default_json: None,
                 role: WalletParamRole::Value,
-                doc: Some("the granting account"),
+                doc: Some(
+                    "who grants: an account name or ID, or a public key; a key grants only from a grant it holds",
+                ),
             },
             WalletParam {
                 name: "parent",
@@ -9627,7 +9657,9 @@ pub static METHODS: &[WalletMethod] = &[
                 cpp_default: None,
                 default_json: None,
                 role: WalletParamRole::Value,
-                doc: Some("the grant to delegate from, or null for a grant paid by the grantor"),
+                doc: Some(
+                    "the grant to cut a child grant from, or null for a root grant paid by the grantor's balance",
+                ),
             },
             WalletParam {
                 name: "grantee",
@@ -9690,13 +9722,13 @@ pub static METHODS: &[WalletMethod] = &[
                 doc: Some("the grant pays nothing from this time on"),
             },
             WalletParam {
-                name: "can_delegate",
-                rust_type: "bool",
+                name: "delegation_levels",
+                rust_type: "u8",
                 required: true,
                 cpp_default: None,
                 default_json: None,
                 role: WalletParamRole::Value,
-                doc: Some("whether an account grantee may grant on from it"),
+                doc: Some("how many levels of child grants may be cut below it, 0 for none"),
             },
             WalletParam {
                 name: "room_permissions",
@@ -9728,7 +9760,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 1933,
+            line: 1935,
         },
     },
     WalletMethod {
@@ -9818,8 +9850,8 @@ pub static METHODS: &[WalletMethod] = &[
                 doc: None,
             },
             WalletParam {
-                name: "new_can_delegate",
-                rust_type: "Option<bool>",
+                name: "new_delegation_levels",
+                rust_type: "Option<u8>",
                 required: true,
                 cpp_default: None,
                 default_json: None,
@@ -9847,7 +9879,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 1943,
+            line: 1946,
         },
     },
     WalletMethod {
@@ -9895,7 +9927,7 @@ pub static METHODS: &[WalletMethod] = &[
         returns_type: "crate::generated::types::SignedTransaction",
         doc: WalletDoc {
             summary: Some(
-                "Revoke a fee grant and its child grants: by its grantor or the grantor of its parent.",
+                "Revoke a fee grant and its whole subtree: by its grantor or the grantor of any ancestor.",
             ),
             details: None,
             returns: None,
@@ -9903,7 +9935,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 1954,
+            line: 1958,
         },
     },
     WalletMethod {
@@ -10006,7 +10038,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 1969,
+            line: 1973,
         },
     },
     WalletMethod {
@@ -10055,7 +10087,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 1981,
+            line: 1985,
         },
     },
     WalletMethod {
@@ -10140,7 +10172,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 1990,
+            line: 1994,
         },
     },
     WalletMethod {
@@ -10223,7 +10255,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 1998,
+            line: 2002,
         },
     },
     WalletMethod {
@@ -10288,7 +10320,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2006,
+            line: 2010,
         },
     },
     WalletMethod {
@@ -10344,7 +10376,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2013,
+            line: 2017,
         },
     },
     WalletMethod {
@@ -10369,7 +10401,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2016,
+            line: 2020,
         },
     },
     WalletMethod {
@@ -10414,7 +10446,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2017,
+            line: 2021,
         },
     },
     WalletMethod {
@@ -10459,7 +10491,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2019,
+            line: 2023,
         },
     },
     WalletMethod {
@@ -10495,7 +10527,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2021,
+            line: 2025,
         },
     },
     WalletMethod {
@@ -10540,7 +10572,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2023,
+            line: 2027,
         },
     },
     WalletMethod {
@@ -10594,7 +10626,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2025,
+            line: 2029,
         },
     },
     WalletMethod {
@@ -10639,7 +10671,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2028,
+            line: 2032,
         },
     },
     WalletMethod {
@@ -10664,7 +10696,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2030,
+            line: 2034,
         },
     },
     WalletMethod {
@@ -10709,7 +10741,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2031,
+            line: 2035,
         },
     },
     WalletMethod {
@@ -10754,7 +10786,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2033,
+            line: 2037,
         },
     },
     WalletMethod {
@@ -10799,7 +10831,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2035,
+            line: 2039,
         },
     },
     WalletMethod {
@@ -10835,7 +10867,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2037,
+            line: 2041,
         },
     },
     WalletMethod {
@@ -10880,7 +10912,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2039,
+            line: 2043,
         },
     },
     WalletMethod {
@@ -10905,7 +10937,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2041,
+            line: 2045,
         },
     },
     WalletMethod {
@@ -10914,7 +10946,7 @@ pub static METHODS: &[WalletMethod] = &[
         is_const: true,
         params: &[
             WalletParam {
-                name: "account_name_or_id",
+                name: "grantor_name_key_or_id",
                 rust_type: "String",
                 required: true,
                 cpp_default: None,
@@ -10950,7 +10982,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2042,
+            line: 2046,
         },
     },
     WalletMethod {
@@ -10995,7 +11027,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2044,
+            line: 2048,
         },
     },
     WalletMethod {
@@ -11040,7 +11072,77 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2046,
+            line: 2050,
+        },
+    },
+    WalletMethod {
+        name: "get_fee_grant_branch",
+        module: "get_fee_grant_branch",
+        is_const: true,
+        params: &[WalletParam {
+            name: "grant_id",
+            rust_type: "crate::generated::ids::FeeGrantId",
+            required: true,
+            cpp_default: None,
+            default_json: None,
+            role: WalletParamRole::Value,
+            doc: None,
+        }],
+        returns_type: "Vec<crate::generated::types::FeeGrantObject>",
+        doc: WalletDoc {
+            summary: None,
+            details: None,
+            returns: None,
+        },
+        degraded: &[],
+        source: WalletSource {
+            file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
+            line: 2052,
+        },
+    },
+    WalletMethod {
+        name: "get_fee_grants_by_root",
+        module: "get_fee_grants_by_root",
+        is_const: true,
+        params: &[
+            WalletParam {
+                name: "root_id",
+                rust_type: "crate::generated::ids::FeeGrantId",
+                required: true,
+                cpp_default: None,
+                default_json: None,
+                role: WalletParamRole::Value,
+                doc: None,
+            },
+            WalletParam {
+                name: "limit",
+                rust_type: "Option<u32>",
+                required: false,
+                cpp_default: Some("{}"),
+                default_json: Some("null"),
+                role: WalletParamRole::Value,
+                doc: None,
+            },
+            WalletParam {
+                name: "start_id",
+                rust_type: "Option<crate::generated::ids::FeeGrantId>",
+                required: false,
+                cpp_default: Some("{}"),
+                default_json: Some("null"),
+                role: WalletParamRole::Value,
+                doc: None,
+            },
+        ],
+        returns_type: "Vec<crate::generated::types::FeeGrantObject>",
+        doc: WalletDoc {
+            summary: None,
+            details: None,
+            returns: None,
+        },
+        degraded: &[],
+        source: WalletSource {
+            file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
+            line: 2053,
         },
     },
     WalletMethod {
@@ -11065,7 +11167,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2048,
+            line: 2055,
         },
     },
     WalletMethod {
@@ -11110,7 +11212,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2049,
+            line: 2056,
         },
     },
     WalletMethod {
@@ -11155,7 +11257,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2051,
+            line: 2058,
         },
     },
     WalletMethod {
@@ -11211,7 +11313,7 @@ pub static METHODS: &[WalletMethod] = &[
         degraded: &[],
         source: WalletSource {
             file: "libraries/wallet/include/graphene/wallet/wallet.hpp",
-            line: 2054,
+            line: 2061,
         },
     },
     WalletMethod {

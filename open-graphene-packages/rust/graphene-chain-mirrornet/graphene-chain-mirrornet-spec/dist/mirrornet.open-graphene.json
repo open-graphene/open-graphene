@@ -7139,7 +7139,7 @@
           "source": {
             "name": "current_fees",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 56
+            "line": 58
           },
           "support": {
             "status": "provisional",
@@ -7155,7 +7155,7 @@
           "source": {
             "name": "block_interval",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 60
+            "line": 62
           },
           "support": {
             "status": "provisional",
@@ -7171,7 +7171,7 @@
           "source": {
             "name": "maintenance_interval",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 61
+            "line": 63
           },
           "support": {
             "status": "provisional",
@@ -7187,7 +7187,7 @@
           "source": {
             "name": "maintenance_skip_slots",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 62
+            "line": 64
           },
           "support": {
             "status": "provisional",
@@ -7203,7 +7203,7 @@
           "source": {
             "name": "committee_proposal_review_period",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 63
+            "line": 65
           },
           "support": {
             "status": "provisional",
@@ -7219,7 +7219,7 @@
           "source": {
             "name": "maximum_transaction_size",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 64
+            "line": 66
           },
           "support": {
             "status": "provisional",
@@ -7235,7 +7235,7 @@
           "source": {
             "name": "maximum_block_size",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 65
+            "line": 67
           },
           "support": {
             "status": "provisional",
@@ -7251,7 +7251,7 @@
           "source": {
             "name": "maximum_time_until_expiration",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 66
+            "line": 68
           },
           "support": {
             "status": "provisional",
@@ -7267,7 +7267,7 @@
           "source": {
             "name": "maximum_proposal_lifetime",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 67
+            "line": 69
           },
           "support": {
             "status": "provisional",
@@ -7283,7 +7283,7 @@
           "source": {
             "name": "maximum_asset_whitelist_authorities",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 68
+            "line": 70
           },
           "support": {
             "status": "provisional",
@@ -7299,7 +7299,7 @@
           "source": {
             "name": "maximum_asset_feed_publishers",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 69
+            "line": 71
           },
           "support": {
             "status": "provisional",
@@ -7315,7 +7315,7 @@
           "source": {
             "name": "maximum_witness_count",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 70
+            "line": 72
           },
           "support": {
             "status": "provisional",
@@ -7331,7 +7331,7 @@
           "source": {
             "name": "maximum_committee_count",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 71
+            "line": 73
           },
           "support": {
             "status": "provisional",
@@ -7347,7 +7347,7 @@
           "source": {
             "name": "maximum_authority_membership",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 72
+            "line": 74
           },
           "support": {
             "status": "provisional",
@@ -7363,7 +7363,7 @@
           "source": {
             "name": "reserve_percent_of_fee",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 73
+            "line": 75
           },
           "support": {
             "status": "provisional",
@@ -7379,7 +7379,7 @@
           "source": {
             "name": "network_percent_of_fee",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 74
+            "line": 76
           },
           "support": {
             "status": "provisional",
@@ -7395,7 +7395,7 @@
           "source": {
             "name": "lifetime_referrer_percent_of_fee",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 75
+            "line": 77
           },
           "support": {
             "status": "provisional",
@@ -7411,7 +7411,7 @@
           "source": {
             "name": "cashback_vesting_period_seconds",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 76
+            "line": 78
           },
           "support": {
             "status": "provisional",
@@ -7428,7 +7428,7 @@
           "source": {
             "name": "cashback_vesting_threshold",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 77
+            "line": 79
           },
           "support": {
             "status": "provisional",
@@ -7444,7 +7444,7 @@
           "source": {
             "name": "count_non_member_votes",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 78
+            "line": 80
           },
           "support": {
             "status": "provisional",
@@ -7460,7 +7460,7 @@
           "source": {
             "name": "allow_non_member_whitelists",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 79
+            "line": 81
           },
           "support": {
             "status": "provisional",
@@ -7477,7 +7477,7 @@
           "source": {
             "name": "witness_pay_per_block",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 80
+            "line": 82
           },
           "support": {
             "status": "provisional",
@@ -7494,7 +7494,7 @@
           "source": {
             "name": "worker_budget_per_day",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 82
+            "line": 84
           },
           "support": {
             "status": "provisional",
@@ -7510,7 +7510,7 @@
           "source": {
             "name": "max_predicate_opcode",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 83
+            "line": 85
           },
           "support": {
             "status": "provisional",
@@ -7527,7 +7527,7 @@
           "source": {
             "name": "fee_liquidation_threshold",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 84
+            "line": 86
           },
           "support": {
             "status": "provisional",
@@ -7543,7 +7543,7 @@
           "source": {
             "name": "accounts_per_fee_scale",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 85
+            "line": 87
           },
           "support": {
             "status": "provisional",
@@ -7559,7 +7559,7 @@
           "source": {
             "name": "account_fee_scale_bitshifts",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 86
+            "line": 88
           },
           "support": {
             "status": "provisional",
@@ -7575,7 +7575,7 @@
           "source": {
             "name": "max_authority_depth",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 87
+            "line": 89
           },
           "support": {
             "status": "provisional",
@@ -7591,7 +7591,7 @@
           "source": {
             "name": "mirrornet_witnesses_top_max",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 88
+            "line": 90
           },
           "support": {
             "status": "provisional",
@@ -7607,7 +7607,7 @@
           "source": {
             "name": "mirrornet_witnesses_active_max",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 89
+            "line": 91
           },
           "support": {
             "status": "provisional",
@@ -7624,7 +7624,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 103
+            "line": 105
           },
           "support": {
             "status": "provisional",
@@ -7655,7 +7655,7 @@
           "source": {
             "name": "updatable_htlc_options",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 93
+            "line": 95
           },
           "support": {
             "status": "provisional",
@@ -7675,7 +7675,7 @@
           "source": {
             "name": "custom_authority_options",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 94
+            "line": 96
           },
           "support": {
             "status": "provisional",
@@ -7694,7 +7694,7 @@
           "source": {
             "name": "market_fee_network_percent",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 95
+            "line": 97
           },
           "support": {
             "status": "provisional",
@@ -7713,7 +7713,7 @@
           "source": {
             "name": "maker_fee_discount_percent",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 96
+            "line": 98
           },
           "support": {
             "status": "provisional",
@@ -7732,7 +7732,7 @@
           "source": {
             "name": "electoral_threshold",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 98
+            "line": 100
           },
           "support": {
             "status": "provisional",
@@ -7752,7 +7752,7 @@
           "source": {
             "name": "fee_grant_options",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
-            "line": 100
+            "line": 102
           },
           "support": {
             "status": "provisional",
@@ -14563,7 +14563,7 @@
           "source": {
             "name": "total",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 52
+            "line": 56
           },
           "support": {
             "status": "provisional",
@@ -14583,7 +14583,7 @@
           "source": {
             "name": "per_period",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 53
+            "line": 57
           },
           "support": {
             "status": "provisional",
@@ -14610,7 +14610,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 90
+            "line": 99
           },
           "support": {
             "status": "provisional",
@@ -14627,7 +14627,7 @@
           "source": {
             "name": "payer",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 91
+            "line": 100
           },
           "support": {
             "status": "provisional",
@@ -14638,13 +14638,13 @@
           "index": 2,
           "name": "grantor",
           "type": {
-            "kind": "protocol_object_id",
-            "objectType": "account"
+            "kind": "static_variant_ref",
+            "name": "data_room_member_ref"
           },
           "source": {
             "name": "grantor",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 92
+            "line": 101
           },
           "support": {
             "status": "provisional",
@@ -14664,7 +14664,7 @@
           "source": {
             "name": "parent",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 93
+            "line": 102
           },
           "support": {
             "status": "provisional",
@@ -14681,7 +14681,7 @@
           "source": {
             "name": "grantee",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 94
+            "line": 103
           },
           "support": {
             "status": "provisional",
@@ -14697,7 +14697,7 @@
           "source": {
             "name": "label",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 95
+            "line": 104
           },
           "support": {
             "status": "provisional",
@@ -14717,7 +14717,7 @@
           "source": {
             "name": "operations",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 96
+            "line": 105
           },
           "support": {
             "status": "provisional",
@@ -14742,7 +14742,7 @@
           "source": {
             "name": "budgets",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 97
+            "line": 106
           },
           "support": {
             "status": "provisional",
@@ -14758,7 +14758,7 @@
           "source": {
             "name": "period_seconds",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 98
+            "line": 107
           },
           "support": {
             "status": "provisional",
@@ -14774,7 +14774,7 @@
           "source": {
             "name": "expiration",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 99
+            "line": 108
           },
           "support": {
             "status": "provisional",
@@ -14783,14 +14783,14 @@
         },
         {
           "index": 10,
-          "name": "can_delegate",
+          "name": "delegation_levels",
           "type": {
-            "kind": "bool"
+            "kind": "uint8"
           },
           "source": {
-            "name": "can_delegate",
+            "name": "delegation_levels",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 100
+            "line": 111
           },
           "support": {
             "status": "provisional",
@@ -14806,7 +14806,7 @@
           "source": {
             "name": "room_permissions",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 101
+            "line": 112
           },
           "support": {
             "status": "provisional",
@@ -14827,7 +14827,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 103
+            "line": 114
           },
           "support": {
             "status": "provisional",
@@ -14854,7 +14854,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 86
+            "line": 95
           },
           "support": {
             "status": "provisional",
@@ -14870,7 +14870,7 @@
           "source": {
             "name": "price_per_kbyte",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 87
+            "line": 96
           },
           "support": {
             "status": "provisional",
@@ -14908,8 +14908,8 @@
           "index": 1,
           "name": "grantor",
           "type": {
-            "kind": "protocol_object_id",
-            "objectType": "account"
+            "kind": "static_variant_ref",
+            "name": "data_room_member_ref"
           },
           "source": {
             "name": "grantor",
@@ -14943,13 +14943,13 @@
         },
         {
           "index": 3,
-          "name": "grantee",
+          "name": "root",
           "type": {
-            "kind": "static_variant_ref",
-            "name": "data_room_member_ref"
+            "kind": "protocol_object_id",
+            "objectType": "fee_grant"
           },
           "source": {
-            "name": "grantee",
+            "name": "root",
             "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
             "line": 61
           },
@@ -14960,12 +14960,13 @@
         },
         {
           "index": 4,
-          "name": "label",
+          "name": "grantee",
           "type": {
-            "kind": "string"
+            "kind": "static_variant_ref",
+            "name": "data_room_member_ref"
           },
           "source": {
-            "name": "label",
+            "name": "grantee",
             "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
             "line": 62
           },
@@ -14976,6 +14977,22 @@
         },
         {
           "index": 5,
+          "name": "label",
+          "type": {
+            "kind": "string"
+          },
+          "source": {
+            "name": "label",
+            "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
+            "line": 63
+          },
+          "support": {
+            "status": "provisional",
+            "reason": "field selected and ordered by FC_REFLECT"
+          }
+        },
+        {
+          "index": 6,
           "name": "operations",
           "type": {
             "kind": "set",
@@ -14987,7 +15004,7 @@
           "source": {
             "name": "operations",
             "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
-            "line": 63
+            "line": 64
           },
           "support": {
             "status": "provisional",
@@ -14995,7 +15012,7 @@
           }
         },
         {
-          "index": 6,
+          "index": 7,
           "name": "budgets",
           "type": {
             "kind": "flat_map",
@@ -15012,22 +15029,6 @@
           "source": {
             "name": "budgets",
             "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
-            "line": 64
-          },
-          "support": {
-            "status": "provisional",
-            "reason": "field selected and ordered by FC_REFLECT"
-          }
-        },
-        {
-          "index": 7,
-          "name": "period_seconds",
-          "type": {
-            "kind": "uint32"
-          },
-          "source": {
-            "name": "period_seconds",
-            "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
             "line": 65
           },
           "support": {
@@ -15037,12 +15038,12 @@
         },
         {
           "index": 8,
-          "name": "period_start",
+          "name": "period_seconds",
           "type": {
-            "kind": "time_point_sec"
+            "kind": "uint32"
           },
           "source": {
-            "name": "period_start",
+            "name": "period_seconds",
             "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
             "line": 66
           },
@@ -15053,12 +15054,12 @@
         },
         {
           "index": 9,
-          "name": "expiration",
+          "name": "period_start",
           "type": {
             "kind": "time_point_sec"
           },
           "source": {
-            "name": "expiration",
+            "name": "period_start",
             "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
             "line": 67
           },
@@ -15069,12 +15070,12 @@
         },
         {
           "index": 10,
-          "name": "can_delegate",
+          "name": "expiration",
           "type": {
-            "kind": "bool"
+            "kind": "time_point_sec"
           },
           "source": {
-            "name": "can_delegate",
+            "name": "expiration",
             "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
             "line": 68
           },
@@ -15085,12 +15086,12 @@
         },
         {
           "index": 11,
-          "name": "room_permissions",
+          "name": "delegation_levels",
           "type": {
-            "kind": "uint32"
+            "kind": "uint8"
           },
           "source": {
-            "name": "room_permissions",
+            "name": "delegation_levels",
             "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
             "line": 69
           },
@@ -15101,6 +15102,22 @@
         },
         {
           "index": 12,
+          "name": "room_permissions",
+          "type": {
+            "kind": "uint32"
+          },
+          "source": {
+            "name": "room_permissions",
+            "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
+            "line": 70
+          },
+          "support": {
+            "status": "provisional",
+            "reason": "field selected and ordered by FC_REFLECT"
+          }
+        },
+        {
+          "index": 13,
           "name": "created",
           "type": {
             "kind": "time_point_sec"
@@ -15108,7 +15125,7 @@
           "source": {
             "name": "created",
             "file": "libraries/chain/include/graphene/chain/fee_grant_object.hpp",
-            "line": 70
+            "line": 71
           },
           "support": {
             "status": "provisional",
@@ -15127,12 +15144,12 @@
       "fields": [
         {
           "index": 0,
-          "name": "max_grants_per_account",
+          "name": "max_grants_per_grantor",
           "type": {
             "kind": "uint32"
           },
           "source": {
-            "name": "max_grants_per_account",
+            "name": "max_grants_per_grantor",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
             "line": 49
           },
@@ -15151,6 +15168,38 @@
             "name": "max_children_per_grant",
             "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
             "line": 50
+          },
+          "support": {
+            "status": "provisional",
+            "reason": "field selected and ordered by FC_REFLECT"
+          }
+        },
+        {
+          "index": 2,
+          "name": "max_grant_depth",
+          "type": {
+            "kind": "uint32"
+          },
+          "source": {
+            "name": "max_grant_depth",
+            "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
+            "line": 51
+          },
+          "support": {
+            "status": "provisional",
+            "reason": "field selected and ordered by FC_REFLECT"
+          }
+        },
+        {
+          "index": 3,
+          "name": "max_grants_per_tree",
+          "type": {
+            "kind": "uint32"
+          },
+          "source": {
+            "name": "max_grants_per_tree",
+            "file": "libraries/protocol/include/graphene/protocol/chain_parameters.hpp",
+            "line": 52
           },
           "support": {
             "status": "provisional",
@@ -15177,7 +15226,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 164
+            "line": 181
           },
           "support": {
             "status": "provisional",
@@ -15194,7 +15243,7 @@
           "source": {
             "name": "payer",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 165
+            "line": 182
           },
           "support": {
             "status": "provisional",
@@ -15205,13 +15254,13 @@
           "index": 2,
           "name": "caller",
           "type": {
-            "kind": "protocol_object_id",
-            "objectType": "account"
+            "kind": "static_variant_ref",
+            "name": "data_room_member_ref"
           },
           "source": {
             "name": "caller",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 166
+            "line": 183
           },
           "support": {
             "status": "provisional",
@@ -15228,7 +15277,7 @@
           "source": {
             "name": "grant",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 167
+            "line": 184
           },
           "support": {
             "status": "provisional",
@@ -15249,7 +15298,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 169
+            "line": 186
           },
           "support": {
             "status": "provisional",
@@ -15276,7 +15325,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 161
+            "line": 178
           },
           "support": {
             "status": "provisional",
@@ -15303,7 +15352,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 129
+            "line": 143
           },
           "support": {
             "status": "provisional",
@@ -15320,7 +15369,7 @@
           "source": {
             "name": "payer",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 130
+            "line": 144
           },
           "support": {
             "status": "provisional",
@@ -15331,13 +15380,13 @@
           "index": 2,
           "name": "caller",
           "type": {
-            "kind": "protocol_object_id",
-            "objectType": "account"
+            "kind": "static_variant_ref",
+            "name": "data_room_member_ref"
           },
           "source": {
             "name": "caller",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 131
+            "line": 145
           },
           "support": {
             "status": "provisional",
@@ -15354,7 +15403,7 @@
           "source": {
             "name": "grant",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 132
+            "line": 146
           },
           "support": {
             "status": "provisional",
@@ -15382,7 +15431,7 @@
           "source": {
             "name": "new_budgets",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 133
+            "line": 147
           },
           "support": {
             "status": "provisional",
@@ -15401,7 +15450,7 @@
           "source": {
             "name": "new_period_seconds",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 134
+            "line": 148
           },
           "support": {
             "status": "provisional",
@@ -15420,7 +15469,7 @@
           "source": {
             "name": "new_expiration",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 135
+            "line": 149
           },
           "support": {
             "status": "provisional",
@@ -15443,7 +15492,7 @@
           "source": {
             "name": "new_operations",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 136
+            "line": 150
           },
           "support": {
             "status": "provisional",
@@ -15462,7 +15511,7 @@
           "source": {
             "name": "new_room_permissions",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 137
+            "line": 151
           },
           "support": {
             "status": "provisional",
@@ -15481,7 +15530,7 @@
           "source": {
             "name": "new_label",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 138
+            "line": 152
           },
           "support": {
             "status": "provisional",
@@ -15490,17 +15539,17 @@
         },
         {
           "index": 10,
-          "name": "new_can_delegate",
+          "name": "new_delegation_levels",
           "type": {
             "kind": "optional",
             "inner": {
-              "kind": "bool"
+              "kind": "uint8"
             }
           },
           "source": {
-            "name": "new_can_delegate",
+            "name": "new_delegation_levels",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 139
+            "line": 153
           },
           "support": {
             "status": "provisional",
@@ -15521,7 +15570,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 141
+            "line": 155
           },
           "support": {
             "status": "provisional",
@@ -15548,7 +15597,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 125
+            "line": 139
           },
           "support": {
             "status": "provisional",
@@ -15564,7 +15613,7 @@
           "source": {
             "name": "price_per_kbyte",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 126
+            "line": 140
           },
           "support": {
             "status": "provisional",
@@ -23557,53 +23606,16 @@
         },
         {
           "index": 2,
-          "name": "grant",
+          "name": "grants",
           "type": {
-            "kind": "optional",
+            "kind": "vector",
             "inner": {
               "kind": "protocol_object_id",
               "objectType": "fee_grant"
             }
           },
           "source": {
-            "name": "grant",
-            "file": "libraries/chain/include/graphene/chain/tab_object.hpp",
-            "line": 49
-          },
-          "support": {
-            "status": "provisional",
-            "reason": "field selected and ordered by FC_REFLECT"
-          }
-        },
-        {
-          "index": 3,
-          "name": "parent_grant",
-          "type": {
-            "kind": "optional",
-            "inner": {
-              "kind": "protocol_object_id",
-              "objectType": "fee_grant"
-            }
-          },
-          "source": {
-            "name": "parent_grant",
-            "file": "libraries/chain/include/graphene/chain/tab_object.hpp",
-            "line": 50
-          },
-          "support": {
-            "status": "provisional",
-            "reason": "field selected and ordered by FC_REFLECT"
-          }
-        },
-        {
-          "index": 4,
-          "name": "payee",
-          "type": {
-            "kind": "protocol_object_id",
-            "objectType": "account"
-          },
-          "source": {
-            "name": "payee",
+            "name": "grants",
             "file": "libraries/chain/include/graphene/chain/tab_object.hpp",
             "line": 51
           },
@@ -23613,7 +23625,24 @@
           }
         },
         {
-          "index": 5,
+          "index": 3,
+          "name": "payee",
+          "type": {
+            "kind": "protocol_object_id",
+            "objectType": "account"
+          },
+          "source": {
+            "name": "payee",
+            "file": "libraries/chain/include/graphene/chain/tab_object.hpp",
+            "line": 52
+          },
+          "support": {
+            "status": "provisional",
+            "reason": "field selected and ordered by FC_REFLECT"
+          }
+        },
+        {
+          "index": 4,
           "name": "payee_key",
           "type": {
             "kind": "optional",
@@ -23625,23 +23654,6 @@
           "source": {
             "name": "payee_key",
             "file": "libraries/chain/include/graphene/chain/tab_object.hpp",
-            "line": 52
-          },
-          "support": {
-            "status": "provisional",
-            "reason": "field selected and ordered by FC_REFLECT"
-          }
-        },
-        {
-          "index": 6,
-          "name": "cheque_key",
-          "type": {
-            "kind": "public_key",
-            "prefixRef": "chain.publicKeyPrefix"
-          },
-          "source": {
-            "name": "cheque_key",
-            "file": "libraries/chain/include/graphene/chain/tab_object.hpp",
             "line": 53
           },
           "support": {
@@ -23650,14 +23662,14 @@
           }
         },
         {
-          "index": 7,
-          "name": "deposit",
+          "index": 5,
+          "name": "cheque_key",
           "type": {
-            "kind": "ref",
-            "name": "asset"
+            "kind": "public_key",
+            "prefixRef": "chain.publicKeyPrefix"
           },
           "source": {
-            "name": "deposit",
+            "name": "cheque_key",
             "file": "libraries/chain/include/graphene/chain/tab_object.hpp",
             "line": 54
           },
@@ -23667,14 +23679,14 @@
           }
         },
         {
-          "index": 8,
-          "name": "redeemed",
+          "index": 6,
+          "name": "deposit",
           "type": {
-            "kind": "int64",
-            "shareType": true
+            "kind": "ref",
+            "name": "asset"
           },
           "source": {
-            "name": "redeemed",
+            "name": "deposit",
             "file": "libraries/chain/include/graphene/chain/tab_object.hpp",
             "line": 55
           },
@@ -23684,13 +23696,14 @@
           }
         },
         {
-          "index": 9,
-          "name": "created",
+          "index": 7,
+          "name": "redeemed",
           "type": {
-            "kind": "time_point_sec"
+            "kind": "int64",
+            "shareType": true
           },
           "source": {
-            "name": "created",
+            "name": "redeemed",
             "file": "libraries/chain/include/graphene/chain/tab_object.hpp",
             "line": 56
           },
@@ -23700,7 +23713,23 @@
           }
         },
         {
-          "index": 10,
+          "index": 8,
+          "name": "created",
+          "type": {
+            "kind": "time_point_sec"
+          },
+          "source": {
+            "name": "created",
+            "file": "libraries/chain/include/graphene/chain/tab_object.hpp",
+            "line": 57
+          },
+          "support": {
+            "status": "provisional",
+            "reason": "field selected and ordered by FC_REFLECT"
+          }
+        },
+        {
+          "index": 9,
           "name": "expiration",
           "type": {
             "kind": "time_point_sec"
@@ -23708,7 +23737,7 @@
           "source": {
             "name": "expiration",
             "file": "libraries/chain/include/graphene/chain/tab_object.hpp",
-            "line": 57
+            "line": 58
           },
           "support": {
             "status": "provisional",
@@ -41914,7 +41943,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 90
+            "line": 99
           },
           "support": {
             "status": "provisional",
@@ -41931,7 +41960,7 @@
           "source": {
             "name": "payer",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 91
+            "line": 100
           },
           "support": {
             "status": "provisional",
@@ -41942,13 +41971,13 @@
           "index": 2,
           "name": "grantor",
           "type": {
-            "kind": "protocol_object_id",
-            "objectType": "account"
+            "kind": "static_variant_ref",
+            "name": "data_room_member_ref"
           },
           "source": {
             "name": "grantor",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 92
+            "line": 101
           },
           "support": {
             "status": "provisional",
@@ -41968,7 +41997,7 @@
           "source": {
             "name": "parent",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 93
+            "line": 102
           },
           "support": {
             "status": "provisional",
@@ -41985,7 +42014,7 @@
           "source": {
             "name": "grantee",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 94
+            "line": 103
           },
           "support": {
             "status": "provisional",
@@ -42001,7 +42030,7 @@
           "source": {
             "name": "label",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 95
+            "line": 104
           },
           "support": {
             "status": "provisional",
@@ -42021,7 +42050,7 @@
           "source": {
             "name": "operations",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 96
+            "line": 105
           },
           "support": {
             "status": "provisional",
@@ -42046,7 +42075,7 @@
           "source": {
             "name": "budgets",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 97
+            "line": 106
           },
           "support": {
             "status": "provisional",
@@ -42062,7 +42091,7 @@
           "source": {
             "name": "period_seconds",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 98
+            "line": 107
           },
           "support": {
             "status": "provisional",
@@ -42078,7 +42107,7 @@
           "source": {
             "name": "expiration",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 99
+            "line": 108
           },
           "support": {
             "status": "provisional",
@@ -42087,14 +42116,14 @@
         },
         {
           "index": 10,
-          "name": "can_delegate",
+          "name": "delegation_levels",
           "type": {
-            "kind": "bool"
+            "kind": "uint8"
           },
           "source": {
-            "name": "can_delegate",
+            "name": "delegation_levels",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 100
+            "line": 111
           },
           "support": {
             "status": "provisional",
@@ -42110,7 +42139,7 @@
           "source": {
             "name": "room_permissions",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 101
+            "line": 112
           },
           "support": {
             "status": "provisional",
@@ -42131,7 +42160,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 103
+            "line": 114
           },
           "support": {
             "status": "provisional",
@@ -42159,7 +42188,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 129
+            "line": 143
           },
           "support": {
             "status": "provisional",
@@ -42176,7 +42205,7 @@
           "source": {
             "name": "payer",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 130
+            "line": 144
           },
           "support": {
             "status": "provisional",
@@ -42187,13 +42216,13 @@
           "index": 2,
           "name": "caller",
           "type": {
-            "kind": "protocol_object_id",
-            "objectType": "account"
+            "kind": "static_variant_ref",
+            "name": "data_room_member_ref"
           },
           "source": {
             "name": "caller",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 131
+            "line": 145
           },
           "support": {
             "status": "provisional",
@@ -42210,7 +42239,7 @@
           "source": {
             "name": "grant",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 132
+            "line": 146
           },
           "support": {
             "status": "provisional",
@@ -42238,7 +42267,7 @@
           "source": {
             "name": "new_budgets",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 133
+            "line": 147
           },
           "support": {
             "status": "provisional",
@@ -42257,7 +42286,7 @@
           "source": {
             "name": "new_period_seconds",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 134
+            "line": 148
           },
           "support": {
             "status": "provisional",
@@ -42276,7 +42305,7 @@
           "source": {
             "name": "new_expiration",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 135
+            "line": 149
           },
           "support": {
             "status": "provisional",
@@ -42299,7 +42328,7 @@
           "source": {
             "name": "new_operations",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 136
+            "line": 150
           },
           "support": {
             "status": "provisional",
@@ -42318,7 +42347,7 @@
           "source": {
             "name": "new_room_permissions",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 137
+            "line": 151
           },
           "support": {
             "status": "provisional",
@@ -42337,7 +42366,7 @@
           "source": {
             "name": "new_label",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 138
+            "line": 152
           },
           "support": {
             "status": "provisional",
@@ -42346,17 +42375,17 @@
         },
         {
           "index": 10,
-          "name": "new_can_delegate",
+          "name": "new_delegation_levels",
           "type": {
             "kind": "optional",
             "inner": {
-              "kind": "bool"
+              "kind": "uint8"
             }
           },
           "source": {
-            "name": "new_can_delegate",
+            "name": "new_delegation_levels",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 139
+            "line": 153
           },
           "support": {
             "status": "provisional",
@@ -42377,7 +42406,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 141
+            "line": 155
           },
           "support": {
             "status": "provisional",
@@ -42405,7 +42434,7 @@
           "source": {
             "name": "fee",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 164
+            "line": 181
           },
           "support": {
             "status": "provisional",
@@ -42422,7 +42451,7 @@
           "source": {
             "name": "payer",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 165
+            "line": 182
           },
           "support": {
             "status": "provisional",
@@ -42433,13 +42462,13 @@
           "index": 2,
           "name": "caller",
           "type": {
-            "kind": "protocol_object_id",
-            "objectType": "account"
+            "kind": "static_variant_ref",
+            "name": "data_room_member_ref"
           },
           "source": {
             "name": "caller",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 166
+            "line": 183
           },
           "support": {
             "status": "provisional",
@@ -42456,7 +42485,7 @@
           "source": {
             "name": "grant",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 167
+            "line": 184
           },
           "support": {
             "status": "provisional",
@@ -42477,7 +42506,7 @@
           "source": {
             "name": "extensions",
             "file": "libraries/protocol/include/graphene/protocol/fee_grant.hpp",
-            "line": 169
+            "line": 186
           },
           "support": {
             "status": "provisional",
@@ -45187,7 +45216,7 @@
           "source": {
             "name": "ops",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1534
+            "line": 1553
           },
           "support": {
             "status": "provisional",
@@ -45204,7 +45233,7 @@
           "source": {
             "name": "asset_symbol_or_id",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1534
+            "line": 1553
           },
           "support": {
             "status": "provisional",
@@ -45227,7 +45256,7 @@
       "source": {
         "name": "get_required_fees",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1534
+        "line": 1553
       },
       "support": {
         "status": "provisional",
@@ -46317,13 +46346,13 @@
       "params": [
         {
           "index": 0,
-          "name": "account_name_or_id",
+          "name": "grantor_name_key_or_id",
           "type": {
             "kind": "string"
           },
-          "doc": "name or ID of the grantor account",
+          "doc": "the grantor: an account name or ID, or a public key",
           "source": {
-            "name": "account_name_or_id",
+            "name": "grantor_name_key_or_id",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
             "line": 1265
           },
@@ -46387,7 +46416,7 @@
       },
       "isSubscription": false,
       "doc": {
-        "summary": "Get the fee grants an account has given"
+        "summary": "Get the fee grants a party has given"
       },
       "source": {
         "name": "get_fee_grants_by_grantor",
@@ -46579,6 +46608,143 @@
       }
     },
     {
+      "name": "get_fee_grant_branch",
+      "apiClass": "database_api",
+      "apiName": "database",
+      "params": [
+        {
+          "index": 0,
+          "name": "grant_id",
+          "type": {
+            "kind": "protocol_object_id",
+            "objectType": "fee_grant"
+          },
+          "doc": "ID of the grant",
+          "source": {
+            "name": "grant_id",
+            "file": "libraries/app/include/graphene/app/database_api.hpp",
+            "line": 1296
+          },
+          "support": {
+            "status": "provisional",
+            "reason": "signature found"
+          }
+        }
+      ],
+      "returns": {
+        "kind": "vector",
+        "inner": {
+          "kind": "ref",
+          "name": "fee_grant_object"
+        }
+      },
+      "isSubscription": false,
+      "doc": {
+        "summary": "Get the branch of a fee grant: the grant, its parent and so on up to the root",
+        "details": "A payment with the grant spends every level of the branch and is taken from the balance of the root's grantor; what the grant can pay is the least any level has left.",
+        "returns": "The branch, the grant first and the root last; empty if the grant does not exist"
+      },
+      "source": {
+        "name": "get_fee_grant_branch",
+        "file": "libraries/app/include/graphene/app/database_api.hpp",
+        "line": 1296
+      },
+      "support": {
+        "status": "provisional",
+        "reason": "selected in config, present in FC_API, and signature found"
+      }
+    },
+    {
+      "name": "get_fee_grants_by_root",
+      "apiClass": "database_api",
+      "apiName": "database",
+      "params": [
+        {
+          "index": 0,
+          "name": "root_id",
+          "type": {
+            "kind": "protocol_object_id",
+            "objectType": "fee_grant"
+          },
+          "doc": "ID of the root grant",
+          "source": {
+            "name": "root_id",
+            "file": "libraries/app/include/graphene/app/database_api.hpp",
+            "line": 1302
+          },
+          "support": {
+            "status": "provisional",
+            "reason": "signature found"
+          }
+        },
+        {
+          "index": 1,
+          "name": "limit",
+          "type": {
+            "kind": "optional",
+            "inner": {
+              "kind": "uint32"
+            }
+          },
+          "required": false,
+          "defaultValue": "null",
+          "nullable": true,
+          "source": {
+            "name": "limit",
+            "file": "libraries/app/include/graphene/app/database_api.hpp",
+            "line": 1302
+          },
+          "support": {
+            "status": "provisional",
+            "reason": "signature found"
+          }
+        },
+        {
+          "index": 2,
+          "name": "start_id",
+          "type": {
+            "kind": "optional",
+            "inner": {
+              "kind": "protocol_object_id",
+              "objectType": "fee_grant"
+            }
+          },
+          "required": false,
+          "defaultValue": "null",
+          "nullable": true,
+          "source": {
+            "name": "start_id",
+            "file": "libraries/app/include/graphene/app/database_api.hpp",
+            "line": 1302
+          },
+          "support": {
+            "status": "provisional",
+            "reason": "signature found"
+          }
+        }
+      ],
+      "returns": {
+        "kind": "vector",
+        "inner": {
+          "kind": "ref",
+          "name": "fee_grant_object"
+        }
+      },
+      "isSubscription": false,
+      "doc": {
+        "summary": "Get the fee grants of one tree, its root included"
+      },
+      "source": {
+        "name": "get_fee_grants_by_root",
+        "file": "libraries/app/include/graphene/app/database_api.hpp",
+        "line": 1302
+      },
+      "support": {
+        "status": "provisional",
+        "reason": "selected in config, present in FC_API, and signature found"
+      }
+    },
+    {
       "name": "get_tab_by_id",
       "apiClass": "database_api",
       "apiName": "database",
@@ -46593,7 +46759,7 @@
           "source": {
             "name": "tab_id",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1302
+            "line": 1321
           },
           "support": {
             "status": "provisional",
@@ -46616,7 +46782,7 @@
       "source": {
         "name": "get_tab_by_id",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1302
+        "line": 1321
       },
       "support": {
         "status": "provisional",
@@ -46638,7 +46804,7 @@
           "source": {
             "name": "account_name_or_id",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1308
+            "line": 1327
           },
           "support": {
             "status": "provisional",
@@ -46660,7 +46826,7 @@
           "source": {
             "name": "limit",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1308
+            "line": 1327
           },
           "support": {
             "status": "provisional",
@@ -46683,7 +46849,7 @@
           "source": {
             "name": "start_id",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1308
+            "line": 1327
           },
           "support": {
             "status": "provisional",
@@ -46705,7 +46871,7 @@
       "source": {
         "name": "get_tabs_by_payer",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1308
+        "line": 1327
       },
       "support": {
         "status": "provisional",
@@ -46727,7 +46893,7 @@
           "source": {
             "name": "account_name_or_id",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1317
+            "line": 1336
           },
           "support": {
             "status": "provisional",
@@ -46749,7 +46915,7 @@
           "source": {
             "name": "limit",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1317
+            "line": 1336
           },
           "support": {
             "status": "provisional",
@@ -46772,7 +46938,7 @@
           "source": {
             "name": "start_id",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1317
+            "line": 1336
           },
           "support": {
             "status": "provisional",
@@ -46794,7 +46960,7 @@
       "source": {
         "name": "get_tabs_by_payee",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1317
+        "line": 1336
       },
       "support": {
         "status": "provisional",
@@ -46817,7 +46983,7 @@
           "source": {
             "name": "cheque_key",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1331
+            "line": 1350
           },
           "support": {
             "status": "provisional",
@@ -46840,7 +47006,7 @@
           "source": {
             "name": "payee_name_or_id",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1331
+            "line": 1350
           },
           "support": {
             "status": "provisional",
@@ -46862,7 +47028,7 @@
           "source": {
             "name": "limit",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1331
+            "line": 1350
           },
           "support": {
             "status": "provisional",
@@ -46885,7 +47051,7 @@
           "source": {
             "name": "start_id",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1331
+            "line": 1350
           },
           "support": {
             "status": "provisional",
@@ -46908,7 +47074,7 @@
       "source": {
         "name": "get_tabs_by_cheque_key",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1331
+        "line": 1350
       },
       "support": {
         "status": "provisional",
@@ -46931,7 +47097,7 @@
           "source": {
             "name": "trx",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1494
+            "line": 1513
           },
           "support": {
             "status": "provisional",
@@ -46955,7 +47121,7 @@
       "source": {
         "name": "get_potential_signatures",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1494
+        "line": 1513
       },
       "support": {
         "status": "provisional",
@@ -46978,7 +47144,7 @@
           "source": {
             "name": "trx",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1483
+            "line": 1502
           },
           "support": {
             "status": "provisional",
@@ -47000,7 +47166,7 @@
           "source": {
             "name": "available_keys",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1483
+            "line": 1502
           },
           "support": {
             "status": "provisional",
@@ -47024,7 +47190,7 @@
       "source": {
         "name": "get_required_signatures",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1483
+        "line": 1502
       },
       "support": {
         "status": "provisional",
@@ -47517,7 +47683,7 @@
           "source": {
             "name": "account_name_or_id",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1357
+            "line": 1376
           },
           "support": {
             "status": "provisional",
@@ -47540,7 +47706,7 @@
       "source": {
         "name": "get_witness_by_account",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1357
+        "line": 1376
       },
       "support": {
         "status": "provisional",
@@ -47566,7 +47732,7 @@
           "source": {
             "name": "witness_ids",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1350
+            "line": 1369
           },
           "support": {
             "status": "provisional",
@@ -47593,7 +47759,7 @@
       "source": {
         "name": "get_witnesses",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1350
+        "line": 1369
       },
       "support": {
         "status": "provisional",
@@ -47615,7 +47781,7 @@
           "source": {
             "name": "lower_bound_name",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1366
+            "line": 1385
           },
           "support": {
             "status": "provisional",
@@ -47632,7 +47798,7 @@
           "source": {
             "name": "limit",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1366
+            "line": 1385
           },
           "support": {
             "status": "provisional",
@@ -47659,7 +47825,7 @@
       "source": {
         "name": "lookup_witness_accounts",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1366
+        "line": 1385
       },
       "support": {
         "status": "provisional",
@@ -47685,7 +47851,7 @@
           "source": {
             "name": "committee_member_ids",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1385
+            "line": 1404
           },
           "support": {
             "status": "provisional",
@@ -47712,7 +47878,7 @@
       "source": {
         "name": "get_committee_members",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1385
+        "line": 1404
       },
       "support": {
         "status": "provisional",
@@ -47734,7 +47900,7 @@
           "source": {
             "name": "account_name_or_id",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1393
+            "line": 1412
           },
           "support": {
             "status": "provisional",
@@ -47757,7 +47923,7 @@
       "source": {
         "name": "get_committee_member_by_account",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1393
+        "line": 1412
       },
       "support": {
         "status": "provisional",
@@ -47779,7 +47945,7 @@
           "source": {
             "name": "lower_bound_name",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1402
+            "line": 1421
           },
           "support": {
             "status": "provisional",
@@ -47796,7 +47962,7 @@
           "source": {
             "name": "limit",
             "file": "libraries/app/include/graphene/app/database_api.hpp",
-            "line": 1402
+            "line": 1421
           },
           "support": {
             "status": "provisional",
@@ -47823,7 +47989,7 @@
       "source": {
         "name": "lookup_committee_member_accounts",
         "file": "libraries/app/include/graphene/app/database_api.hpp",
-        "line": 1402
+        "line": 1421
       },
       "support": {
         "status": "provisional",
@@ -56076,7 +56242,7 @@
             "type": {
               "kind": "string"
             },
-            "doc": "the granting account"
+            "doc": "who grants: an account name or ID, or a public key; a key grants only from a grant it holds"
           },
           {
             "index": 2,
@@ -56088,7 +56254,7 @@
                 "objectType": "fee_grant"
               }
             },
-            "doc": "the grant to delegate from, or null for a grant paid by the grantor"
+            "doc": "the grant to cut a child grant from, or null for a root grant paid by the grantor's balance"
           },
           {
             "index": 3,
@@ -56147,11 +56313,11 @@
           },
           {
             "index": 9,
-            "name": "can_delegate",
+            "name": "delegation_levels",
             "type": {
-              "kind": "bool"
+              "kind": "uint8"
             },
-            "doc": "whether an account grantee may grant on from it"
+            "doc": "how many levels of child grants may be cut below it, 0 for none"
           },
           {
             "index": 10,
@@ -56181,7 +56347,7 @@
         "source": {
           "name": "create_fee_grant",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 1933
+          "line": 1935
         }
       },
       {
@@ -56279,11 +56445,11 @@
           },
           {
             "index": 9,
-            "name": "new_can_delegate",
+            "name": "new_delegation_levels",
             "type": {
               "kind": "optional",
               "inner": {
-                "kind": "bool"
+                "kind": "uint8"
               }
             }
           },
@@ -56306,7 +56472,7 @@
         "source": {
           "name": "update_fee_grant",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 1943
+          "line": 1946
         }
       },
       {
@@ -56349,12 +56515,12 @@
           "name": "signed_transaction"
         },
         "doc": {
-          "summary": "Revoke a fee grant and its child grants: by its grantor or the grantor of its parent."
+          "summary": "Revoke a fee grant and its whole subtree: by its grantor or the grantor of any ancestor."
         },
         "source": {
           "name": "revoke_fee_grant",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 1954
+          "line": 1958
         }
       },
       {
@@ -56448,7 +56614,7 @@
         "source": {
           "name": "create_tab",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 1969
+          "line": 1973
         }
       },
       {
@@ -56491,7 +56657,7 @@
         "source": {
           "name": "sign_tab_cheque",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 1981
+          "line": 1985
         }
       },
       {
@@ -56566,7 +56732,7 @@
         "source": {
           "name": "redeem_tab",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 1990
+          "line": 1994
         }
       },
       {
@@ -56644,7 +56810,7 @@
         "source": {
           "name": "close_tab",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 1998
+          "line": 2002
         }
       },
       {
@@ -56700,7 +56866,7 @@
         "source": {
           "name": "deposit_tab",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2006
+          "line": 2010
         }
       },
       {
@@ -56748,7 +56914,7 @@
         "source": {
           "name": "request_tab_close",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2013
+          "line": 2017
         }
       },
       {
@@ -56774,7 +56940,7 @@
         "source": {
           "name": "get_data_room_by_id",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2016
+          "line": 2020
         }
       },
       {
@@ -56826,7 +56992,7 @@
         "source": {
           "name": "get_data_rooms_by_owner",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2017
+          "line": 2021
         }
       },
       {
@@ -56879,7 +57045,7 @@
         "source": {
           "name": "get_data_room_members",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2019
+          "line": 2023
         }
       },
       {
@@ -56912,7 +57078,7 @@
         "source": {
           "name": "get_data_room_member",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2021
+          "line": 2025
         }
       },
       {
@@ -56964,7 +57130,7 @@
         "source": {
           "name": "get_data_rooms_by_member",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2023
+          "line": 2027
         }
       },
       {
@@ -57024,7 +57190,7 @@
         "source": {
           "name": "get_data_room_key_epochs",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2025
+          "line": 2029
         }
       },
       {
@@ -57064,7 +57230,7 @@
         "source": {
           "name": "get_data_room_key_epoch",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2028
+          "line": 2032
         }
       },
       {
@@ -57090,7 +57256,7 @@
         "source": {
           "name": "get_content_card_by_id",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2030
+          "line": 2034
         }
       },
       {
@@ -57143,7 +57309,7 @@
         "source": {
           "name": "get_content_cards_by_room",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2031
+          "line": 2035
         }
       },
       {
@@ -57195,7 +57361,7 @@
         "source": {
           "name": "get_content_cards_by_author",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2033
+          "line": 2037
         }
       },
       {
@@ -57248,7 +57414,7 @@
         "source": {
           "name": "get_content_card_grants_by_card",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2035
+          "line": 2039
         }
       },
       {
@@ -57281,7 +57447,7 @@
         "source": {
           "name": "get_content_card_grant",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2037
+          "line": 2041
         }
       },
       {
@@ -57333,7 +57499,7 @@
         "source": {
           "name": "get_content_card_grants_by_grantee",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2039
+          "line": 2043
         }
       },
       {
@@ -57359,7 +57525,7 @@
         "source": {
           "name": "get_fee_grant_by_id",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2041
+          "line": 2045
         }
       },
       {
@@ -57368,7 +57534,7 @@
         "params": [
           {
             "index": 0,
-            "name": "account_name_or_id",
+            "name": "grantor_name_key_or_id",
             "type": {
               "kind": "string"
             }
@@ -57411,7 +57577,7 @@
         "source": {
           "name": "get_fee_grants_by_grantor",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2042
+          "line": 2046
         }
       },
       {
@@ -57463,7 +57629,7 @@
         "source": {
           "name": "get_fee_grants_by_grantee",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2044
+          "line": 2048
         }
       },
       {
@@ -57516,7 +57682,86 @@
         "source": {
           "name": "get_fee_grants_by_parent",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2046
+          "line": 2050
+        }
+      },
+      {
+        "name": "get_fee_grant_branch",
+        "isConst": true,
+        "params": [
+          {
+            "index": 0,
+            "name": "grant_id",
+            "type": {
+              "kind": "protocol_object_id",
+              "objectType": "fee_grant"
+            }
+          }
+        ],
+        "returns": {
+          "kind": "vector",
+          "inner": {
+            "kind": "ref",
+            "name": "fee_grant_object"
+          }
+        },
+        "source": {
+          "name": "get_fee_grant_branch",
+          "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
+          "line": 2052
+        }
+      },
+      {
+        "name": "get_fee_grants_by_root",
+        "isConst": true,
+        "params": [
+          {
+            "index": 0,
+            "name": "root_id",
+            "type": {
+              "kind": "protocol_object_id",
+              "objectType": "fee_grant"
+            }
+          },
+          {
+            "index": 1,
+            "name": "limit",
+            "type": {
+              "kind": "optional",
+              "inner": {
+                "kind": "uint32"
+              }
+            },
+            "required": false,
+            "cppDefault": "{}",
+            "defaultValue": "null"
+          },
+          {
+            "index": 2,
+            "name": "start_id",
+            "type": {
+              "kind": "optional",
+              "inner": {
+                "kind": "protocol_object_id",
+                "objectType": "fee_grant"
+              }
+            },
+            "required": false,
+            "cppDefault": "{}",
+            "defaultValue": "null"
+          }
+        ],
+        "returns": {
+          "kind": "vector",
+          "inner": {
+            "kind": "ref",
+            "name": "fee_grant_object"
+          }
+        },
+        "source": {
+          "name": "get_fee_grants_by_root",
+          "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
+          "line": 2053
         }
       },
       {
@@ -57542,7 +57787,7 @@
         "source": {
           "name": "get_tab",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2048
+          "line": 2055
         }
       },
       {
@@ -57594,7 +57839,7 @@
         "source": {
           "name": "get_tabs_by_payer",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2049
+          "line": 2056
         }
       },
       {
@@ -57646,7 +57891,7 @@
         "source": {
           "name": "get_tabs_by_payee",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2051
+          "line": 2058
         }
       },
       {
@@ -57714,7 +57959,7 @@
         "source": {
           "name": "get_tabs_by_cheque_key",
           "file": "libraries/wallet/include/graphene/wallet/wallet.hpp",
-          "line": 2054
+          "line": 2061
         }
       },
       {

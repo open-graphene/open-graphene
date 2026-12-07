@@ -2,23 +2,23 @@
   "chain": "mirrornet",
   "dynamicFields": [
     {
-      "path": "/rpcMethods/67/params/0/type/inner",
+      "path": "/rpcMethods/69/params/0/type/inner",
       "reason": "unsupported C++ type mapping: commitment_type"
     },
     {
-      "path": "/rpcMethods/67/params/1/type/inner",
+      "path": "/rpcMethods/69/params/1/type/inner",
       "reason": "unsupported C++ type mapping: commitment_type"
     },
     {
-      "path": "/rpcMethods/69/params/1/type",
+      "path": "/rpcMethods/71/params/1/type",
       "reason": "unsupported C++ type mapping: commitment_type"
     },
     {
-      "path": "/rpcMethods/69/params/4/type",
+      "path": "/rpcMethods/71/params/4/type",
       "reason": "unsupported C++ type mapping: int8_t"
     },
     {
-      "path": "/rpcMethods/73/params/0/type",
+      "path": "/rpcMethods/75/params/0/type",
       "reason": "unsupported C++ type mapping: precomputable_transaction"
     },
     {
@@ -1414,6 +1414,20 @@
       "api": "database",
       "descriptor": true,
       "highLevel": true,
+      "method": "get_fee_grant_branch",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
+      "method": "get_fee_grants_by_root",
+      "subscription": false
+    },
+    {
+      "api": "database",
+      "descriptor": true,
+      "highLevel": true,
       "method": "get_tab_by_id",
       "subscription": false
     },
@@ -1678,6 +1692,6 @@
     }
   ],
   "schemaVersion": 1,
-  "specSha256": "b9b485325889c31895254b097a4268a3808b63c87f656686b8ca437794248774",
+  "specSha256": "3d0866633720d49cbaa8b8ae595811481373c71531fb5fa828411cb906d543d2",
   "stage": "rust-fc-parity"
 }

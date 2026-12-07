@@ -93,7 +93,7 @@ test('generated RPC inventory covers reads and imperative methods with distinct 
       )
       .map((m) => m.apiName + '.' + m.name);
     assert.deepEqual(exports.generatedQueryMethods, expected);
-    assert.equal(expected.length, chain === 'mirrornet' ? 66 : 24);
+    assert.equal(expected.length, chain === 'mirrornet' ? 68 : 24);
     assert.equal(
       typeof exports.useNetworkBroadcastBroadcastTransaction,
       'function',

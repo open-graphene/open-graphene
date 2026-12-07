@@ -1484,7 +1484,7 @@ pub const FEE_GRANT_CREATE_OPERATION_ID: u32 = 92;
 pub struct FeeGrantCreateOperation {
     pub fee: crate::generated::types::Asset,
     pub payer: crate::generated::static_variants::FeePayerRef,
-    pub grantor: crate::generated::ids::AccountId,
+    pub grantor: crate::generated::static_variants::DataRoomMemberRef,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent: Option<crate::generated::ids::FeeGrantId>,
     pub grantee: crate::generated::static_variants::DataRoomMemberRef,
@@ -1497,7 +1497,7 @@ pub struct FeeGrantCreateOperation {
     #[schema(schema_with = crate::generated::types::u32_schema)]
     pub period_seconds: u32,
     pub expiration: String,
-    pub can_delegate: bool,
+    pub delegation_levels: u8,
     #[schema(schema_with = crate::generated::types::u32_schema)]
     pub room_permissions: u32,
     pub extensions: Vec<crate::generated::static_variants::FutureExtensions>,
@@ -1511,7 +1511,7 @@ pub const FEE_GRANT_UPDATE_OPERATION_ID: u32 = 93;
 pub struct FeeGrantUpdateOperation {
     pub fee: crate::generated::types::Asset,
     pub payer: crate::generated::static_variants::FeePayerRef,
-    pub caller: crate::generated::ids::AccountId,
+    pub caller: crate::generated::static_variants::DataRoomMemberRef,
     pub grant: crate::generated::ids::FeeGrantId,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub new_budgets: Option<
@@ -1533,7 +1533,7 @@ pub struct FeeGrantUpdateOperation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub new_label: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub new_can_delegate: Option<bool>,
+    pub new_delegation_levels: Option<u8>,
     pub extensions: Vec<crate::generated::static_variants::FutureExtensions>,
 }
 
@@ -1545,7 +1545,7 @@ pub const FEE_GRANT_REVOKE_OPERATION_ID: u32 = 94;
 pub struct FeeGrantRevokeOperation {
     pub fee: crate::generated::types::Asset,
     pub payer: crate::generated::static_variants::FeePayerRef,
-    pub caller: crate::generated::ids::AccountId,
+    pub caller: crate::generated::static_variants::DataRoomMemberRef,
     pub grant: crate::generated::ids::FeeGrantId,
     pub extensions: Vec<crate::generated::static_variants::FutureExtensions>,
 }
