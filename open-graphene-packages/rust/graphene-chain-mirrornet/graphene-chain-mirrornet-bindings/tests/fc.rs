@@ -2362,7 +2362,7 @@ fn fee_grant_budgets_encode_in_asset_order_and_reject_any_other() {
             asset_id: AssetId("1.3.0".to_string()),
         },
         payer: FeePayerRef::AccountIdType(Box::new(AccountId("1.2.7".to_string()))),
-        grantor: AccountId("1.2.7".to_string()),
+        grantor: DataRoomMemberRef::AccountIdType(Box::new(AccountId("1.2.7".to_string()))),
         parent: None,
         grantee: DataRoomMemberRef::AccountIdType(Box::new(AccountId("1.2.8".to_string()))),
         label: String::new(),
@@ -2385,7 +2385,7 @@ fn fee_grant_budgets_encode_in_asset_order_and_reject_any_other() {
         ],
         period_seconds: 3_600,
         expiration: "2026-12-01T00:00:00".to_string(),
-        can_delegate: false,
+        delegation_levels: 0,
         room_permissions: 0,
         extensions: vec![],
     };

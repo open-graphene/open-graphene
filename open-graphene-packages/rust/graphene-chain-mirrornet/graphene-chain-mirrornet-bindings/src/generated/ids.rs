@@ -15,7 +15,7 @@ pub const STATIC_VARIANT_COUNT: usize = 13;
 pub const OPERATION_COUNT: usize = 102;
 pub const OBJECT_TYPE_COUNT: usize = 50;
 pub const RPC_API_COUNT: usize = 6;
-pub const RPC_METHOD_COUNT: usize = 74;
+pub const RPC_METHOD_COUNT: usize = 76;
 
 #[derive(
     Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, utoipa::ToSchema,

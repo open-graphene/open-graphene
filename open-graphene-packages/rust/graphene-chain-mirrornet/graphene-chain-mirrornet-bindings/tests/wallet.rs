@@ -20,8 +20,8 @@ fn every_method_of_the_wallets_fc_api_list_is_described_once_in_its_order() {
     let names: Vec<&str> = METHODS.iter().map(|method| method.name).collect();
     let distinct: BTreeSet<&str> = names.iter().copied().collect();
 
-    assert_eq!(names.len(), 186);
-    assert_eq!(distinct.len(), 186);
+    assert_eq!(names.len(), 188);
+    assert_eq!(distinct.len(), 188);
     assert_eq!(names.first(), Some(&"help"));
     assert_eq!(names.last(), Some(&"quit"));
 }

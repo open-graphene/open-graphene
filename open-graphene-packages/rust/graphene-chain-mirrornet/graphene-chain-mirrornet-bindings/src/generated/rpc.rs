@@ -1701,6 +1701,32 @@ pub mod database {
         }
     }
 
+    /// RPC `database.get_fee_grant_branch`.
+    pub mod get_fee_grant_branch {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_fee_grant_branch";
+
+        /// Positional parameters for `database.get_fee_grant_branch`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub grant_id: crate::generated::ids::FeeGrantId,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let params = vec![serde_json::to_value(&self.grant_id)?];
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<crate::generated::types::FeeGrantObject>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
     /// RPC `database.get_fee_grant_by_id`.
     pub mod get_fee_grant_by_id {
         pub const API: &str = "database";
@@ -1795,7 +1821,7 @@ pub mod database {
         /// Positional parameters for `database.get_fee_grants_by_grantor`.
         #[derive(Debug, Clone, PartialEq)]
         pub struct Params {
-            pub account_name_or_id: String,
+            pub grantor_name_key_or_id: String,
             /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
             pub limit: Option<u32>,
             /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
@@ -1805,7 +1831,7 @@ pub mod database {
         impl Params {
             /// The positional JSON parameter list for this call.
             pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
-                let mut params = vec![serde_json::to_value(&self.account_name_or_id)?];
+                let mut params = vec![serde_json::to_value(&self.grantor_name_key_or_id)?];
                 let tail: [Option<serde_json::Value>; 2] = [
                     match &self.limit {
                         Some(value) => Some(serde_json::to_value(value)?),
@@ -1866,6 +1892,66 @@ pub mod database {
             /// The positional JSON parameter list for this call.
             pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
                 let mut params = vec![serde_json::to_value(&self.grant_id)?];
+                let tail: [Option<serde_json::Value>; 2] = [
+                    match &self.limit {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                    match &self.start_id {
+                        Some(value) => Some(serde_json::to_value(value)?),
+                        None => None,
+                    },
+                ];
+                // Each parameter of the omittable tail with the JSON of its C++ default, which a
+                // parameter left out before a given one is sent as; `None`: the node decides it.
+                const TAIL_DEFAULTS: [(&str, Option<&str>); 2] =
+                    [("limit", Some("null")), ("start_id", Some("null"))];
+                if let Some(last_provided) = tail.iter().rposition(|value| value.is_some()) {
+                    let given_and_gaps =
+                        TAIL_DEFAULTS.into_iter().zip(tail).take(last_provided + 1);
+                    for ((name, default), value) in given_and_gaps {
+                        let value = match (value, default) {
+                            (Some(value), _) => value,
+                            (None, Some(default)) => serde_json::from_str(default)?,
+                            (None, None) => {
+                                return Err(serde::ser::Error::custom(format!(
+                                    "`{name}` must be given when a later parameter is given: the node decides its default itself"
+                                )));
+                            }
+                        };
+                        params.push(value);
+                    }
+                }
+                Ok(serde_json::Value::Array(params))
+            }
+        }
+
+        pub type Returns = Vec<crate::generated::types::FeeGrantObject>;
+
+        pub fn parse_returns(value: serde_json::Value) -> Result<Returns, serde_json::Error> {
+            serde_json::from_value(value)
+        }
+    }
+
+    /// RPC `database.get_fee_grants_by_root`.
+    pub mod get_fee_grants_by_root {
+        pub const API: &str = "database";
+        pub const METHOD: &str = "get_fee_grants_by_root";
+
+        /// Positional parameters for `database.get_fee_grants_by_root`.
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct Params {
+            pub root_id: crate::generated::ids::FeeGrantId,
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
+            pub limit: Option<u32>,
+            /// `None` leaves it to the node's default; before a parameter that is given it is sent as its C++ default `null`.
+            pub start_id: Option<crate::generated::ids::FeeGrantId>,
+        }
+
+        impl Params {
+            /// The positional JSON parameter list for this call.
+            pub fn to_params_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+                let mut params = vec![serde_json::to_value(&self.root_id)?];
                 let tail: [Option<serde_json::Value>; 2] = [
                     match &self.limit {
                         Some(value) => Some(serde_json::to_value(value)?),

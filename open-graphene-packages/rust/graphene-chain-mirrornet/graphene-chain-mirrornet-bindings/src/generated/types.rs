@@ -2215,9 +2215,10 @@ pub struct FeeGrantCreateOperationFeeParamsT {
 #[schema(as = GrapheneMirrornetFeeGrantObject)]
 pub struct FeeGrantObject {
     pub id: crate::generated::ids::FeeGrantId,
-    pub grantor: crate::generated::ids::AccountId,
+    pub grantor: crate::generated::static_variants::DataRoomMemberRef,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent: Option<crate::generated::ids::FeeGrantId>,
+    pub root: crate::generated::ids::FeeGrantId,
     pub grantee: crate::generated::static_variants::DataRoomMemberRef,
     pub label: String,
     pub operations: Vec<u16>,
@@ -2229,7 +2230,7 @@ pub struct FeeGrantObject {
     pub period_seconds: u32,
     pub period_start: String,
     pub expiration: String,
-    pub can_delegate: bool,
+    pub delegation_levels: u8,
     #[schema(schema_with = crate::generated::types::u32_schema)]
     pub room_permissions: u32,
     pub created: String,
@@ -2240,9 +2241,13 @@ pub struct FeeGrantObject {
 #[schema(as = GrapheneMirrornetFeeGrantOptionsType)]
 pub struct FeeGrantOptionsType {
     #[schema(schema_with = crate::generated::types::u32_schema)]
-    pub max_grants_per_account: u32,
+    pub max_grants_per_grantor: u32,
     #[schema(schema_with = crate::generated::types::u32_schema)]
     pub max_children_per_grant: u32,
+    #[schema(schema_with = crate::generated::types::u32_schema)]
+    pub max_grant_depth: u32,
+    #[schema(schema_with = crate::generated::types::u32_schema)]
+    pub max_grants_per_tree: u32,
 }
 
 /// Raw protocol struct `fee_grant_revoke_operation_fee_params_t`.
@@ -3177,10 +3182,7 @@ pub struct TabDepositOperationFeeParamsT {
 pub struct TabObject {
     pub id: crate::generated::ids::TabId,
     pub payer: crate::generated::ids::AccountId,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub grant: Option<crate::generated::ids::FeeGrantId>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub parent_grant: Option<crate::generated::ids::FeeGrantId>,
+    pub grants: Vec<crate::generated::ids::FeeGrantId>,
     pub payee: crate::generated::ids::AccountId,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub payee_key: Option<String>,

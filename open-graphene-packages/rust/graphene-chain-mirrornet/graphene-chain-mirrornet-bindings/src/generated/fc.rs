@@ -1537,6 +1537,7 @@ impl FcSerialize for crate::generated::types::FeeGrantObject {
         self.id.fc_serialize(out)?;
         self.grantor.fc_serialize(out)?;
         self.parent.fc_serialize(out)?;
+        self.root.fc_serialize(out)?;
         self.grantee.fc_serialize(out)?;
         self.label.fc_serialize(out)?;
         write_varint(self.operations.len() as u64, out);
@@ -1568,7 +1569,7 @@ impl FcSerialize for crate::generated::types::FeeGrantObject {
         self.period_seconds.fc_serialize(out)?;
         write_time_point_sec(&self.period_start, out)?;
         write_time_point_sec(&self.expiration, out)?;
-        self.can_delegate.fc_serialize(out)?;
+        self.delegation_levels.fc_serialize(out)?;
         self.room_permissions.fc_serialize(out)?;
         write_time_point_sec(&self.created, out)?;
         Ok(())
@@ -1577,8 +1578,10 @@ impl FcSerialize for crate::generated::types::FeeGrantObject {
 
 impl FcSerialize for crate::generated::types::FeeGrantOptionsType {
     fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
-        self.max_grants_per_account.fc_serialize(out)?;
+        self.max_grants_per_grantor.fc_serialize(out)?;
         self.max_children_per_grant.fc_serialize(out)?;
+        self.max_grant_depth.fc_serialize(out)?;
+        self.max_grants_per_tree.fc_serialize(out)?;
         Ok(())
     }
 }
@@ -2254,8 +2257,7 @@ impl FcSerialize for crate::generated::types::TabObject {
     fn fc_serialize(&self, out: &mut Vec<u8>) -> Result<()> {
         self.id.fc_serialize(out)?;
         self.payer.fc_serialize(out)?;
-        self.grant.fc_serialize(out)?;
-        self.parent_grant.fc_serialize(out)?;
+        self.grants.fc_serialize(out)?;
         self.payee.fc_serialize(out)?;
         match &self.payee_key {
             Some(value) => {
@@ -5925,7 +5927,7 @@ impl FcSerialize for crate::generated::operations::FeeGrantCreateOperation {
         }
         self.period_seconds.fc_serialize(out)?;
         write_time_point_sec(&self.expiration, out)?;
-        self.can_delegate.fc_serialize(out)?;
+        self.delegation_levels.fc_serialize(out)?;
         self.room_permissions.fc_serialize(out)?;
         write_varint(self.extensions.len() as u64, out);
         let mut previous_key: Option<u64> = None;
@@ -5981,7 +5983,7 @@ impl FcSerialize for crate::generated::operations::FeeGrantUpdateOperation {
         self.new_operations.fc_serialize(out)?;
         self.new_room_permissions.fc_serialize(out)?;
         self.new_label.fc_serialize(out)?;
-        self.new_can_delegate.fc_serialize(out)?;
+        self.new_delegation_levels.fc_serialize(out)?;
         write_varint(self.extensions.len() as u64, out);
         let mut previous_key: Option<u64> = None;
         for value in &self.extensions {
